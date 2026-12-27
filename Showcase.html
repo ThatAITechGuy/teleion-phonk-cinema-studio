@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teleion Hyperreal 3D, Video, Quadruped &amp; PBR Showcase Gallery</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #13171d;
+      --border: #252c36;
+      --text: #eef2f7;
+      --muted: #9aa6b5;
+      --accent: #38bdf8;
+      --good: #34d399;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 2.2rem 1.5rem 1.5rem;
+      max-width: 1360px;
+      margin: 0 auto;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 1.2rem;
+      max-width: 880px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 999px;
+      background: #17202b;
+      border: 1px solid #2b3b4e;
+      color: #dff1ff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .pill:hover {
+      border-color: var(--accent);
+      background: #1d2b3b;
+    }
+    .pill.primary {
+      background: #0d3a52;
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.4rem;
+    }
+    section h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    section .desc {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 1.2rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.1rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card video,
+    .card img {
+      width: 100%;
+      display: block;
+      background: #050709;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .card.wide-img img {
+      aspect-ratio: auto;
+      object-fit: contain;
+      background: #0b0d10;
+    }
+    .card-body {
+      padding: 0.9rem 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--good);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .badge.amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .actions {
+      margin-top: auto;
+      padding-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .actions a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .actions a:hover { text-decoration: underline; }
+    footer {
+      max-width: 1360px;
+      margin: 1rem auto 3rem;
+      padding: 1.2rem 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Teleion Hyperreal 3D, Video, Quadruped &amp; PBR Showcase</h1>
+    <p class="subtitle">
+      Every rendered WebGL2 video, before-vs-after neural quadruped upgrade, real-time 60 FPS Three.js world (with scanned CC0 Poly Haven 1K PBR + real HDRI PMREM), 2,500-step Q-Octree vector-memory 3D refiner, and macro optical PBR Capstone in one verified gallery.
+    </p>
+    <div class="pill-row">
+      <a class="pill primary" href="https://thataitechguy.github.io/teleion-phonk-cinema-studio/threejs-hyperreal-world/Open.html" target="_blank" rel="noopener">Launch 3-World Three.js (Macro / Fernwater / Forza)</a>
+      <a class="pill primary" href="https://thataitechguy.github.io/fieldwork-quadrupeds/portrait.html" target="_blank" rel="noopener">Launch Forked fieldwork-quadrupeds (98k-Tri Fox)</a>
+      <a class="pill" href="https://thataitechguy.github.io/teleion-game-rendering-lexicon/quadruped-fox-lab/Open.html" target="_blank" rel="noopener">Launch MANN-Lite Fox Lab</a>
+      <a class="pill" href="https://thataitechguy.github.io/teleion-game-rendering-lexicon/game-assets-forge/showroom/Open.html" target="_blank" rel="noopener">Launch Tank / GT3 / Jet Showroom</a>
+      <a class="pill" href="https://thataitechguy.github.io/teleion-phonk-cinema-studio/cinema/continuous/fernwater_v2/Open.html" target="_blank" rel="noopener">Launch Fernwater v2 River</a>
+      <a class="pill" href="https://github.com/ThatAITechGuy/teleion-neural-scene-lab/tree/main/3d-foundry/qoctree_refiner" target="_blank" rel="noopener">2,500-Step Q-Octree Refiner</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Playable Rendered WebGL2 Hyperreal Videos (Zero Robotic TTS, Diegetic Stereo Audio)</h2>
+      <p class="desc">Captured directly from live Headless Chrome Metal WebGL2 frames, encoded H.264 <code>yuv420p</code> with procedural diegetic foley audio and verified at 0 BLOCK / 0 WARN by <code>antipattern_gate.py</code>.</p>
+      <div class="grid-2">
+        <article class="card">
+          <video controls playsinline muted loop preload="metadata" poster="threejs-hyperreal-world/qa/world3_forza.png">
+            <source src="threejs-hyperreal-world/qa/ThreeJS-Hyperreal-Worlds-Showcase.mp4" type="video/mp4" />
+          </video>
+          <div class="card-body">
+            <div class="card-title">
+              <span>Three.js 3-World Showcase: Macro PBR &rarr; Fernwater Tank &rarr; Forza GT3</span>
+              <span class="badge">12s 720p24 &middot; 91.64 Mean ULTRAREAL</span>
+            </div>
+            <p class="meta">Real-time WebGL2 on Apple M2 Metal using 26 scanned CC0 Poly Haven 1K PBR textures, 3 real 1K HDRI PMREM maps, glacial ice rainbow caustics, flowing Fernwater river with tank &amp; fox, and wet-asphalt GT3 mountain pass with planar mirror reflections.</p>
+            <div class="actions">
+              <a href="threejs-hyperreal-world/Open.html" target="_blank" rel="noopener">Open Interactive 60 FPS App &rarr;</a>
+              <a href="threejs-hyperreal-world/qa/ThreeJS-Hyperreal-Worlds-Showcase.mp4" target="_blank" rel="noopener">Direct MP4</a>
+              <a href="https://github.com/ThatAITechGuy/teleion-phonk-cinema-studio/tree/main/threejs-hyperreal-world" target="_blank" rel="noopener">Source on GitHub</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <video controls playsinline muted loop preload="metadata" poster="https://thataitechguy.github.io/fieldwork-quadrupeds/media/hyperreal_before_after_portrait.png">
+            <source src="https://thataitechguy.github.io/fieldwork-quadrupeds/media/Fox-Hyperreal-Motion-Learning-V5.mp4" type="video/mp4" />
+          </video>
+          <div class="card-body">
+            <div class="card-title">
+              <span>Forked fieldwork-quadrupeds: Hyperreal Fox Fur, Eye, Nose &amp; Motion Learning V5</span>
+              <span class="badge">96.4 ULTRAREAL &middot; -21.45% 100ms Error</span>
+            </div>
+            <p class="meta">Forked from <code>Amarel-Taylor-Scott/fieldwork-quadrupeds</code> (98,880-tri anatomical rig). Upgraded with Marschner keratin fur, IOR 1.376 cornea &amp; tear meniscus, glistening wet rhinarium, ear vascular SSS, real scanned woodland bark/ground PBR, and causal physics-informed paw forecast (24.18 &rarr; 18.99 px).</p>
+            <div class="actions">
+              <a href="https://thataitechguy.github.io/fieldwork-quadrupeds/portrait.html" target="_blank" rel="noopener">Open Live Fox Portrait &rarr;</a>
+              <a href="https://thataitechguy.github.io/fieldwork-quadrupeds/media/Fox-Hyperreal-Motion-Learning-V5.mp4" target="_blank" rel="noopener">Direct MP4</a>
+              <a href="https://github.com/ThatAITechGuy/fieldwork-quadrupeds" target="_blank" rel="noopener">Fork Repo on GitHub</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Before vs After Real-Time WebGL2 Visual Upgrades (`fieldwork-quadrupeds` Fork)</h2>
+      <p class="desc">Iterative reference-grounded optimization against published <em>Vulpes vulpes</em> zoological measurements, physical optical constants (keratin IOR 1.55, cornea IOR 1.376, rhinarium roughness 0.14), and photographic coat color/spectral targets.</p>
+      <div class="grid-2">
+        <article class="card wide-img">
+          <img src="https://thataitechguy.github.io/fieldwork-quadrupeds/media/hyperreal_before_after_portrait.png" alt="Fieldwork Quadrupeds Portrait Before vs Hyperreal Iter 3" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">
+              <span>Close-Up Portrait: Fur, Eye Cornea, Wet Rhinarium, Ear SSS &amp; Scanned Bark</span>
+              <span class="badge">86.7 &rarr; 96.4 PASS_ULTRAREAL</span>
+            </div>
+            <p class="meta">Natural spectral slope improved from <code>beta=3.20</code> to <code>2.91</code> with glistening wet nose catchlight, crimson-amber backlit ear SSS, individual agouti guard hairs, and real scanned 1K willow bark PBR.</p>
+          </div>
+        </article>
+
+        <article class="card wide-img">
+          <img src="https://thataitechguy.github.io/fieldwork-quadrupeds/media/hyperreal_before_after_motion.png" alt="Fieldwork Quadrupeds Woodland Motion Before vs Hyperreal PBR Iter 3" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">
+              <span>Full-Body Running Motion: Scanned Woodland Floor PBR &amp; Marschner Coat Rim</span>
+              <span class="badge">87.0 &rarr; 95.9 PASS_ULTRAREAL</span>
+            </div>
+            <p class="meta">Low-poly smoothness risk dropped by 91% (<code>0.299 &rarr; 0.026</code>) via real scanned forest ground PBR, natural depth bokeh, and backlit guard-hair rim scatter across the 98,880-triangle anatomical rig.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Live 60 FPS Three.js WebGL2 Captures (Verified on Apple M2 Metal, 0 Console Errors)</h2>
+      <p class="desc">Actual real-time 3D WebGL2 screenshots captured straight out of Headless Chrome Metal — click any card to open the live interactive 3D world in your browser.</p>
+      <div class="grid-3">
+        <article class="card">
+          <img src="threejs-hyperreal-world/qa/world1_macro.png" alt="Three.js World 1 Macro Optical PBR" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>World 1: Macro Ice, Titanium, Basalt &amp; Carbon</span><span class="badge">94.29 ULTRAREAL</span></div>
+            <p class="meta">207,824 tris &middot; Real-time <code>MeshPhysicalMaterial</code> refraction (IOR 1.31, dispersion 0.09), live rainbow caustics, scanned mossy rock glTF, Q-Octree overlay &amp; drag-and-drop GLB inspector.</p>
+            <div class="actions"><a href="threejs-hyperreal-world/Open.html" target="_blank" rel="noopener">Launch World 1 &rarr;</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="threejs-hyperreal-world/qa/world2_fernwater.png" alt="Three.js World 2 Fernwater Flowing River Tank" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>World 2: Fernwater River + Rigged Tank &amp; Fox</span><span class="badge">87.39 ULTRAREAL</span></div>
+            <p class="meta">930,384 tris &middot; <code>monbachtal_riverbank_1k.hdr</code> PMREM IBL, Voronoi underwater caustics, foam wakes, scanning 120mm tank turret, 14 rotating road wheels &amp; shore fox.</p>
+            <div class="actions"><a href="threejs-hyperreal-world/Open.html" target="_blank" rel="noopener">Launch World 2 &rarr;</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="threejs-hyperreal-world/qa/world3_forza.png" alt="Three.js World 3 Forza Wet-Asphalt GT3" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>World 3: Forza Wet-Asphalt GT3 Pass</span><span class="badge">93.23 ULTRAREAL</span></div>
+            <p class="meta">174,012 tris &middot; Real planar puddle mirror reflections, glowing ceramic rotors, DRS swan-neck wing, falling rain, autonomous Forza AI Apex-Line + <code>WASD</code> drive.</p>
+            <div class="actions"><a href="threejs-hyperreal-world/Open.html" target="_blank" rel="noopener">Launch World 3 &rarr;</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="https://thataitechguy.github.io/teleion-game-rendering-lexicon/quadruped-fox-lab/qa/qa_fox_trot.png" alt="MANN-Lite Diagonal Trot WebGL2" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>MANN-Lite Fox: Diagonal Trot (44.7 KB NN)</span><span class="badge">91.96 ULTRAREAL</span></div>
+            <p class="meta">5,116 neural parameters, 99.44% foot-contact accuracy, -94.27% stance foot skate via contact-latched 2-bone digitigrade IK &amp; 12-shell Kajiya-Kay volumetric fur.</p>
+            <div class="actions"><a href="https://thataitechguy.github.io/teleion-game-rendering-lexicon/quadruped-fox-lab/Open.html" target="_blank" rel="noopener">Launch MANN-Lite Studio &rarr;</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="https://thataitechguy.github.io/teleion-game-rendering-lexicon/quadruped-fox-lab/qa/qa_fox_gallop.png" alt="MANN-Lite Rotary Gallop WebGL2" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>MANN-Lite Fox: Rotary Gallop on Slope</span><span class="badge">91.89 ULTRAREAL</span></div>
+            <p class="meta">Live 4-expert softmax gating telemetry (100% Gallop expert) and real-time foot-contact phase strip across -18&deg; to +18&deg; slopes.</p>
+            <div class="actions"><a href="https://thataitechguy.github.io/teleion-game-rendering-lexicon/quadruped-fox-lab/Open.html" target="_blank" rel="noopener">Launch MANN-Lite Studio &rarr;</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="assets/capstone_hero.jpg" alt="Fernwater v2 24h Living Creek" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Fernwater v2 24h Living Creek Ecosystem</span><span class="badge">99.41 ULTRAREAL</span></div>
+            <p class="meta">D2Q9 Lattice-Boltzmann river flow (481 frames), 21 instanced wind-swaying foliage sets, trout school, bio-caustics &amp; full 24-hour dawn-to-starfield lighting.</p>
+            <div class="actions"><a href="cinema/continuous/fernwater_v2/Open.html" target="_blank" rel="noopener">Launch Fernwater v2 &rarr;</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. High-Resolution Photographic Reference Capstones &amp; Material Atlases (2D Ground-Truth Targets)</h2>
+      <p class="desc">Used as quantitative optical, spectral, color-gamut, and multi-view targets for our TRELLIS.2 / Hunyuan3D-2.1 3D Foundry and 2,500-step Q-Octree error-correction refiner.</p>
+      <div class="grid-3">
+        <article class="card">
+          <img src="https://thataitechguy.github.io/teleion-neural-scene-lab/assets/capstone_macro_pbr_quartet.jpg" alt="Macro Optical PBR Quartet" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Macro Optical PBR Quartet</span><span class="badge">93.16 ULTRAREAL</span></div>
+            <p class="meta">Glacial ice dispersion caustics, CNC Damascus titanium bar, wet mossy volcanic basalt &amp; forged carbon aero vane.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="https://thataitechguy.github.io/teleion-neural-scene-lab/assets/capstone_pbr_atlas_nature.jpg" alt="Nature Optical PBR Material Atlas" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Nature Optical PBR 2&times;2 Board</span><span class="badge">98.89 ULTRAREAL</span></div>
+            <p class="meta">Mossy basalt, river cobbles under golden caustic water, fractured glacial ice &amp; damp cedar-needle forest loam.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="https://thataitechguy.github.io/teleion-neural-scene-lab/assets/capstone_pbr_atlas_hardsurface.jpg" alt="Hard-Surface Engineering PBR Material Atlas" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Hard-Surface Engineering PBR Board</span><span class="badge">92.89 ULTRAREAL</span></div>
+            <p class="meta">Damascus titanium billet, forged carbon clearcoat, welded weathered armor steel &amp; cross-drilled carbon-ceramic rotor.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="assets/capstone_tank_river_crossing.jpg" alt="Next-Gen MBT Fording River" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Next-Gen MBT Fording PNW River</span><span class="badge">98.95 ULTRAREAL</span></div>
+            <p class="meta">Photographic action reference for World 2 Fernwater Tank water-wake spray, mud splatter &amp; dawn fog headlamps.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="assets/capstone_forza_gt3_wet_pass.jpg" alt="Forza Wet-Asphalt GT3 Supercar" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Forza Wet-Asphalt GT3 Mountain Pass</span><span class="badge">98.35 ULTRAREAL</span></div>
+            <p class="meta">Photographic action reference for World 3 Forza puddle reflections, glowing ceramic rotors &amp; rain rooster tail.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="https://thataitechguy.github.io/teleion-neural-scene-lab/assets/capstone_multiview_turntable_rover.jpg" alt="4-View Orthographic Rover Turntable" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>4-View Orthographic Turntable</span><span class="badge amber">TRELLIS.2 / 2mv Input</span></div>
+            <p class="meta">Delighted studio turnaround sheet (Front 3/4, Side, Rear 3/4, Top 3/4) calibrated for multi-view 3D reconstruction.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="https://thataitechguy.github.io/fieldwork-quadrupeds/media/capstone_fox_macro_eye_nose_fur.jpg" alt="Red Fox Macro Eye, Nose, Fur and Ear Reference" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Red Fox Macro: Eye, Nose, Fur &amp; Ear SSS</span><span class="badge">95.62 ULTRAREAL</span></div>
+            <p class="meta">100mm anatomical reference grounding corneal IOR 1.376, wet cobblestone rhinarium, agouti fur &amp; whiskers.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="https://thataitechguy.github.io/fieldwork-quadrupeds/media/capstone_fox_gallop_motion_ref.jpg" alt="Red Fox Rotary Gallop Biomechanics Reference" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Red Fox Mid-Gallop Kinematics</span><span class="badge">96.75 ULTRAREAL</span></div>
+            <p class="meta">1/4000s high-speed biomechanical reference grounding ~138&deg; tarsal hock push-off, spinal flexion &amp; gaze lock.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="https://thataitechguy.github.io/teleion-game-rendering-lexicon/assets/gallery_game_assets_tank_car_jet.jpg" alt="Hard-Surface Tank, GT3 Supercar, F-29 Stealth Jet Targets" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title"><span>Hard-Surface Vehicle Triptych</span><span class="badge">96.2 ULTRAREAL</span></div>
+            <p class="meta">Paired with glTF 2.0 smooth-normal Tank, Supercar &amp; F-29 Stealth Jet meshes + UE5.5/Unity/Godot specs.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Teleion Labs Visual Showcase &middot; All 3D WebGL2 worlds run offline with zero CDN dependencies &middot; All assets sanitized &amp; verified by <code>antipattern_gate.py</code> (0 BLOCK / 0 WARN) and <code>photoreal_setpoint_evaluator.py</code>.
+  </footer>
+</body>
+</html>

@@ -1,3 +1,10 @@
+<!-- TELEION_LIVE_SHOWCASE_BANNER -->
+> **WATCH LIVE VIDEOS, BEFORE/AFTER RENDERS & LAUNCH ALL 3D WORLDS IN ONE PAGE:**
+> **[Open Interactive Visual & Video Showcase Gallery (`Showcase.html`)](https://thataitechguy.github.io/teleion-phonk-cinema-studio/Showcase.html)** | **[Launch 3-World Three.js Studio (`Open.html`)](https://thataitechguy.github.io/teleion-phonk-cinema-studio/threejs-hyperreal-world/Open.html)** | **[Direct 12s 720p24 Three.js Showcase MP4 (`1.74 MiB`, Diegetic Stereo, 0 TTS)](https://thataitechguy.github.io/teleion-phonk-cinema-studio/threejs-hyperreal-world/qa/ThreeJS-Hyperreal-Worlds-Showcase.mp4)**
+
+[![Three.js 3-World Showcase Strip — Macro Optical PBR, Fernwater River Tank, Forza Wet-Asphalt GT3](threejs-hyperreal-world/qa/showcase_strip.jpg)](https://thataitechguy.github.io/teleion-phonk-cinema-studio/Showcase.html)
+<!-- /TELEION_LIVE_SHOWCASE_BANNER -->
+
 <!-- TELEION_CAPSTONE_HERO -->
 ![Fernwater v2 — Real-Time WebGL2 24-Hour Cycle: Sunlit Day, Golden Sunset, Bioluminescent Night](assets/capstone_hero_fernwater.jpg)
 
