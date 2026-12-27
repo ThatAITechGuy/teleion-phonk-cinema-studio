@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teleion Hyperreal 3D World — Macro PBR • Fernwater Rapids • Forza Wet Pass</title>
+  <link rel="icon" href="data:," />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-glass: rgba(11, 15, 22, 0.66);
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --text-main: #f4f7fb;
+      --text-muted: rgba(218, 228, 240, 0.76);
+      --accent: #59d0e8;
+      --accent-warm: #f2aa5c;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0e14;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Cluster 1 — Top-Left World Switcher + Context Controls (inside 5% Title-Safe margin) */
+    #hudTop {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(640px, calc(100vw - 56px));
+      transition: opacity 0.28s var(--ease-expo), transform 0.28s var(--ease-expo);
+    }
+
+    .glass-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 0 8px 0 4px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      margin-right: 2px;
+    }
+
+    .world-tab, .ctrl-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: 7px 11px;
+      cursor: pointer;
+      transition: background 0.22s var(--ease-expo), color 0.22s var(--ease-expo), border-color 0.22s var(--ease-expo);
+    }
+
+    .world-tab:hover, .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+    }
+
+    .world-tab.active {
+      background: rgba(89, 208, 232, 0.18);
+      border-color: rgba(89, 208, 232, 0.45);
+      color: #ffffff;
+    }
+
+    .ctrl-btn {
+      font-size: 11px;
+      padding: 5px 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .ctrl-btn.active {
+      background: rgba(242, 170, 92, 0.22);
+      border-color: rgba(242, 170, 92, 0.52);
+      color: #fff3e0;
+    }
+
+    /* Cluster 2 — Bottom-Right Tabular Telemetry Strip (inside 5% Title-Safe margin) */
+    #hudBottom {
+      position: fixed;
+      right: 28px;
+      bottom: 24px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+      transition: opacity 0.28s var(--ease-expo), transform 0.28s var(--ease-expo);
+    }
+
+    #telemetryTitle {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    #telemetryMetrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .mk {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(186, 204, 224, 0.65);
+    }
+
+    .mv {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kbd-hint {
+      font-size: 10px;
+      color: rgba(186, 204, 224, 0.62);
+      letter-spacing: 0.03em;
+    }
+
+    .hud-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(-6px);
+    }
+
+    /* Drag-and-Drop GLB Overlay */
+    #dropHint {
+      position: fixed;
+      inset: 28px;
+      z-index: 40;
+      border: 2px dashed rgba(89, 208, 232, 0.8);
+      border-radius: 18px;
+      background: rgba(10, 18, 28, 0.72);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s var(--ease-expo);
+    }
+
+    #dropHint.visible {
+      opacity: 1;
+    }
+
+    /* Ultra-fast <= 0.28s boot veil */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #0d121a;
+      transition: opacity 0.26s var(--ease-expo);
+    }
+
+    #loader.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e8f4fc;
+    }
+
+    .loader-track {
+      width: 260px;
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    #loaderFill {
+      width: 8%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.22s var(--ease-expo);
+    }
+
+    #loaderMsg {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <div id="hudTop">
+    <div class="glass-bar">
+      <span class="brand-tag">Teleion 3D</span>
+      <button type="button" class="world-tab active" data-world="1">1 · Macro PBR</button>
+      <button type="button" class="world-tab" data-world="2">2 · Fernwater River</button>
+      <button type="button" class="world-tab" data-world="3">3 · Forza Wet Pass</button>
+    </div>
+    <div id="contextControls" class="glass-bar"></div>
+  </div>
+
+  <div id="hudBottom">
+    <div id="telemetryTitle">Macro PBR Quartet (Ice • Titanium • Basalt • Carbon)</div>
+    <div id="telemetryMetrics"></div>
+    <div class="kbd-hint">Keys: 1/2/3 Worlds • H Hide HUD • Drag .GLB onto World 1 • WASD Drive World 3</div>
+  </div>
+
+  <div id="dropHint">Drop any .GLB / .GLTF 3D model to inspect with real PMREM HDRI lighting</div>
+
+  <div id="loader">
+    <div class="loader-title">Teleion Hyperreal 3D World</div>
+    <div class="loader-track"><div id="loaderFill"></div></div>
+    <div id="loaderMsg">Initializing WebGL2 + PMREM HDRI…</div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

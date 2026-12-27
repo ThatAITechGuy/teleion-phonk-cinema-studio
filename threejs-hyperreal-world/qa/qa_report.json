@@ -1,0 +1,210 @@
+{
+  "project": "threejs-hyperreal-world",
+  "overall_status": "PASS",
+  "chrome_visual_qa": {
+    "status": "PASS",
+    "backend": "angle_metal",
+    "console_errors": [],
+    "console_warnings": [],
+    "exceptions": [],
+    "worlds": {
+      "world1_macro.png": {
+        "ready": true,
+        "error": null,
+        "activeWorld": 1,
+        "activeWorldName": "World 1 \u2014 Macro Optical PBR & Q-Octree Foundry",
+        "hudVisible": false,
+        "texturesLoaded": 26,
+        "hdrisLoaded": 3,
+        "modelsLoaded": 2,
+        "triangles": 207824,
+        "calls": 46,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+      },
+      "world2_fernwater.png": {
+        "ready": true,
+        "error": null,
+        "activeWorld": 2,
+        "activeWorldName": "World 2 \u2014 Fernwater Flowing-River Canyon",
+        "hudVisible": false,
+        "texturesLoaded": 26,
+        "hdrisLoaded": 3,
+        "modelsLoaded": 2,
+        "triangles": 930384,
+        "calls": 151,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+      },
+      "world3_forza.png": {
+        "ready": true,
+        "error": null,
+        "activeWorld": 3,
+        "activeWorldName": "World 3 \u2014 Forza Horizon Wet-Asphalt Mountain Pass",
+        "hudVisible": false,
+        "texturesLoaded": 26,
+        "hdrisLoaded": 3,
+        "modelsLoaded": 2,
+        "triangles": 174012,
+        "calls": 138,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+      }
+    }
+  },
+  "photorealism": {
+    "mean_score": 91.64,
+    "all_ultrareal": true,
+    "worlds": {
+      "world1_macro.png": {
+        "label": "world1_macro.png",
+        "width": 1280,
+        "height": 720,
+        "backend": "stdlib",
+        "photoreal_score": 94.29,
+        "verdict": "PASS_ULTRAREAL",
+        "tier_achieved": "ultrareal_reference",
+        "verdict_reasons": [
+          "Meets Ultra-Real Reference optics (score=94.3, beta=2.72, lowpoly_risk=0.031, fractal_risk=0.000)."
+        ],
+        "natural_spectral_slope": 2.722,
+        "spectral_fit_r2": 0.9592,
+        "spectral_spike_p90": 15.68,
+        "spectral_score": 92.89,
+        "lowpoly_facet_risk": 0.0313,
+        "synthetic_fractal_risk": 0.0,
+        "exposure_and_aces_score": 100.0,
+        "micro_detail_energy": 76.48,
+        "diagnostics": {
+          "active_scene_fraction": 0.9701,
+          "active_ultra_flat_ratio": 0.0625,
+          "active_zero_laplacian_ratio": 0.1008,
+          "facet_crease_rate": 0.00511,
+          "high_saturation_ratio": 0.0038,
+          "vivid_hue_entropy": 0.4145,
+          "chroma_luma_gradient_ratio": 0.5999,
+          "mean_luma": 0.4477,
+          "p01_luma": 0.0344,
+          "p05_luma": 0.1058,
+          "p50_luma": 0.4042,
+          "p95_luma": 0.8257,
+          "p99_luma": 0.9765,
+          "dynamic_range_span": 0.9421,
+          "shadow_crush_pct": 0.38,
+          "highlight_clip_pct": 0.15,
+          "highlight_mean_saturation": 0.0979,
+          "shadow_floor_preserved": true,
+          "mean_laplacian": 0.05142,
+          "mean_sobel": 0.03784,
+          "ringing_ratio": 38.0
+        }
+      },
+      "world2_fernwater.png": {
+        "label": "world2_fernwater.png",
+        "width": 1280,
+        "height": 720,
+        "backend": "stdlib",
+        "photoreal_score": 87.39,
+        "verdict": "PASS_ULTRAREAL",
+        "tier_achieved": "ultrareal_reference",
+        "verdict_reasons": [
+          "Meets Ultra-Real Reference optics (score=87.4, beta=2.44, lowpoly_risk=0.000, fractal_risk=0.008)."
+        ],
+        "natural_spectral_slope": 2.441,
+        "spectral_fit_r2": 0.8527,
+        "spectral_spike_p90": 215.75,
+        "spectral_score": 56.54,
+        "lowpoly_facet_risk": 0.0,
+        "synthetic_fractal_risk": 0.0084,
+        "exposure_and_aces_score": 100.0,
+        "micro_detail_energy": 82.51,
+        "diagnostics": {
+          "active_scene_fraction": 0.9633,
+          "active_ultra_flat_ratio": 0.0222,
+          "active_zero_laplacian_ratio": 0.0462,
+          "facet_crease_rate": 0.00135,
+          "high_saturation_ratio": 0.0104,
+          "vivid_hue_entropy": 0.4987,
+          "chroma_luma_gradient_ratio": 0.3338,
+          "mean_luma": 0.2994,
+          "p01_luma": 0.0218,
+          "p05_luma": 0.0974,
+          "p50_luma": 0.2738,
+          "p95_luma": 0.5875,
+          "p99_luma": 0.703,
+          "dynamic_range_span": 0.6812,
+          "shadow_crush_pct": 0.61,
+          "highlight_clip_pct": 0.01,
+          "highlight_mean_saturation": 0.1769,
+          "shadow_floor_preserved": true,
+          "mean_laplacian": 0.08493,
+          "mean_sobel": 0.0618,
+          "ringing_ratio": 14.55
+        }
+      },
+      "world3_forza.png": {
+        "label": "world3_forza.png",
+        "width": 1280,
+        "height": 720,
+        "backend": "stdlib",
+        "photoreal_score": 93.23,
+        "verdict": "PASS_ULTRAREAL",
+        "tier_achieved": "ultrareal_reference",
+        "verdict_reasons": [
+          "Meets Ultra-Real Reference optics (score=93.2, beta=2.92, lowpoly_risk=0.010, fractal_risk=0.000)."
+        ],
+        "natural_spectral_slope": 2.917,
+        "spectral_fit_r2": 0.9769,
+        "spectral_spike_p90": 46.0,
+        "spectral_score": 87.97,
+        "lowpoly_facet_risk": 0.0098,
+        "synthetic_fractal_risk": 0.0,
+        "exposure_and_aces_score": 100.0,
+        "micro_detail_energy": 74.4,
+        "diagnostics": {
+          "active_scene_fraction": 0.7553,
+          "active_ultra_flat_ratio": 0.0744,
+          "active_zero_laplacian_ratio": 0.0784,
+          "facet_crease_rate": 0.00215,
+          "high_saturation_ratio": 0.1157,
+          "vivid_hue_entropy": 0.1737,
+          "chroma_luma_gradient_ratio": 0.4881,
+          "mean_luma": 0.2264,
+          "p01_luma": 0.0168,
+          "p05_luma": 0.0322,
+          "p50_luma": 0.2172,
+          "p95_luma": 0.496,
+          "p99_luma": 0.8838,
+          "dynamic_range_span": 0.867,
+          "shadow_crush_pct": 0.81,
+          "highlight_clip_pct": 1.63,
+          "highlight_mean_saturation": 0.1689,
+          "shadow_floor_preserved": true,
+          "mean_laplacian": 0.06699,
+          "mean_sobel": 0.04603,
+          "ringing_ratio": 23.78
+        }
+      }
+    }
+  },
+  "antipattern_gate": {
+    "status": "PASS",
+    "block_count": 0,
+    "warn_count": 0,
+    "targets_scanned_count": 7
+  },
+  "sanitizer": {
+    "returncode": 0,
+    "status": "PASS",
+    "scanned": null,
+    "blocked": [],
+    "findings_count": 0
+  },
+  "budget": {
+    "file_count": 63,
+    "total_bytes": 18246775,
+    "total_mib": 17.4,
+    "max_budget_mib": 22.0,
+    "largest_file_rel": "hdri/monbachtal_riverbank_1k.hdr",
+    "largest_file_bytes": 1888057,
+    "largest_file_mib": 1.8,
+    "max_single_file_mib": 1.95
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "backend": "angle_metal",
+  "console_errors": [],
+  "console_warnings": [],
+  "exceptions": [],
+  "worlds": {
+    "world1_macro.png": {
+      "ready": true,
+      "error": null,
+      "activeWorld": 1,
+      "activeWorldName": "World 1 \u2014 Macro Optical PBR & Q-Octree Foundry",
+      "hudVisible": false,
+      "texturesLoaded": 26,
+      "hdrisLoaded": 3,
+      "modelsLoaded": 2,
+      "triangles": 207824,
+      "calls": 46,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    "world2_fernwater.png": {
+      "ready": true,
+      "error": null,
+      "activeWorld": 2,
+      "activeWorldName": "World 2 \u2014 Fernwater Flowing-River Canyon",
+      "hudVisible": false,
+      "texturesLoaded": 26,
+      "hdrisLoaded": 3,
+      "modelsLoaded": 2,
+      "triangles": 930384,
+      "calls": 151,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    "world3_forza.png": {
+      "ready": true,
+      "error": null,
+      "activeWorld": 3,
+      "activeWorldName": "World 3 \u2014 Forza Horizon Wet-Asphalt Mountain Pass",
+      "hudVisible": false,
+      "texturesLoaded": 26,
+      "hdrisLoaded": 3,
+      "modelsLoaded": 2,
+      "triangles": 174012,
+      "calls": 138,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    }
+  }
+}

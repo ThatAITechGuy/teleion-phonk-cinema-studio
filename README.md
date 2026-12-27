@@ -6,6 +6,21 @@
 ![Full Race Broadcast 4-Camera Multi-Angle Telemetry Quad](assets/gallery_full_race_broadcast.jpg)
 
 ---
+
+---
+
+### Live Interactive Three.js Forza + Fernwater Flowing-River + Macro Optical PBR 3D World (`threejs-hyperreal-world/`)
+
+| Live 60fps Three.js — Macro Ice/Titanium/Basalt PBR (`94.29 PASS_ULTRAREAL`) | Live 60fps Three.js — Fernwater Tank River Crossing (`87.39 PASS_ULTRAREAL`) | Live 60fps Three.js — Forza Wet-Asphalt GT3 Pass (`93.23 PASS_ULTRAREAL`) |
+|---|---|---|
+| ![World 1 Macro PBR](threejs-hyperreal-world/qa/world1_macro.png) | ![World 2 Fernwater Tank](threejs-hyperreal-world/qa/world2_fernwater.png) | ![World 3 Forza GT3](threejs-hyperreal-world/qa/world3_forza.png) |
+
+| Photographic Target — Tank Fording Fernwater River (`98.95 PASS_ULTRAREAL`) | Photographic Target — Forza Wet-Asphalt GT3 Pass (`98.35 PASS_ULTRAREAL`) |
+|---|---|
+| ![Tank River Crossing Target](assets/capstone_tank_river_crossing.jpg) | ![Forza GT3 Wet Pass Target](assets/capstone_forza_gt3_wet_pass.jpg) |
+
+- **Launch Offline:** Open [`threejs-hyperreal-world/Open.html`](threejs-hyperreal-world/Open.html) via `python3 -m http.server 8765` — zero CDN dependencies, `26` real scanned CC0 Poly Haven 1K PBR textures, `3` real `.hdr` PMREM HDRI maps (`monbachtal_riverbank_1k.hdr`, `metro_noord_1k.hdr`, `modern_buildings_night_1k.hdr`), `207k–930k` live triangles on WebGL2 Metal, drag-and-drop `.glb`/`.gltf` TRELLIS.2/Hunyuan3D turntable inspector, `WASD` + autonomous Forza AI Apex-Line driving, `0` console errors, `0 BLOCK / 0 WARN` antipattern gate!
+
 <!-- /TELEION_CAPSTONE_HERO -->
 
 # Teleion Phonk Studio
