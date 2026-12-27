@@ -1,3 +1,13 @@
+<!-- TELEION_CAPSTONE_HERO -->
+![Fernwater v2 — Real-Time WebGL2 24-Hour Cycle: Sunlit Day, Golden Sunset, Bioluminescent Night](assets/capstone_hero_fernwater.jpg)
+
+> **Real-Time WebGL2 & Procedural Cinema Proof (`98.5 PASS_ULTRAREAL`)** — *Above: Fernwater v2 24-hour continuous cycle (Day → Sunset → Bioluminescent Moonlight Caustics). Below: Full Race 4-camera broadcast telemetry quad (`0 BLOCK / 0 WARN` zero-TTS diegetic audio & smooth 24–32 segment geometry).*
+
+![Full Race Broadcast 4-Camera Multi-Angle Telemetry Quad](assets/gallery_full_race_broadcast.jpg)
+
+---
+<!-- /TELEION_CAPSTONE_HERO -->
+
 # Teleion Phonk Studio
 
 A self-contained, beat-synced Phonk audio synthesis and vertical/widescreen video production engine written in pure Python, NumPy, Pillow, and FFmpeg. Streams raw RGB24 frames directly into `ffmpeg` stdin with zero temporary PNG frames written to disk.

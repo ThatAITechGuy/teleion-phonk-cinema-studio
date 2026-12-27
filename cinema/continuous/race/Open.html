@@ -328,7 +328,8 @@ function buildTrackEnvironment(scene, circuit, textures) {
   scene.add(gantry)
 
   // Stadium Trackside Floodlight Towers + Illuminated Distance Boards + Forest Pines around Circuit
-  const poleGeo = new T.CylinderGeometry(0.16, 0.28, 15.0, 8)
+  const poleGeo = new T.CylinderGeometry(0.16, 0.28, 15.0, 24)
+  poleGeo.computeVertexNormals()
   const lampHeadGeo = new T.BoxGeometry(2.6, 0.65, 0.45)
   const lampGlowMat = new T.MeshBasicMaterial({ color: new T.Color(4.5, 4.9, 5.8) })
   const floodLights = []
@@ -366,8 +367,9 @@ function buildTrackEnvironment(scene, circuit, textures) {
   standGroup.add(standStrip)
   scene.add(standGroup)
 
-  // Stylized dark forest pine silhouettes framing the circuit (guaranteed clear of all nearby track loops!)
-  const coneGeo = new T.ConeGeometry(3.2, 16, 7)
+  // Smooth multi-segment forest pine silhouettes framing the circuit (guaranteed clear of all nearby track loops!)
+  const coneGeo = new T.ConeGeometry(3.2, 16, 24, 4)
+  coneGeo.computeVertexNormals()
   const pineMat = new T.MeshStandardMaterial({ color: 0x0e1d15, roughness: 0.92 })
   const pineCount = 240
   const pines = new T.InstancedMesh(coneGeo, pineMat, pineCount)
@@ -559,12 +561,15 @@ function buildRaceCar(spec) {
     [-0.98, 0.37,  1.42], [0.98, 0.37,  1.42],
   ]
   const wheels = []
-  const tireGeo = new T.CylinderGeometry(0.36, 0.36, 0.32, 24)
+  const tireGeo = new T.CylinderGeometry(0.36, 0.36, 0.32, 32)
   tireGeo.rotateZ(PI * 0.5)
-  const rimGeo = new T.CylinderGeometry(0.24, 0.24, 0.33, 12)
+  tireGeo.computeVertexNormals()
+  const rimGeo = new T.CylinderGeometry(0.24, 0.24, 0.33, 32)
   rimGeo.rotateZ(PI * 0.5)
-  const discGeo = new T.CylinderGeometry(0.20, 0.20, 0.06, 18)
+  rimGeo.computeVertexNormals()
+  const discGeo = new T.CylinderGeometry(0.20, 0.20, 0.06, 24)
   discGeo.rotateZ(PI * 0.5)
+  discGeo.computeVertexNormals()
 
   for (let i = 0; i < 4; i++) {
     const [wx, wy, wz] = wheelPositions[i]
@@ -590,9 +595,10 @@ function buildRaceCar(spec) {
     blending: T.AdditiveBlending,
     side: T.DoubleSide,
   })
-  const coneGeo = new T.ConeGeometry(2.4, 14.5, 14, 1, true)
+  const coneGeo = new T.ConeGeometry(2.4, 14.5, 32, 1, true)
   coneGeo.rotateX(PI * 0.5)
   coneGeo.translate(0, 0, -7.5)
+  coneGeo.computeVertexNormals()
   for (const s of [-0.66, 0.66]) {
     const beam = new T.Mesh(coneGeo, beamMat)
     beam.position.set(s, 0.52, -2.35)
