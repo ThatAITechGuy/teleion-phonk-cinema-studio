@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIGHT RELAY MOTORSPORT — Live NASCAR &amp; Ferrari Race Broadcast Engine</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+<style>
+  :root {
+    --glass: rgba(9, 13, 20, 0.82);
+    --border: rgba(255, 255, 255, 0.14);
+    --red: #e6222c;
+    --gold: #f5c518;
+    --blue: #2f81f7;
+    --green: #22c55e;
+    --text: #f3f6fb;
+    --muted: #93a1b5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden; background: #070a10;
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+    user-select: none;
+  }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud {
+    position: fixed; z-index: 20; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: var(--glass); border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.52);
+  }
+
+  /* Top-Center Broadcast Chyron */
+  #chyron {
+    top: 14px; left: 50%; transform: translateX(-50%);
+    border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 560px; max-width: 680px;
+  }
+  #chyronTop {
+    display: flex; align-items: center; gap: 14px; padding: 8px 16px;
+    background: linear-gradient(90deg, rgba(230,34,44,0.92) 0%, rgba(168,17,27,0.92) 22%, rgba(14,20,31,0.92) 22.5%);
+  }
+  .live-pill {
+    font-size: 11px; font-weight: 900; letter-spacing: 0.14em; color: #fff;
+    display: flex; align-items: center; gap: 6px; padding-right: 10px;
+  }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+  #circuitTitle { font-weight: 800; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
+  #lapBadge {
+    margin-left: auto; font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
+    background: rgba(255,255,255,0.09); padding: 4px 10px; border-radius: 6px; font-variant-numeric: tabular-nums;
+  }
+  .flag-green { background: #16a34a; color: #fff; font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 4px; letter-spacing: 0.1em; }
+  #captionTicker {
+    padding: 6px 14px; font-size: 12px; color: #dbe7f5; border-top: 1px solid rgba(255,255,255,0.09);
+    background: rgba(5, 8, 13, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #captionTicker b { color: var(--gold); margin-right: 6px; font-size: 11px; letter-spacing: 0.08em; }
+
+  /* Left Leaderboard Tower */
+  #tower {
+    top: 14px; left: 14px; width: 258px; border-radius: 10px; overflow: hidden;
+  }
+  #towerHead {
+    padding: 8px 12px; background: rgba(255,255,255,0.06);
+    display: flex; justify-content: space-between; font-size: 10px; font-weight: 800;
+    letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .row {
+    display: grid; grid-template-columns: 24px 6px 32px 44px 48px 1fr 22px;
+    align-items: center; gap: 5px; padding: 6px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; font-size: 12px;
+    transition: background 0.14s;
+  }
+  .row:hover { background: rgba(255,255,255,0.08); }
+  .row.focused { background: rgba(47, 129, 247, 0.22); }
+  .pos { font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; color: #fff; }
+  .swatch { width: 4px; height: 18px; border-radius: 2px; }
+  .carnum { font-weight: 900; font-size: 12px; color: var(--gold); text-align: right; font-variant-numeric: tabular-nums; }
+  .dcode { font-weight: 800; letter-spacing: 0.04em; }
+  .cls { font-size: 9px; font-weight: 800; padding: 2px 4px; border-radius: 3px; text-align: center; letter-spacing: 0.05em; }
+  .cls-ferrari { background: rgba(212, 0, 26, 0.35); color: #ff8a92; border: 1px solid rgba(212,0,26,0.55); }
+  .cls-nascar { background: rgba(245, 197, 24, 0.22); color: #fde047; border: 1px solid rgba(245,197,24,0.45); }
+  .gap { font-size: 11px; color: #c7d4e6; text-align: right; font-variant-numeric: tabular-nums; }
+  .sec-dot { width: 8px; height: 8px; border-radius: 50%; margin-left: auto; }
+
+  /* Top-Right Controls */
+  #controls {
+    top: 14px; right: 14px; width: 256px; border-radius: 10px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .grp-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.11em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .btn-row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  button {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+    color: var(--text); border-radius: 6px; padding: 6px 4px; font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s;
+  }
+  button:hover { background: rgba(255,255,255,0.16); }
+  button.active { background: var(--red); border-color: #ff626b; color: #fff; }
+  button.active-blue { background: var(--blue); border-color: #79b8ff; color: #fff; }
+
+  /* Bottom-Center Telemetry Pod */
+  #telemetry {
+    bottom: 14px; left: 50%; transform: translateX(-50%);
+    border-radius: 14px; padding: 10px 18px; display: flex; align-items: center; gap: 18px;
+    min-width: 560px;
+  }
+  #tDriverBlock { min-width: 145px; }
+  #tCarTag { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; }
+  #tDriverName { font-size: 16px; font-weight: 900; margin-top: 2px; }
+  #tCamName { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  #rpmCanvas { display: block; }
+  .bars { display: flex; flex-direction: column; gap: 7px; width: 126px; }
+  .bar-wrap { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.08em; }
+  .bar-track { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-top: 3px; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.05s linear; }
+  #fillThr { background: linear-gradient(90deg, #16a34a, #4ade80); }
+  #fillBrk { background: linear-gradient(90deg, #dc2626, #fb7185); }
+  #draftBadge {
+    font-size: 10px; font-weight: 900; letter-spacing: 0.12em; padding: 3px 8px; border-radius: 4px;
+    text-align: center; background: rgba(255,255,255,0.06); color: var(--muted);
+  }
+  #draftBadge.on { background: rgba(56, 189, 248, 0.28); color: #7dd3fc; border: 1px solid #38bdf8; }
+  #gCanvas { display: block; background: rgba(0,0,0,0.35); border-radius: 50%; border: 1px solid rgba(255,255,255,0.14); }
+
+  /* Bottom-Right Animated Track Minimap */
+  #minimapPanel {
+    bottom: 14px; right: 14px; width: 224px; border-radius: 12px; padding: 8px 10px;
+  }
+  #minimapHead {
+    display: flex; justify-content: space-between; font-size: 10px; font-weight: 800;
+    letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px;
+  }
+  #minimap { display: block; width: 202px; height: 158px; }
+
+  /* Weather & HUD Theme Variations */
+  .btn-row-3-tight { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .btn-row-2-tight { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  button.active-gold { background: var(--gold); border-color: #fef08a; color: #0c1018; }
+  button.active-purple { background: #9333ea; border-color: #d8b4fe; color: #fff; }
+  #weatherPill {
+    font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 4px;
+    background: rgba(56,189,248,0.22); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45);
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  /* Retro 90s VHS Phonk CRT Scanlines + REC Overlay */
+  #vhsOverlay {
+    display: none; pointer-events: none; position: fixed; inset: 0; z-index: 35;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.22) 0px,
+      rgba(0, 0, 0, 0.22) 1px,
+      rgba(255, 255, 255, 0.02) 2px,
+      rgba(255, 255, 255, 0.02) 4px
+    );
+    box-shadow: inset 0 0 95px rgba(168, 85, 247, 0.28);
+  }
+  #vhsStamp {
+    display: none; position: fixed; bottom: 18px; left: 16px; z-index: 36; pointer-events: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 900;
+    color: #ff47d6; text-shadow: 2px 0 #00f0ff, -1px 0 #ff006e; letter-spacing: 0.14em;
+    background: rgba(14, 6, 26, 0.72); padding: 4px 10px; border-radius: 5px;
+    border: 1px solid rgba(255, 71, 214, 0.45);
+  }
+
+  /* Minimal Cinema Letterbox Bars */
+  .cinema-bar {
+    display: none; position: fixed; left: 0; right: 0; height: 42px; z-index: 18;
+    background: rgba(3, 5, 10, 0.94); pointer-events: none;
+  }
+  #cinemaTop { top: 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  #cinemaBot { bottom: 0; border-top: 1px solid rgba(255,255,255,0.08); }
+
+  /* HUD Theme 2: NASCAR Broadcast */
+  body.theme-nascar {
+    --glass: rgba(11, 20, 42, 0.92);
+    --border: rgba(245, 197, 24, 0.55);
+  }
+  body.theme-nascar #chyronTop {
+    background: linear-gradient(90deg, #f5c518 0%, #eab308 22%, #0c1b3d 22.5%, #162a58 100%);
+  }
+  body.theme-nascar .live-pill { color: #0a1020; }
+  body.theme-nascar .live-dot { background: #dc2626; box-shadow: 0 0 8px #dc2626; }
+  body.theme-nascar #towerHead { background: linear-gradient(90deg, #f5c518, #d97706); color: #090d16; }
+  body.theme-nascar #telemetry { border-top: 3px solid #f5c518; border-radius: 6px; }
+  body.theme-nascar #tower, body.theme-nascar #chyron, body.theme-nascar #controls, body.theme-nascar #minimapPanel { border-radius: 5px; }
+
+  /* HUD Theme 3: Retro 90s VHS Phonk */
+  body.theme-vhs_phonk {
+    --glass: rgba(18, 6, 34, 0.84);
+    --border: rgba(255, 71, 214, 0.52);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  }
+  body.theme-vhs_phonk #vhsOverlay, body.theme-vhs_phonk #vhsStamp { display: block; }
+  body.theme-vhs_phonk #chyronTop {
+    background: linear-gradient(90deg, #db2777 0%, #9333ea 35%, #16092b 36%);
+  }
+  body.theme-vhs_phonk #circuitTitle, body.theme-vhs_phonk #tDriverName {
+    text-shadow: 1.5px 0 #00f0ff, -1.5px 0 #ff2a9d;
+  }
+  body.theme-vhs_phonk #gl { filter: contrast(1.12) saturate(1.26) hue-rotate(-6deg); }
+
+  /* HUD Theme 4: Minimal Cinema */
+  body.theme-minimal_cinema .cinema-bar { display: block; }
+  body.theme-minimal_cinema #tower,
+  body.theme-minimal_cinema #minimapPanel,
+  body.theme-minimal_cinema #captionTicker,
+  body.theme-minimal_cinema #telemetry { opacity: 0.0; pointer-events: none; transition: opacity 0.25s; }
+  body.theme-minimal_cinema #chyron { top: 4px; background: transparent; border: none; box-shadow: none; backdrop-filter: none; min-width: 460px; }
+  body.theme-minimal_cinema #chyronTop { background: transparent; padding: 6px 12px; }
+  body.theme-minimal_cinema #controls { top: 50px; opacity: 0.78; }
+  body.theme-minimal_cinema #controls:hover { opacity: 1.0; }
+</style>
+</head>
+<body class="theme-fia">
+<canvas id="gl"></canvas>
+<div id="vhsOverlay"></div>
+<div id="vhsStamp">● REC  SP  1994-PHONK-TV</div>
+<div id="cinemaTop" class="cinema-bar"></div>
+<div id="cinemaBot" class="cinema-bar"></div>
+
+<!-- Top-Center Broadcast Chyron -->
+<div id="chyron" class="hud">
+  <div id="chyronTop">
+    <div class="live-pill"><span class="live-dot"></span>LIVE FEED</div>
+    <span id="circuitTitle">DAYTONA INTERNATIONAL SPEEDWAY</span>
+    <span id="weatherPill">SUNSET</span>
+    <span class="flag-green">GREEN FLAG</span>
+    <span id="lapBadge">LAP 1 • 00:00.0</span>
+  </div>
+  <div id="captionTicker"><b>COMMENTARY</b><span id="captionText">Green flag waves — NASCAR Cup stock cars and Ferrari prototypes storm side-by-side into Turn 1!</span></div>
+</div>
+
+<!-- Left Broadcast Leaderboard Tower -->
+<div id="tower" class="hud">
+  <div id="towerHead"><span>POS / DRIVER</span><span>CLASS • GAP</span></div>
+  <div id="towerRows"></div>
+</div>
+
+<!-- Top-Right Broadcast Controls -->
+<div id="controls" class="hud">
+  <div>
+    <div class="grp-lbl">Famous Circuit</div>
+    <div class="btn-row" id="circuitBtns">
+      <button data-circuit="daytona" class="active">Daytona</button>
+      <button data-circuit="monza">Monza</button>
+      <button data-circuit="spa">Spa</button>
+    </div>
+  </div>
+  <div>
+    <div class="grp-lbl">Broadcast Camera (Keys 1–5)</div>
+    <div class="btn-row-5" id="camBtns">
+      <button data-cam="0" class="active-blue" title="Auto TV Director">TV</button>
+      <button data-cam="1" title="Chase Cam">CHS</button>
+      <button data-cam="2" title="Cockpit / T-Cam">ONB</button>
+      <button data-cam="3" title="Helicopter Aerial">HELI</button>
+      <button data-cam="4" title="Trackside Apex Pan">APEX</button>
+    </div>
+  </div>
+  <div>
+    <div class="grp-lbl">Weather &amp; Surface Physics (6)</div>
+    <div class="btn-row-3-tight" id="weatherBtns">
+      <button data-weather="dry_grip">Dry</button>
+      <button data-weather="monsoon_rain">Monsoon</button>
+      <button data-weather="night_endurance">Night</button>
+      <button data-weather="sunset_golden" class="active-gold">Sunset</button>
+      <button data-weather="ice_snow_rally">Ice Rally</button>
+      <button data-weather="arcade_downforce">Arcade</button>
+    </div>
+  </div>
+  <div>
+    <div class="grp-lbl">Broadcast HUD Theme (4)</div>
+    <div class="btn-row-2-tight" id="hudThemeBtns">
+      <button data-theme="fia" class="active-purple">FIA Telemetry</button>
+      <button data-theme="nascar">NASCAR TV</button>
+      <button data-theme="vhs_phonk">90s VHS Phonk</button>
+      <button data-theme="minimal_cinema">Minimal Cinema</button>
+    </div>
+  </div>
+  <div class="btn-row-2">
+    <button id="btnAudio">Commentary: OFF</button>
+    <button id="btnSky">Sky: Sunset</button>
+  </div>
+</div>
+
+<!-- Bottom-Center Telemetry Pod -->
+<div id="telemetry" class="hud">
+  <div id="tDriverBlock">
+    <div id="tCarTag">#51 • FERRARI 499P</div>
+    <div id="tDriverName">A. Pier Guidi</div>
+    <div id="tCamName">Auto TV Director</div>
+  </div>
+  <canvas id="rpmCanvas" width="150" height="92"></canvas>
+  <div class="bars">
+    <div class="bar-wrap">THROTTLE <div class="bar-track"><div id="fillThr" class="bar-fill" style="width:90%"></div></div></div>
+    <div class="bar-wrap">BRAKE <div class="bar-track"><div id="fillBrk" class="bar-fill" style="width:0%"></div></div></div>
+    <div id="draftBadge">SLIPSTREAM</div>
+  </div>
+  <canvas id="gCanvas" width="76" height="76"></canvas>
+</div>
+
+<!-- Bottom-Right Animated Minimap -->
+<div id="minimapPanel" class="hud">
+  <div id="minimapHead"><span id="mmName">DAYTONA 500</span><span id="mmLen">2.50 MI</span></div>
+  <canvas id="minimap" width="202" height="158"></canvas>
+</div>
+
+<audio id="broadcastAudio" src="./race_broadcast_audio.m4a" preload="metadata" loop></audio>
+
+<script type="module">
+import * as T from 'three'
+import { buildCircuit, CIRCUIT_DEFS } from './tracks.js'
+import { CAMERA_MODES, WEATHER_PRESETS, getWeatherPreset, createRaceSimulation } from './race_engine.js'
+
+const canvas = document.getElementById('gl')
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+renderer.setSize(window.innerWidth || 1280, window.innerHeight || 720, false)
+renderer.toneMapping = T.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.12
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = T.PCFSoftShadowMap
+
+const scene = new T.Scene()
+const camera = new T.PerspectiveCamera(54, (window.innerWidth || 1280) / (window.innerHeight || 720), 0.3, 2400)
+
+// Lighting & Sky Modes (Golden Sunset / Crisp Midday / Night Stadium Floodlights)
+const SKY_PRESETS = [
+  { name: 'Sunset',  bg: 0x201d2e, fog: 0x3b2c3d, fogD: 0.00075, sunCol: 0xffa65c, sunI: 2.8, sunPos: [220, 88, 160],  hemiT: 0xffd2a8, hemiB: 0x2a2433, hemiI: 1.05, night: false },
+  { name: 'Midday',  bg: 0x6ea6dc, fog: 0x8db8de, fogD: 0.00055, sunCol: 0xfff7e8, sunI: 3.1, sunPos: [140, 260, 120], hemiT: 0xd6ecff, hemiB: 0x384d35, hemiI: 1.25, night: false },
+  { name: 'Night',   bg: 0x081020, fog: 0x0e192e, fogD: 0.00072, sunCol: 0xd6e6ff, sunI: 1.95, sunPos: [-120, 190, 90], hemiT: 0x6b92cc, hemiB: 0x1a2230, hemiI: 1.18, night: true },
+]
+let skyIdx = 0
+
+const sun = new T.DirectionalLight(0xffa65c, 2.8)
+sun.castShadow = true
+sun.shadow.mapSize.set(1024, 1024)
+Object.assign(sun.shadow.camera, { left: -240, right: 240, top: 240, bottom: -240, near: 10, far: 900 })
+const hemi = new T.HemisphereLight(0xffd2a8, 0x2a2433, 1.05)
+scene.add(sun, hemi)
+
+// Gradient Broadcast Sky Dome
+const skyUniforms = {
+  uTop: { value: new T.Color(0x162246) },
+  uMid: { value: new T.Color(0xc96c4c) },
+  uBot: { value: new T.Color(0x282032) },
+}
+const skyDome = new T.Mesh(
+  new T.SphereGeometry(1400, 32, 18),
+  new T.ShaderMaterial({
+    side: T.BackSide,
+    depthWrite: false,
+    uniforms: skyUniforms,
+    vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `varying vec3 vD; uniform vec3 uTop, uMid, uBot;
+      void main(){
+        float h = clamp(vD.y, -0.2, 1.0);
+        vec3 col = h >= 0.0 ? mix(uMid, uTop, pow(h, 0.55)) : mix(uMid, uBot, clamp(-h * 4.0, 0.0, 1.0));
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  })
+)
+scene.add(skyDome)
+
+let currentCircuit = null
+let sim = null
+let activeCircuitId = 'daytona'
+let activeWeatherId = 'sunset_golden'
+let activeHudTheme = 'fia'
+
+const HUD_THEMES = [
+  { id: 'fia', name: 'FIA Telemetry' },
+  { id: 'nascar', name: 'NASCAR Broadcast' },
+  { id: 'vhs_phonk', name: 'Retro 90s VHS Phonk' },
+  { id: 'minimal_cinema', name: 'Minimal Cinema' },
+]
+
+// Synced commentary lines (also dynamically loaded from commentary_script.json if available)
+let commentaryLines = [
+  { t: 0,  speaker: 'LEAD', text: 'Welcome to Night Relay Motorsport! Green flag waves as NASCAR Cup stock cars and Ferrari prototypes thunder off the line!' },
+  { t: 7,  speaker: 'LEAD', text: 'Pier Guidi in the Rosso Corsa #51 Ferrari dives low while Byron in the #24 Hendrick Cup car rides the high banking!' },
+  { t: 15, speaker: 'ANALYST', text: 'Look at that slipstream draft — over 200 miles per hour on the straightaway, glowing carbon brakes into the heavy braking zone!' },
+  { t: 23, speaker: 'LEAD', text: 'Three-wide through the apex! Kubica #83 Giallo Ferrari threads the needle past Chase Elliott and Joey Logano!' },
+  { t: 31, speaker: 'ANALYST', text: 'Sector two goes purple! Both classes trading tenths with twin-turbo aero downforce battling raw pushrod V8 torque!' },
+  { t: 38, speaker: 'LEAD', text: 'Final sprint toward the checkered stripe — nose to tail, bumper to diffuser, what a sensational multi-class battle!' },
+]
+fetch('./commentary_script.json').then(r => r.ok ? r.json() : null).then(d => {
+  if (d && Array.isArray(d.cues) && d.cues.length) commentaryLines = d.cues
+}).catch(() => {})
+
+function applySky(idx) {
+  skyIdx = idx % SKY_PRESETS.length
+  const mapWeather = ['sunset_golden', 'dry_grip', 'night_endurance']
+  activeWeatherId = mapWeather[skyIdx] || 'sunset_golden'
+  const p = SKY_PRESETS[skyIdx]
+  scene.background = new T.Color(p.bg)
+  scene.fog = new T.FogExp2(p.fog, p.fogD)
+  sun.color.setHex(p.sunCol); sun.intensity = p.sunI; sun.position.set(...p.sunPos)
+  hemi.color.setHex(p.hemiT); hemi.groundColor.setHex(p.hemiB); hemi.intensity = p.hemiI
+  if (skyIdx === 0) { skyUniforms.uTop.value.setHex(0x16244a); skyUniforms.uMid.value.setHex(0xd47148); skyUniforms.uBot.value.setHex(0x281e30) }
+  else if (skyIdx === 1) { skyUniforms.uTop.value.setHex(0x2162b8); skyUniforms.uMid.value.setHex(0x9ec8eb); skyUniforms.uBot.value.setHex(0x526b5c) }
+  else { skyUniforms.uTop.value.setHex(0x030712); skyUniforms.uMid.value.setHex(0x122242); skyUniforms.uBot.value.setHex(0x060b14) }
+  if (sim) {
+    sim.setWeather(activeWeatherId)
+    sim.setNightMode(p.night)
+  }
+  document.getElementById('weatherPill').textContent = p.name.toUpperCase()
+  document.getElementById('btnSky').textContent = `Sky: ${p.name}`
+  document.querySelectorAll('#weatherBtns button').forEach(b => b.classList.toggle('active-gold', b.dataset.weather === activeWeatherId))
+}
+
+function applyWeather(idOrIdx) {
+  const w = getWeatherPreset(idOrIdx)
+  activeWeatherId = w.id
+  const s = w.sky
+  scene.background = new T.Color(s.bg)
+  scene.fog = new T.FogExp2(s.fog, s.fogD)
+  sun.color.setHex(s.sunCol); sun.intensity = s.sunI; sun.position.set(...s.sunPos)
+  hemi.color.setHex(s.hemiT); hemi.groundColor.setHex(s.hemiB); hemi.intensity = s.hemiI
+  skyUniforms.uTop.value.setHex(s.domeTop)
+  skyUniforms.uMid.value.setHex(s.domeMid)
+  skyUniforms.uBot.value.setHex(s.domeBot)
+  if (sim) {
+    sim.setWeather(w.id)
+    sim.setNightMode(w.headlights)
+  }
+  document.getElementById('weatherPill').textContent = w.shortName.toUpperCase()
+  document.getElementById('btnSky').textContent = `Sky: ${w.shortName}`
+  document.querySelectorAll('#weatherBtns button').forEach(b => b.classList.toggle('active-gold', b.dataset.weather === w.id))
+  return w
+}
+
+function applyHudTheme(themeId) {
+  const found = HUD_THEMES.find(t => t.id === themeId) || HUD_THEMES[0]
+  activeHudTheme = found.id
+  document.body.className = `theme-${found.id}`
+  document.querySelectorAll('#hudThemeBtns button').forEach(b => b.classList.toggle('active-purple', b.dataset.theme === found.id))
+  return found
+}
+
+function loadCircuit(id) {
+  activeCircuitId = id
+  if (currentCircuit) scene.remove(currentCircuit.group)
+  if (sim) {
+    if (sim.dispose) sim.dispose()
+    else for (const r of sim.racers) scene.remove(r.visual.root)
+  }
+
+  currentCircuit = buildCircuit(id, scene)
+  sim = createRaceSimulation(currentCircuit, scene)
+  applyWeather(activeWeatherId)
+  // Pre-warm 3 seconds so pack is cleanly spread & racing at full speed
+  for (let i = 0; i < 60; i++) sim.step(0.05)
+
+  document.getElementById('circuitTitle').textContent = currentCircuit.def.name.toUpperCase()
+  document.getElementById('mmName').textContent = currentCircuit.def.shortName
+  document.getElementById('mmLen').textContent = currentCircuit.def.lengthLabel
+  document.querySelectorAll('#circuitBtns button').forEach(b => b.classList.toggle('active', b.dataset.circuit === id))
+}
+
+// ---------------------------------------------------------------------------
+// HUD Renderers (RPM Tachometer Arc, 2D G-Force Ball, Animated Track Minimap)
+// ---------------------------------------------------------------------------
+const rpmCtx = document.getElementById('rpmCanvas').getContext('2d')
+const gCtx = document.getElementById('gCanvas').getContext('2d')
+const mmCtx = document.getElementById('minimap').getContext('2d')
+
+function drawTelemetryPod(car, effectiveCamIdx) {
+  document.getElementById('tCarTag').textContent = `#${car.spec.number} • ${car.spec.team.toUpperCase()}`
+  document.getElementById('tDriverName').textContent = car.spec.name
+  const modeLabel = sim.getCameraModeIdx() === 0
+    ? `Auto TV → ${CAMERA_MODES[effectiveCamIdx].name}`
+    : CAMERA_MODES[effectiveCamIdx].name
+  document.getElementById('tCamName').textContent = modeLabel
+
+  document.getElementById('fillThr').style.width = `${Math.round(car.throttle * 100)}%`
+  document.getElementById('fillBrk').style.width = `${Math.round(car.brake * 100)}%`
+  document.getElementById('draftBadge').classList.toggle('on', car.drafting)
+
+  // RPM Arc + Gear + MPH/KMH
+  const c = rpmCtx
+  c.clearRect(0, 0, 150, 92)
+  const cx = 75, cy = 78, rad = 58
+  const startA = Math.PI * 1.05, endA = Math.PI * 1.95
+  const rpmFrac = Math.max(0, Math.min(1, (car.rpm - 2000) / 7400))
+
+  c.lineWidth = 10; c.lineCap = 'round'
+  c.strokeStyle = 'rgba(255,255,255,0.12)'
+  c.beginPath(); c.arc(cx, cy, rad, startA, endA); c.stroke()
+
+  const grad = c.createLinearGradient(18, 78, 134, 78)
+  grad.addColorStop(0, '#22c55e'); grad.addColorStop(0.68, '#f5c518'); grad.addColorStop(1, '#ef4444')
+  c.strokeStyle = grad
+  c.beginPath(); c.arc(cx, cy, rad, startA, startA + (endA - startA) * rpmFrac); c.stroke()
+
+  // Gear number
+  c.fillStyle = '#ffffff'
+  c.font = '900 32px "Helvetica Neue", sans-serif'
+  c.textAlign = 'center'; c.textBaseline = 'middle'
+  c.fillText(`G${car.gear}`, cx, cy - 24)
+
+  const mph = Math.round(car.speed * 2.23694)
+  const kmh = Math.round(car.speed * 3.6)
+  c.fillStyle = '#f5c518'
+  c.font = '800 13px "Helvetica Neue", sans-serif'
+  c.fillText(`${mph} MPH`, cx, cy - 1)
+  c.fillStyle = '#93a1b5'
+  c.font = '700 10px "Helvetica Neue", sans-serif'
+  c.fillText(`${kmh} KM/H • ${car.rpm} RPM`, cx, cy + 12)
+
+  // 2D G-Force Circle
+  gCtx.clearRect(0, 0, 76, 76)
+  gCtx.strokeStyle = 'rgba(255,255,255,0.16)'; gCtx.lineWidth = 1
+  gCtx.beginPath(); gCtx.arc(38, 38, 28, 0, Math.PI * 2); gCtx.stroke()
+  gCtx.beginPath(); gCtx.arc(38, 38, 14, 0, Math.PI * 2); gCtx.stroke()
+  gCtx.beginPath(); gCtx.moveTo(38, 8); gCtx.lineTo(38, 68); gCtx.moveTo(8, 38); gCtx.lineTo(68, 38); gCtx.stroke()
+  const gx = 38 + Math.max(-26, Math.min(26, car.latG * 7.5))
+  const gy = 38 + Math.max(-26, Math.min(26, -car.lonG * 8.5))
+  gCtx.fillStyle = car.brake > 0.25 ? '#f87171' : '#38bdf8'
+  gCtx.beginPath(); gCtx.arc(gx, gy, 5.5, 0, Math.PI * 2); gCtx.fill()
+  gCtx.fillStyle = '#93a1b5'; gCtx.font = '700 8px sans-serif'; gCtx.textAlign = 'center'
+  gCtx.fillText('G-FORCE', 38, 72)
+}
+
+function drawMinimap() {
+  const ctx = mmCtx
+  const W = 202, H = 158, pad = 16
+  ctx.clearRect(0, 0, W, H)
+  const pts = currentCircuit.minimapPath
+  const toXY = p => [pad + p.mx * (W - pad * 2), pad + p.my * (H - pad * 2)]
+
+  // Track outline & colored sectors
+  const secColors = ['#ef4444', '#38bdf8', '#f5c518']
+  for (let s = 0; s < 3; s++) {
+    const i0 = Math.floor((s / 3) * pts.length)
+    const i1 = Math.floor(((s + 1) / 3) * pts.length)
+    ctx.strokeStyle = secColors[s]
+    ctx.lineWidth = 4.5
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+    ctx.beginPath()
+    for (let i = i0; i <= i1; i++) {
+      const [x, y] = toXY(pts[i % pts.length])
+      if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
+    }
+    ctx.stroke()
+  }
+
+  // Start / Finish marker
+  const [sfx, sfy] = toXY(pts[0])
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(sfx - 4, sfy - 4, 8, 8)
+
+  // Active camera FOV marker
+  const camP = currentCircuit.mapProject(camera.position.x, camera.position.z)
+  const [cx, cy] = toXY(camP)
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.35)'
+  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = '#38bdf8'
+  ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill()
+
+  // Every race car dot (focused car gets glowing white ring)
+  const focused = sim.getFocus()
+  for (const r of sim.racers) {
+    const p = currentCircuit.mapProject(r.pos.x, r.pos.z)
+    const [rx, ry] = toXY(p)
+    const isFocus = r === focused
+    if (isFocus) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2
+      ctx.beginPath(); ctx.arc(rx, ry, 7.2, 0, Math.PI * 2); ctx.stroke()
+    }
+    ctx.fillStyle = r.spec.color
+    ctx.beginPath(); ctx.arc(rx, ry, isFocus ? 5.0 : 3.8, 0, Math.PI * 2); ctx.fill()
+  }
+}
+
+let towerHtmlCache = ''
+function updateLeaderboard(standings) {
+  const leader = standings[0]
+  const focused = sim.getFocus()
+  const secCols = ['#ef4444', '#38bdf8', '#f5c518']
+  let html = ''
+  standings.forEach((r, idx) => {
+    const gapSec = idx === 0 ? 'LEADER' : `+${((leader.totalProgress - r.totalProgress) / Math.max(25, leader.speed)).toFixed(2)}s`
+    const clsClass = r.spec.carClass === 'FERRARI' ? 'cls-ferrari' : 'cls-nascar'
+    const clsTag = r.spec.carClass === 'FERRARI' ? 'GT3' : 'CUP'
+    html += `<div class="row ${r === focused ? 'focused' : ''}" data-car="${r.spec.id}">
+      <span class="pos">${idx + 1}</span>
+      <span class="swatch" style="background:${r.spec.color}"></span>
+      <span class="carnum">#${r.spec.number}</span>
+      <span class="dcode">${r.spec.code}</span>
+      <span class="cls ${clsClass}">${clsTag}</span>
+      <span class="gap">${gapSec}</span>
+      <span class="sec-dot" style="background:${secCols[r.sector - 1]}" title="Sector ${r.sector}"></span>
+    </div>`
+  })
+  if (html !== towerHtmlCache) {
+    const el = document.getElementById('towerRows')
+    el.innerHTML = html
+    el.querySelectorAll('.row').forEach(row => {
+      row.addEventListener('click', () => sim.setFocus(parseInt(row.dataset.car, 10)))
+    })
+    towerHtmlCache = html
+  }
+}
+
+function updateChyron(standings) {
+  const leader = standings[0]
+  const t = sim.getTime()
+  const mm = String(Math.floor(t / 60)).padStart(2, '0')
+  const ss = (t % 60).toFixed(1).padStart(4, '0')
+  document.getElementById('lapBadge').textContent = `LAP ${leader.lap} • ${mm}:${ss}`
+
+  // Sync closed-caption commentary ticker to broadcast time (modulo 45s)
+  const audioEl = document.getElementById('broadcastAudio')
+  const ct = (!audioEl.paused && audioEl.currentTime > 0) ? (audioEl.currentTime % 45) : (t % 45)
+  let activeCue = commentaryLines[0]
+  for (const cue of commentaryLines) {
+    if (ct >= cue.t) activeCue = cue
+  }
+  document.getElementById('captionText').textContent = activeCue.text
+}
+
+// Live WebAudio fallback engine synthesizer (when interactive audio enabled)
+let audioCtx = null, engineOsc = null, engineGain = null, audioEnabled = false
+function toggleAudio() {
+  audioEnabled = !audioEnabled
+  const el = document.getElementById('broadcastAudio')
+  const btn = document.getElementById('btnAudio')
+  if (audioEnabled) {
+    el.play().catch(() => {})
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)()
+      engineOsc = audioCtx.createOscillator()
+      engineOsc.type = 'sawtooth'
+      const filter = audioCtx.createBiquadFilter()
+      filter.type = 'lowpass'; filter.frequency.value = 460
+      engineGain = audioCtx.createGain(); engineGain.gain.value = 0.045
+      engineOsc.connect(filter).connect(engineGain).connect(audioCtx.destination)
+      engineOsc.start()
+    } else if (audioCtx.state === 'suspended') {
+      audioCtx.resume()
+    }
+    btn.textContent = 'Commentary: ON'
+    btn.classList.add('active')
+  } else {
+    el.pause()
+    if (engineGain) engineGain.gain.value = 0.0
+    btn.textContent = 'Commentary: OFF'
+    btn.classList.remove('active')
+  }
+}
+
+// UI event bindings
+document.querySelectorAll('#circuitBtns button').forEach(btn => {
+  btn.addEventListener('click', () => loadCircuit(btn.dataset.circuit))
+})
+document.querySelectorAll('#camBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const idx = parseInt(btn.dataset.cam, 10)
+    sim.setCameraMode(idx)
+    document.querySelectorAll('#camBtns button').forEach(b => b.classList.toggle('active-blue', parseInt(b.dataset.cam, 10) === idx))
+  })
+})
+document.getElementById('btnAudio').addEventListener('click', toggleAudio)
+document.getElementById('btnSky').addEventListener('click', () => applySky(skyIdx + 1))
+document.querySelectorAll('#weatherBtns button').forEach(btn => {
+  btn.addEventListener('click', () => applyWeather(btn.dataset.weather))
+})
+document.querySelectorAll('#hudThemeBtns button').forEach(btn => {
+  btn.addEventListener('click', () => applyHudTheme(btn.dataset.theme))
+})
+
+window.addEventListener('keydown', e => {
+  if (e.key >= '1' && e.key <= '5') {
+    const idx = parseInt(e.key, 10) - 1
+    sim.setCameraMode(idx)
+    document.querySelectorAll('#camBtns button').forEach(b => b.classList.toggle('active-blue', parseInt(b.dataset.cam, 10) === idx))
+  }
+})
+window.addEventListener('resize', () => {
+  const nw = window.innerWidth, nh = window.innerHeight
+  renderer.setSize(nw, nh, false)
+  camera.aspect = nw / nh
+  camera.updateProjectionMatrix()
+})
+
+// Boot default Daytona 500 Sunset Broadcast
+applyHudTheme('fia')
+applySky(0)
+loadCircuit('daytona')
+
+let hudTick = 0
+function renderTick(dt) {
+  sim.step(dt)
+  const effectiveCam = sim.updateCamera(camera, dt)
+  renderer.render(scene, camera)
+
+  const focus = sim.getFocus()
+  drawTelemetryPod(focus, effectiveCam)
+  drawMinimap()
+  if (hudTick % 3 === 0) {
+    const standings = sim.getStandings()
+    updateLeaderboard(standings)
+    updateChyron(standings)
+  }
+  if (audioEnabled && engineOsc && engineGain) {
+    const baseHz = focus.spec.carClass === 'FERRARI' ? 75 : 42
+    engineOsc.frequency.setTargetAtTime(baseHz + (focus.rpm / 9000) * (focus.spec.carClass === 'FERRARI' ? 290 : 165), audioCtx.currentTime, 0.04)
+    engineGain.gain.setTargetAtTime(0.032 + focus.throttle * 0.025, audioCtx.currentTime, 0.05)
+  }
+  hudTick++
+}
+
+// Deterministic automation hook for headless showcase rendering & verification
+let autoLoop = true
+window.raceBroadcast = {
+  loadCircuit,
+  applySky,
+  setWeather: applyWeather,
+  setHudTheme: applyHudTheme,
+  getVariations: () => ({
+    weather: activeWeatherId,
+    weatherName: getWeatherPreset(activeWeatherId).name,
+    hudTheme: activeHudTheme,
+    hudThemeName: (HUD_THEMES.find(t => t.id === activeHudTheme) || HUD_THEMES[0]).name,
+    weatherPresets: WEATHER_PRESETS.map(w => ({ id: w.id, name: w.name })),
+    hudThemes: HUD_THEMES,
+  }),
+  setCameraMode: idx => {
+    sim.setCameraMode(idx)
+    document.querySelectorAll('#camBtns button').forEach(b => b.classList.toggle('active-blue', parseInt(b.dataset.cam, 10) === idx))
+  },
+  setFocus: idx => sim.setFocus(idx),
+  pauseLoop: () => { autoLoop = false },
+  stepFrame: (dt = 1 / 24) => { hudTick = 0; renderTick(dt) },
+  getState: () => ({
+    circuit: activeCircuitId,
+    weather: activeWeatherId,
+    hudTheme: activeHudTheme,
+    time: sim.getTime(),
+    standings: sim.getStandings().map(r => ({ num: r.spec.number, code: r.spec.code, cls: r.spec.carClass, mph: Math.round(r.speed * 2.23694), lap: r.lap, slip: Number((r.slipAngle || 0).toFixed(3)) })),
+  }),
+  ready: true,
+}
+
+let lastNow = performance.now()
+function animate(now) {
+  if (autoLoop) {
+    const dt = Math.min(0.05, Math.max(0.005, (now - lastNow) / 1000))
+    lastNow = now
+    renderTick(dt)
+  }
+  requestAnimationFrame(animate)
+}
+renderTick(0.02)
+requestAnimationFrame(animate)
+</script>
+</body>
+</html>

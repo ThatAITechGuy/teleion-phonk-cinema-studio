@@ -1,0 +1,49 @@
+{
+  "duration_seconds": 45.0,
+  "sample_rate": 48000,
+  "audio_file": "race_broadcast_audio.m4a",
+  "cues": [
+    {
+      "t": 0.6,
+      "end": 8.43,
+      "speaker": "LEAD",
+      "voice": "Daniel (English (UK))",
+      "text": "Welcome to Night Relay Motorsport! Green flag waves as NASCAR Cup stock cars and Ferrari prototypes thunder side by side off the line!"
+    },
+    {
+      "t": 8.0,
+      "end": 16.38,
+      "speaker": "LEAD",
+      "voice": "Daniel (English (UK))",
+      "text": "Pier Guidi in the Rosso Corsa fifty-one Ferrari dives low while William Byron in the twenty-four Cup car carries tremendous momentum on the high thirty-one degree banking!"
+    },
+    {
+      "t": 16.2,
+      "end": 24.54,
+      "speaker": "ANALYST",
+      "voice": "Karen",
+      "text": "Look at that telemetry \u2014 over two hundred miles per hour in the slipstream draft, carbon ceramic rotors glowing white hot into the apex braking zone!"
+    },
+    {
+      "t": 23.8,
+      "end": 30.39,
+      "speaker": "LEAD",
+      "voice": "Daniel (English (UK))",
+      "text": "Three wide through the corner! Robert Kubica in the Giallo eighty-three Ferrari threads the needle past Chase Elliott and Joey Logano!"
+    },
+    {
+      "t": 31.5,
+      "end": 38.68,
+      "speaker": "ANALYST",
+      "voice": "Karen",
+      "text": "Sector two goes purple! Both classes trading tenths as twin-turbo aero downforce collides with raw American V8 torque!"
+    },
+    {
+      "t": 37.6,
+      "end": 44.33,
+      "speaker": "LEAD",
+      "voice": "Daniel (English (UK))",
+      "text": "Charging toward the checkered stripe \u2014 nose to tail, bumper to diffuser \u2014 what a sensational multi-class broadcast thriller!"
+    }
+  ]
+}
