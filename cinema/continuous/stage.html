@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Nightline • stage</title>
+<link rel="icon" href="data:,"><style>*{margin:0}body{background:#08090b}</style>
+<script type=importmap>{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/addons/"}}</script>
+<canvas></canvas>
+<script type=module>
+import * as T from 'three'
+import {vehicle} from './vehicle.js'
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js'
+window.setup=async opts=>{
+ const {w,h,mode='bench'}=opts
+ const canvas=document.querySelector('canvas')
+ const renderer=new T.WebGLRenderer({canvas,preserveDrawingBuffer:true,antialias:mode==='bench',powerPreference:'high-performance'})
+ renderer.setSize(w,h,false)
+ if(["brook","brook_v2","vespera","interstate"].includes(mode)){const mod=await import("./"+mode+".js");window.frame=await mod.production(renderer,opts);return "ready "+mode}
+ const car=await vehicle(opts)
+ window.car=car
+ if(mode==='bench'){
+  const s=new T.Scene();s.add(car.root)
+  let env=await new RGBELoader().loadAsync('./assets/'+(opts.hdr||'modern_buildings_night_1k')+'.hdr')
+  env.mapping=T.EquirectangularReflectionMapping
+  s.environment=env;s.environmentIntensity=opts.intensity||.76
+  s.background=new T.Color(0x393d41)
+  const fill=new T.HemisphereLight(0xfffbff,0x8a93a1,1.32);s.add(fill)
+  const key=new T.DirectionalLight(0xfff4dd,2.15);key.position.set(-4,6,5);s.add(key)
+  const plane=new T.Mesh(new T.PlaneGeometry(64,64),new T.MeshStandardMaterial({color:0x212328,roughness:.62}))
+  plane.rotation.x=-Math.PI/2;plane.position.y=-.01;s.add(plane)
+  const cam=new T.PerspectiveCamera(32,w/h,.04,300)
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=opts.ev||1
+  window.frame=(i)=>{
+    const angles=[[3,1.26,6],[-3.3,1.12,-5.87],[5.7,.9,0],[.04,.77,6.4],[.04,.71,-5.75],[1.3,1,3.4],[1.21,.84,-3.55],[1.96,.56,1.77],[2.85,.75,-1.68],[-3.15,2.45,5.4]]
+    cam.position.set(...angles[i]);cam.lookAt(...([[.54,.83,2.1],[.52,.66,-2.13],[.84,.43,1.28],[.93,.49,-1.51]][i-5]||[0,.69,0]))
+    renderer.render(s,cam)
+  }
+ }else{
+  const {production}=await import('./film.js')
+  window.frame=await production(renderer,car,opts)
+ }
+ return renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
+}
+</script>

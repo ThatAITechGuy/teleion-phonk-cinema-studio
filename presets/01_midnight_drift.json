@@ -1,0 +1,72 @@
+{
+  "id": "01_midnight_drift",
+  "title": "MIDNIGHT DRIFT",
+  "style_label": "DRIFT PHONK",
+  "audio_preset": "drift_tokyo",
+  "bpm": 142,
+  "duration_s": 16.0,
+  "asset": "assets/drift_tokyo_midnight.png",
+  "resolution": [1080, 1920],
+  "fps": 30,
+  "seed": 1421,
+  "palette": {
+    "primary": "#FF1E56",
+    "secondary": "#00F0FF",
+    "highlight": "#FFFFFF",
+    "bg_tint": "#120618"
+  },
+  "fx": {
+    "punch_zoom": 0.085,
+    "ken_burns_zoom": 0.09,
+    "shake_px": 15,
+    "chroma_split_px": 15,
+    "glitch_intensity": 0.90,
+    "scanline_alpha": 0.11,
+    "grain_amount": 5.0,
+    "speedlines_strength": 1.0,
+    "contrast": 1.12,
+    "saturation": 1.18
+  },
+  "cards": [
+    {
+      "start_beat": 0.0,
+      "end_beat": 7.8,
+      "title": "TOKYO MIDNIGHT",
+      "subtitle": "WANGAN EXPRESS // 142 BPM",
+      "badge": "01 // DRIFT",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 8.0,
+      "end_beat": 11.7,
+      "title": "REDLINE",
+      "subtitle": "HOLD FOR IMPACT",
+      "badge": "BUILD",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 12.0,
+      "end_beat": 19.8,
+      "title": "FULL DRIFT",
+      "subtitle": "ZERO TRACTION // MAXIMUM BOOST",
+      "badge": "DROP 01",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 20.0,
+      "end_beat": 27.8,
+      "title": "808 OVERDRIVE",
+      "subtitle": "COWBELL LOCKED TO FRAME",
+      "badge": "OVERDRIVE",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 28.0,
+      "end_beat": 38.0,
+      "title": "PURE VELOCITY",
+      "subtitle": "TELEION PHONK STUDIO",
+      "badge": "FINAL LAP",
+      "zone": "upper"
+    }
+  ]
+}

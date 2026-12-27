@@ -1,0 +1,418 @@
+{
+  "target_preset": "drift_tokyo",
+  "target_name": "Drift Tokyo Midnight",
+  "eval_duration_s": 10.0,
+  "generations": 6,
+  "candidates_per_gen": 6,
+  "total_evaluations": 37,
+  "initial_score": 48.26,
+  "final_score": 53.25,
+  "improvement": 4.99,
+  "initial_metrics": {
+    "total": 48.26,
+    "beat_grid": 61.51,
+    "onset_corr": 40.04,
+    "spectral": 48.32,
+    "mfcc_band": 36.21,
+    "dynamics": 67.63,
+    "centroid_hz": 2209.2,
+    "tilt_db_oct": -8.13,
+    "crest_db": 8.75
+  },
+  "final_metrics": {
+    "total": 53.25,
+    "beat_grid": 66.51,
+    "onset_corr": 40.97,
+    "spectral": 61.28,
+    "mfcc_band": 38.24,
+    "dynamics": 73.51,
+    "centroid_hz": 2538.5,
+    "tilt_db_oct": -7.37,
+    "crest_db": 8.67
+  },
+  "target_params": {
+    "bpm": 144.0,
+    "swing": 0.02,
+    "bass_drive": 3.9,
+    "bass_lp": 780.0,
+    "cowbell_brightness": 1.12,
+    "cowbell_grit": 2.15,
+    "cowbell_chord_mix": 0.34,
+    "vocal_formant_shift": 0.92,
+    "sidechain_depth": 0.72,
+    "reverb_wet": 0.2,
+    "stem_gains.808_sub": 0.94,
+    "stem_gains.cowbell_lead": 0.88,
+    "stem_gains.drums": 1.0,
+    "stem_gains.vocal_chop": 0.62,
+    "stem_gains.fx_glue": 0.72
+  },
+  "initial_params": {
+    "bpm": 136.0,
+    "swing": 0.11,
+    "bass_drive": 2.0,
+    "bass_lp": 410.0,
+    "cowbell_brightness": 0.78,
+    "cowbell_grit": 1.35,
+    "cowbell_chord_mix": 0.6,
+    "vocal_formant_shift": 1.18,
+    "sidechain_depth": 0.3,
+    "reverb_wet": 0.38,
+    "stem_gains.808_sub": 0.52,
+    "stem_gains.cowbell_lead": 0.45,
+    "stem_gains.drums": 0.62,
+    "stem_gains.vocal_chop": 1.05,
+    "stem_gains.fx_glue": 1.08
+  },
+  "final_params": {
+    "bpm": 131.599,
+    "swing": 0.088,
+    "bass_drive": 2.0,
+    "bass_lp": 572.518,
+    "cowbell_brightness": 0.78,
+    "cowbell_grit": 1.218,
+    "cowbell_chord_mix": 0.6,
+    "vocal_formant_shift": 1.086,
+    "sidechain_depth": 0.411,
+    "reverb_wet": 0.327,
+    "stem_gains.808_sub": 0.577,
+    "stem_gains.cowbell_lead": 0.397,
+    "stem_gains.drums": 0.786,
+    "stem_gains.vocal_chop": 1.05,
+    "stem_gains.fx_glue": 1.019
+  },
+  "audio_files": {
+    "target": {
+      "file": "out/mutation_target.mp3",
+      "bytes": 160940
+    },
+    "before": {
+      "file": "out/mutation_before.mp3",
+      "bytes": 160940
+    },
+    "after": {
+      "file": "out/mutation_after.mp3",
+      "bytes": 160940
+    }
+  },
+  "history": [
+    {
+      "generation": 0,
+      "evaluated": 1,
+      "accepted": true,
+      "scores": {
+        "total": 48.26,
+        "beat_grid": 61.51,
+        "onset_corr": 40.04,
+        "spectral": 48.32,
+        "mfcc_band": 36.21,
+        "dynamics": 67.63,
+        "centroid_hz": 2209.2,
+        "tilt_db_oct": -8.13,
+        "crest_db": 8.75
+      },
+      "mutated_keys": [],
+      "params": {
+        "bpm": 136.0,
+        "swing": 0.11,
+        "bass_drive": 2.0,
+        "bass_lp": 410.0,
+        "cowbell_brightness": 0.78,
+        "cowbell_grit": 1.35,
+        "cowbell_chord_mix": 0.6,
+        "vocal_formant_shift": 1.18,
+        "sidechain_depth": 0.3,
+        "reverb_wet": 0.38,
+        "stem_gains.808_sub": 0.52,
+        "stem_gains.cowbell_lead": 0.45,
+        "stem_gains.drums": 0.62,
+        "stem_gains.vocal_chop": 1.05,
+        "stem_gains.fx_glue": 1.08
+      }
+    },
+    {
+      "generation": 1,
+      "evaluated": 7,
+      "accepted": true,
+      "best_candidate_score": 49.2,
+      "candidate_scores": [
+        49.2,
+        47.66,
+        48.81,
+        48.81,
+        47.39,
+        48.0
+      ],
+      "scores": {
+        "total": 49.2,
+        "beat_grid": 60.72,
+        "onset_corr": 37.29,
+        "spectral": 55.97,
+        "mfcc_band": 37.65,
+        "dynamics": 66.58,
+        "centroid_hz": 2437.6,
+        "tilt_db_oct": -7.72,
+        "crest_db": 8.74
+      },
+      "mutated_keys": [
+        "bpm",
+        "swing",
+        "sidechain_depth",
+        "stem_gains.drums"
+      ],
+      "params": {
+        "bpm": 133.081,
+        "swing": 0.118,
+        "bass_drive": 2.0,
+        "bass_lp": 410.0,
+        "cowbell_brightness": 0.78,
+        "cowbell_grit": 1.35,
+        "cowbell_chord_mix": 0.6,
+        "vocal_formant_shift": 1.18,
+        "sidechain_depth": 0.25,
+        "reverb_wet": 0.38,
+        "stem_gains.808_sub": 0.52,
+        "stem_gains.cowbell_lead": 0.45,
+        "stem_gains.drums": 0.845,
+        "stem_gains.vocal_chop": 1.05,
+        "stem_gains.fx_glue": 1.08
+      }
+    },
+    {
+      "generation": 2,
+      "evaluated": 13,
+      "accepted": true,
+      "best_candidate_score": 51.64,
+      "candidate_scores": [
+        51.27,
+        48.94,
+        51.64,
+        47.83,
+        49.03,
+        48.62
+      ],
+      "scores": {
+        "total": 51.64,
+        "beat_grid": 65.43,
+        "onset_corr": 43.85,
+        "spectral": 54.89,
+        "mfcc_band": 37.25,
+        "dynamics": 67.99,
+        "centroid_hz": 2395.3,
+        "tilt_db_oct": -7.75,
+        "crest_db": 8.8
+      },
+      "mutated_keys": [
+        "bass_lp",
+        "swing",
+        "stem_gains.drums",
+        "stem_gains.808_sub",
+        "stem_gains.cowbell_lead",
+        "bpm"
+      ],
+      "params": {
+        "bpm": 130.081,
+        "swing": 0.102,
+        "bass_drive": 2.0,
+        "bass_lp": 572.518,
+        "cowbell_brightness": 0.78,
+        "cowbell_grit": 1.35,
+        "cowbell_chord_mix": 0.6,
+        "vocal_formant_shift": 1.18,
+        "sidechain_depth": 0.25,
+        "reverb_wet": 0.38,
+        "stem_gains.808_sub": 0.577,
+        "stem_gains.cowbell_lead": 0.495,
+        "stem_gains.drums": 0.851,
+        "stem_gains.vocal_chop": 1.05,
+        "stem_gains.fx_glue": 1.08
+      }
+    },
+    {
+      "generation": 3,
+      "evaluated": 19,
+      "accepted": true,
+      "best_candidate_score": 52.37,
+      "candidate_scores": [
+        49.39,
+        52.37,
+        50.78,
+        49.02,
+        52.36,
+        51.05
+      ],
+      "scores": {
+        "total": 52.37,
+        "beat_grid": 64.68,
+        "onset_corr": 43.18,
+        "spectral": 59.38,
+        "mfcc_band": 37.81,
+        "dynamics": 68.28,
+        "centroid_hz": 2503.6,
+        "tilt_db_oct": -7.49,
+        "crest_db": 8.81
+      },
+      "mutated_keys": [
+        "stem_gains.fx_glue",
+        "stem_gains.cowbell_lead",
+        "vocal_formant_shift",
+        "reverb_wet"
+      ],
+      "params": {
+        "bpm": 130.081,
+        "swing": 0.102,
+        "bass_drive": 2.0,
+        "bass_lp": 572.518,
+        "cowbell_brightness": 0.78,
+        "cowbell_grit": 1.35,
+        "cowbell_chord_mix": 0.6,
+        "vocal_formant_shift": 1.086,
+        "sidechain_depth": 0.25,
+        "reverb_wet": 0.342,
+        "stem_gains.808_sub": 0.577,
+        "stem_gains.cowbell_lead": 0.397,
+        "stem_gains.drums": 0.851,
+        "stem_gains.vocal_chop": 1.05,
+        "stem_gains.fx_glue": 1.056
+      }
+    },
+    {
+      "generation": 4,
+      "evaluated": 25,
+      "accepted": true,
+      "best_candidate_score": 52.83,
+      "candidate_scores": [
+        52.83,
+        51.34,
+        52.43,
+        51.93,
+        51.66,
+        52.4
+      ],
+      "scores": {
+        "total": 52.83,
+        "beat_grid": 67.62,
+        "onset_corr": 41.76,
+        "spectral": 57.9,
+        "mfcc_band": 37.59,
+        "dynamics": 73.3,
+        "centroid_hz": 2460.2,
+        "tilt_db_oct": -7.55,
+        "crest_db": 8.66
+      },
+      "mutated_keys": [
+        "bpm",
+        "swing",
+        "sidechain_depth",
+        "stem_gains.drums"
+      ],
+      "params": {
+        "bpm": 131.599,
+        "swing": 0.088,
+        "bass_drive": 2.0,
+        "bass_lp": 572.518,
+        "cowbell_brightness": 0.78,
+        "cowbell_grit": 1.35,
+        "cowbell_chord_mix": 0.6,
+        "vocal_formant_shift": 1.086,
+        "sidechain_depth": 0.411,
+        "reverb_wet": 0.342,
+        "stem_gains.808_sub": 0.577,
+        "stem_gains.cowbell_lead": 0.397,
+        "stem_gains.drums": 0.786,
+        "stem_gains.vocal_chop": 1.05,
+        "stem_gains.fx_glue": 1.056
+      }
+    },
+    {
+      "generation": 5,
+      "evaluated": 31,
+      "accepted": true,
+      "best_candidate_score": 53.25,
+      "candidate_scores": [
+        51.43,
+        52.66,
+        52.76,
+        51.93,
+        52.78,
+        53.25
+      ],
+      "scores": {
+        "total": 53.25,
+        "beat_grid": 66.51,
+        "onset_corr": 40.97,
+        "spectral": 61.28,
+        "mfcc_band": 38.24,
+        "dynamics": 73.51,
+        "centroid_hz": 2538.5,
+        "tilt_db_oct": -7.37,
+        "crest_db": 8.67
+      },
+      "mutated_keys": [
+        "reverb_wet",
+        "stem_gains.fx_glue",
+        "cowbell_grit"
+      ],
+      "params": {
+        "bpm": 131.599,
+        "swing": 0.088,
+        "bass_drive": 2.0,
+        "bass_lp": 572.518,
+        "cowbell_brightness": 0.78,
+        "cowbell_grit": 1.218,
+        "cowbell_chord_mix": 0.6,
+        "vocal_formant_shift": 1.086,
+        "sidechain_depth": 0.411,
+        "reverb_wet": 0.327,
+        "stem_gains.808_sub": 0.577,
+        "stem_gains.cowbell_lead": 0.397,
+        "stem_gains.drums": 0.786,
+        "stem_gains.vocal_chop": 1.05,
+        "stem_gains.fx_glue": 1.019
+      }
+    },
+    {
+      "generation": 6,
+      "evaluated": 37,
+      "accepted": false,
+      "best_candidate_score": 53.3,
+      "candidate_scores": [
+        52.41,
+        52.88,
+        50.12,
+        53.3,
+        53.23,
+        49.76
+      ],
+      "scores": {
+        "total": 53.25,
+        "beat_grid": 66.51,
+        "onset_corr": 40.97,
+        "spectral": 61.28,
+        "mfcc_band": 38.24,
+        "dynamics": 73.51,
+        "centroid_hz": 2538.5,
+        "tilt_db_oct": -7.37,
+        "crest_db": 8.67
+      },
+      "mutated_keys": [],
+      "params": {
+        "bpm": 131.599,
+        "swing": 0.088,
+        "bass_drive": 2.0,
+        "bass_lp": 572.518,
+        "cowbell_brightness": 0.78,
+        "cowbell_grit": 1.218,
+        "cowbell_chord_mix": 0.6,
+        "vocal_formant_shift": 1.086,
+        "sidechain_depth": 0.411,
+        "reverb_wet": 0.327,
+        "stem_gains.808_sub": 0.577,
+        "stem_gains.cowbell_lead": 0.397,
+        "stem_gains.drums": 0.786,
+        "stem_gains.vocal_chop": 1.05,
+        "stem_gains.fx_glue": 1.019
+      }
+    }
+  ]
+}

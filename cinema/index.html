@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <title>Night Relay · Teleion Phonk Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff5738' d='M1 28 11 4h8L9 28zm12 0L23 4h8L21 28z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="skip" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 0a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 1 5 5m-5 0 5-5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  </svg>
+  <header>
+    <div class="shell">
+      <div class="brand">
+        <svg viewBox="0 0 43 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 23 11 1h8L8 23zm12 0 11-22h8L20 23zm12 0L35 1h8L32 23z"/></svg>
+        Teleion <span>Phonk Studio</span>
+      </div>
+      <nav>
+        <a class="screen" target="_blank" href="./Screening.html">Screening room ↗</a>
+        <button id="references" aria-label="Shot references">
+          <svg viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/></svg>
+          <span>Shot references</span>
+        </button>
+        <button id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15h8"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section aria-label="Playback" class="preview">
+      <div class="title">
+        <h1>Night Relay</h1>
+        <span class="mono specs">1280 × 720 <i></i> 30 FPS</span>
+      </div>
+      <div id="player">
+        <div class="scene">
+          <canvas id="stage" width="1280" height="720" aria-label="3D driving sequence"></canvas>
+          <p id="notice" role="status">Preparing scene…</p>
+        </div>
+        <audio id="audio" preload="auto"></audio>
+        <div class="console">
+          <div class="transport">
+            <button id="previous" title="Previous drop (J)" aria-label="Previous drop"><svg><use href="#skip"/></svg></button>
+            <button id="toggle" title="Play (Space)" aria-label="Play" disabled><svg><use href="#play"/></svg></button>
+            <button id="next" title="Next drop (L)" aria-label="Next drop"><svg><use href="#skip"/></svg></button>
+            <div class="time"><span id="now">00:00.00</span> / <span id="duration">00:45.00</span></div>
+            <span class="legend mono"><b></b>Drops</span>
+            <button id="mute" title="Mute (M)" aria-label="Mute"><svg><use href="#sound"/></svg></button>
+            <button id="fullscreen" title="Full screen (F)" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
+          </div>
+          <div class="timeline">
+            <canvas id="wave" aria-hidden="true"></canvas>
+            <div id="head"></div>
+            <input type="range" id="seek" min="0" max="45" step="0.001" value="0" aria-label="Playback position" disabled>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="title">
+        <h2>Director</h2>
+        <button id="reset" title="Reset settings">
+          <svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>Reset
+        </button>
+      </div>
+      <div class="settings">
+        <div class="group">
+          <div class="field"><label for="track">Soundtrack</label><span class="mono" id="tempo"></span><button id="add" title="Create or import a soundtrack">+ Add</button></div>
+          <div class="select">
+            <svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>
+            <select id="track" disabled><option value="relay">Night Relay</option></select>
+            <svg><use href="#down"/></svg>
+          </div>
+        </div>
+        <fieldset class="group">
+          <legend>Scene</legend>
+          <div class="modes">
+            <label>
+              <input type="radio" name="look" value="story" checked>
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-14 0 3-5m3 5 3-5m-6 8 4 2.5-4 2.5z"/></svg>
+              Story
+            </label>
+            <label>
+              <input type="radio" name="look" value="harbor">
+              <svg viewBox="0 0 24 24"><path d="M2 16h20M4 16v-6h4m0 6V4h5v12m0-8h4v8m0-5h3v5M3 20h11m3 0h3"/></svg>
+              Harbor
+            </label>
+            <label>
+              <input type="radio" name="look" value="tunnel">
+              <svg viewBox="0 0 24 24"><path d="M2 20v-6a10 10 0 0 1 20 0v6M6 20v-6a6 6 0 1 1 12 0v6M12 14v1m0 3v2"/></svg>
+              Tunnel
+            </label>
+            <label>
+              <input type="radio" name="look" value="bridge">
+              <svg viewBox="0 0 24 24"><path d="M2 16h20M6 20V4m12 16V4M2 12q3-2 4-7c2 10 10 10 12 0q1 5 4 7M9 11v5m6-5v5"/></svg>
+              Bridge
+            </label>
+          </div>
+        </fieldset>
+        <div class="group intensity">
+          <div class="field"><label for="fx">Beat response</label><output for="fx" id="amount" class="mono">100%</output></div>
+          <input type="range" id="fx" min="0" max="1.5" step="0.05" value="1">
+        </div>
+      </div>
+      <div class="export">
+        <div class="field"><label for="size">Output</label><span class="mono">MP4 · H.264</span></div>
+        <div class="select">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/></svg>
+          <select id="size">
+            <option value="preview">Preview · 768 × 432</option>
+            <option value="720p">HD · 1280 × 720</option>
+            <option value="1080p" selected>Full HD · 1920 × 1080</option>
+            <option value="4K">4K · 3840 × 2160</option>
+            <option value="vertical">Vertical · 1080 × 1920</option>
+          </select>
+          <svg><use href="#down"/></svg>
+        </div>
+        <small id="reframe" hidden>Vertical framing applies to your export.</small>
+        <button id="render" disabled>
+          <svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
+          <span>Render video</span>
+        </button>
+        <div role="status" class="result">
+          <p id="error" hidden></p>
+          <a id="download" download hidden><svg><use href="#save"/></svg>Download last MP4</a>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <dialog id="keys" aria-labelledby="keysTitle">
+    <div class="field"><h2 id="keysTitle">Shortcuts</h2><button aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <dl>
+      <div><dt>Play or pause</dt><dd>Space</dd></div>
+      <div><dt>Previous or next drop</dt><dd>J / L</dd></div>
+      <div><dt>Step one frame</dt><dd>← / →</dd></div>
+      <div><dt>Mute or unmute</dt><dd>M</dd></div>
+      <div><dt>Full screen</dt><dd>F</dd></div>
+    </dl>
+  </dialog>
+  <dialog id="study" aria-labelledby="studyTitle">
+    <div class="field"><h2 id="studyTitle">Shot references</h2><button aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <p>Six visual studies from YouTube preview stills. Open a title to watch it on YouTube.</p>
+    <ol>
+      <li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_zGmPl2HQWE">More Than A Ride</a>Enhanced Sight · Hood reflections</li>
+      <li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=4LVMU_RyZwg">Osaka Night Run</a>Hartnett Media · Tunnel tracking</li>
+      <li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=W17DtKCPC9Q">Tokyo Rainy Night Drive</a>Tokyo Ambient · Wet pavement</li>
+      <li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=Z8Rhv63BTwc">Tokyo Nights</a>Hartnett Media · Wheel close-up</li>
+      <li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=S0vJpM4ncCg">RAW Touge Drifting at Gunsai</a>Zsemba · Tire smoke</li>
+      <li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=FTrCevoXqaA">Photorealistic rain in Unreal Engine</a>Unreal Han · Headlights in haze</li>
+    </ol>
+    <a href="./REFERENCES.md" download>Save the shot notes ↓</a>
+  </dialog>
+  <dialog id="music" aria-labelledby="musicTitle">
+    <div class="field"><h2 id="musicTitle">Add soundtrack</h2><button aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <form id="newTrack">
+      <label>Source
+        <select id="source">
+          <option value="drift_tokyo">Generate · Drift phonk</option>
+          <option value="brazilian_chrome">Generate · Brazilian chrome</option>
+          <option value="memphis_night">Generate · Memphis night</option>
+          <option value="velocity_learnings">Generate · Cyber velocity</option>
+          <option value="import">Import · Audio file</option>
+        </select>
+      </label>
+      <label id="fromDisk" hidden>Choose a local audio file<input type="file" id="clip" accept="audio/*"></label>
+      <label>Tempo in BPM<input type="number" id="bpm" min="70" max="210" required value="142"></label>
+      <label id="length">Duration in seconds<input type="number" id="seconds" min="4" max="45" value="16" required></label>
+      <p id="tip">Each take uses a fresh seed and a preset arrangement. Tracks stay in the studio on this Mac.</p>
+      <p id="trackError" role="alert" hidden></p>
+      <button id="make">Create track</button>
+    </form>
+  </dialog>
+</body>
+</html>

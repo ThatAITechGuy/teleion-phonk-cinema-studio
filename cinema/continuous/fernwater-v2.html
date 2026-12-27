@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernwater 2.0 — Living Creek • Wind • Fish • Bioluminescence • Day-Night</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three.module.min.js",
+    "three/addons/": "../vendor/addons/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #080d0b;
+    --panel: rgba(10, 16, 15, 0.78);
+    --border: rgba(145, 212, 185, 0.22);
+    --text: #e7f2ec;
+    --muted: #93afa2;
+    --accent: #67e3b7;
+    --warm: #f6b86a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #loading {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #13221c 0%, #070b09 75%);
+    z-index: 40; transition: opacity 0.45s ease;
+  }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  #loading h1 { font-size: 24px; letter-spacing: 0.14em; font-weight: 600; color: var(--accent); text-transform: uppercase; }
+  #loading p { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .hud {
+    position: fixed; z-index: 20; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+  }
+  #topbar {
+    top: 16px; left: 16px; padding: 12px 16px; display: flex; align-items: center; gap: 14px;
+  }
+  .badge {
+    background: rgba(103, 227, 183, 0.14); border: 1px solid rgba(103, 227, 183, 0.35);
+    color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    padding: 4px 8px; border-radius: 6px; text-transform: uppercase;
+  }
+  #titleWrap h2 { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
+  #phaseLine { font-size: 12px; color: var(--warm); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  #controls {
+    top: 16px; right: 16px; width: 318px; padding: 14px 16px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .ctrl-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .ctrl-val { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px; margin-top: 4px;
+  }
+  .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 4px; }
+  button {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text); border-radius: 8px; padding: 6px 6px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  button:hover { background: rgba(103, 227, 183, 0.18); border-color: rgba(103, 227, 183, 0.48); }
+  button.active { background: rgba(103, 227, 183, 0.24); border-color: var(--accent); color: #fff; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #stats {
+    bottom: 16px; left: 16px; padding: 8px 13px; font-size: 11px; color: var(--muted);
+    display: flex; gap: 14px; font-variant-numeric: tabular-nums;
+  }
+  #stats b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="loading">
+  <h1>Fernwater 2.0</h1>
+  <p id="loadMsg">Loading Poly Haven glen, D2Q9 creek velocity field & atmospheric shaders…</p>
+</div>
+
+<div id="topbar" class="hud">
+  <span class="badge">FERNWATER 2.0</span>
+  <div id="titleWrap">
+    <h2>Living Creek &amp; Day-Night Ecosystem</h2>
+    <div id="phaseLine">12:30 • Midday Sun Shafts</div>
+  </div>
+</div>
+
+<div id="controls" class="hud">
+  <div>
+    <div class="ctrl-head"><span>Time of Day</span><span class="ctrl-val" id="valTime">12:30</span></div>
+    <input id="slTime" type="range" min="0" max="24" step="0.05" value="12.5">
+    <div class="preset-row">
+      <button data-hour="6.3">Dawn</button>
+      <button data-hour="12.8" class="active">Noon</button>
+      <button data-hour="18.6">Sunset</button>
+      <button data-hour="20.4">Twilight</button>
+      <button data-hour="23.5">Night</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="ctrl-head"><span>Wind Gust Turbulence</span><span class="ctrl-val" id="valWind">1.00×</span></div>
+    <input id="slWind" type="range" min="0" max="2.5" step="0.05" value="1.0">
+  </div>
+
+  <div>
+    <div class="ctrl-head"><span>Trout / Minnow School</span><span class="ctrl-val" id="valFish">38</span></div>
+    <input id="slFish" type="range" min="0" max="64" step="1" value="38">
+  </div>
+
+  <div>
+    <div class="ctrl-head"><span>Firefly &amp; Caustic Glow</span><span class="ctrl-val" id="valGlow">1.15×</span></div>
+    <input id="slGlow" type="range" min="0" max="2.5" step="0.05" value="1.15">
+  </div>
+
+  <div class="row-2">
+    <button id="btnCycle" class="active">Auto Cycle: ON</button>
+    <button id="btnShot">Shot 1 / 6 (Next)</button>
+  </div>
+</div>
+
+<div id="stats" class="hud">
+  <span>Foliage Wind: <b id="stFoliage">—</b></span>
+  <span>D2Q9 Flow: <b id="stFlow">481 frames</b></span>
+  <span>FPS: <b id="stFps">—</b></span>
+</div>
+
+<script type="module">
+import * as T from 'three'
+import { glen, binary } from './glen.js'
+import {
+  createSharedUniforms,
+  installFoliageWindAndDayNight,
+  createFishSchool,
+  createBioluminescenceAndFireflies,
+  createSkyDomeAndSunShafts,
+  createDayNightController,
+  createWaterV2,
+  makeFlowSampler,
+  getPhaseLabel,
+} from './fernwater_v2_fx.js'
+
+const N = 112 * 224 * 4
+const SHOTS = [
+  { name: 'Glen Overlook',   from: [0.18, 1.12, 2.75],  to: [-0.22, 0.04, -0.75], fov: 44 },
+  { name: 'Low Riffle Fish', from: [-0.72, 0.58, 1.28], to: [0.16, -0.02, -0.22], fov: 36 },
+  { name: 'Canopy Bridge',   from: [1.14, 1.72, 1.98],  to: [-0.14, -0.04, 0.52], fov: 42 },
+  { name: 'Fern Bank',       from: [-0.46, 0.56, 2.15], to: [0.24, 0.08, -0.05],  fov: 38 },
+  { name: 'Upstream Pool',   from: [0.35, 1.22, 0.18],  to: [0.06, -0.06, -1.95], fov: 45 },
+  { name: 'Starlight Creek', from: [0.22, 0.72, 3.05],  to: [-0.12, 0.32, -1.60], fov: 50 },
+]
+
+const state = {
+  hour: 12.5,
+  autoCycle: true,
+  cycleHoursPerSec: 0.42, // full 24h cycle in ~57s interactive showcase
+  wind: 1.0,
+  fish: 38,
+  glow: 1.15,
+  shotIdx: 0,
+  yawOffset: 0,
+  pitchOffset: 0,
+}
+
+function fmtHour(h) {
+  const w = ((h % 24) + 24) % 24
+  const hh = Math.floor(w)
+  const mm = Math.floor((w - hh) * 60)
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
+}
+
+function makeFlowTex() {
+  const tex = new T.DataTexture(new Uint8Array(N), 112, 224, T.RGBAFormat, T.UnsignedByteType)
+  tex.minFilter = tex.magFilter = T.LinearFilter
+  return tex
+}
+
+async function boot() {
+  const canvas = document.getElementById('stage')
+  const w = Math.min(window.innerWidth || 1280, 1920)
+  const h = Math.min(window.innerHeight || 720, 1080)
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+  renderer.setSize(w, h, false)
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.06
+
+  const [{ stack, env, sun, sky, depth }, sim] = await Promise.all([
+    glen(renderer, { env: 0.67, sun: 3.15, sky: 1.64 }),
+    binary('flow'),
+  ])
+  const frameCount = Math.floor(sim.length / N)
+  document.getElementById('stFlow').textContent = `${frameCount} D2Q9 frames`
+
+  const sharedU = createSharedUniforms()
+  const { foliageMeshCount } = installFoliageWindAndDayNight(stack, sharedU)
+  document.getElementById('stFoliage').textContent = `${foliageMeshCount} instanced sets`
+
+  const flowSampler = makeFlowSampler(sim, frameCount)
+  const fishSchool = createFishSchool(stack, depth, flowSampler, sharedU, 64)
+  fishSchool.setCount(state.fish)
+
+  const skyRig = createSkyDomeAndSunShafts(stack, sharedU)
+  const dayNight = createDayNightController(stack, sun, sky, skyRig, sharedU)
+
+  // Secondary composite scene: terrain/bed copy + D2Q9 fluid surface + fireflies
+  const compScene = new T.Scene()
+  const fireflies = createBioluminescenceAndFireflies(compScene, depth, sharedU)
+
+  const camera = new T.PerspectiveCamera(44, w / h, 0.034, 180)
+  const mirrorCam = camera.clone()
+
+  const rtW = Math.round(w * Math.min(window.devicePixelRatio || 1, 1.5))
+  const rtH = Math.round(h * Math.min(window.devicePixelRatio || 1, 1.5))
+  const makeRT = (rw, rh, withDepth = false) => {
+    const rt = new T.WebGLRenderTarget(rw, rh, { type: T.HalfFloatType, depthBuffer: true })
+    if (withDepth) rt.depthTexture = new T.DepthTexture(rw, rh, T.UnsignedIntType)
+    return rt
+  }
+  let bedRT = makeRT(rtW, rtH, true)
+  let skylineRT = makeRT(Math.round(rtW * 0.65), Math.round(rtH * 0.65), false)
+  fireflies.material.uniforms.uViewportH.value = rtH
+
+  // Procedural ripple noise texture (same seed as brook.js)
+  const rData = new Uint8Array(256 * 256 * 4)
+  let rSeed = 5557
+  for (let i = 0; i < rData.length; i++) rData[i] = ((rSeed = (Math.imul(1664525, rSeed) + 1013904223) >>> 0) >>> 24)
+  const rippleTex = new T.DataTexture(rData, 256, 256, T.RGBAFormat, T.UnsignedByteType)
+  rippleTex.wrapS = rippleTex.wrapT = T.RepeatWrapping
+  rippleTex.minFilter = rippleTex.magFilter = T.LinearFilter
+  rippleTex.needsUpdate = true
+
+  const waterU = {
+    fieldA: { value: makeFlowTex() },
+    fieldB: { value: makeFlowTex() },
+    ripple: { value: rippleTex },
+    alpha: { value: 0 },
+    clock: { value: 0 },
+    planes: { value: new T.Vector2(camera.near, camera.far) },
+    viewport: { value: new T.Vector2(rtW, rtH) },
+    amplitude: { value: 0.85 },
+    reflection: { value: 1.08 },
+    clarity: { value: 0.86 },
+    glisten: { value: 1.05 },
+    foam: { value: 0.58 },
+    skyMap: { value: env },
+    bedImage: { value: bedRT.texture },
+    bedZ: { value: bedRT.depthTexture },
+    bounced: { value: skylineRT.texture },
+    uNightFactor: sharedU.uNightFactor,
+    uGlowIntensity: sharedU.uGlowIntensity,
+    uWindStrength: sharedU.uWindStrength,
+    uLightDir: sharedU.uLightDir,
+    uLightColor: sharedU.uLightColor,
+    uWaterTint: sharedU.uWaterTint,
+    uSkyZenith: sharedU.uSkyZenith,
+    uSkyHorizon: sharedU.uSkyHorizon,
+  }
+
+  const landQuad = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { bedImage: waterU.bedImage, bedZ: waterU.bedZ },
+      vertexShader: `varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+      fragmentShader: `varying vec2 v; uniform sampler2D bedImage, bedZ;
+        void main(){ gl_FragDepth = texture2D(bedZ, v).r; gl_FragColor = vec4(texture2D(bedImage, v).rgb, 1.); }`,
+    })
+  )
+  landQuad.frustumCulled = false
+  landQuad.renderOrder = -3
+  compScene.add(landQuad, createWaterV2(waterU))
+
+  const clipPlane = new T.Plane(new T.Vector3(0, 1, 0), 0.002)
+  let prevK = -1
+  let simClock = 0
+  let frameIdx = 0
+
+  function sampleFlow(t) {
+    const loopT = ((t * 4) % (frameCount - 2) + (frameCount - 2)) % (frameCount - 2)
+    const k = Math.floor(loopT)
+    if (k !== prevK) {
+      waterU.fieldA.value.image.data = sim.subarray(k * N, (k + 1) * N)
+      waterU.fieldB.value.image.data = sim.subarray((k + 1) * N, (k + 2) * N)
+      waterU.fieldA.value.needsUpdate = true
+      waterU.fieldB.value.needsUpdate = true
+      prevK = k
+    }
+    waterU.clock.value = t
+    waterU.alpha.value = loopT - k
+  }
+
+  function positionCamera() {
+    const s = SHOTS[state.shotIdx]
+    camera.fov = s.fov
+    camera.position.set(s.from[0], s.from[1], s.from[2])
+    const target = new T.Vector3(s.to[0] + state.yawOffset * 1.4, s.to[1] + state.pitchOffset * 0.9, s.to[2])
+    camera.lookAt(target)
+    camera.updateProjectionMatrix()
+    mirrorCam.copy(camera)
+    mirrorCam.position.y *= -1
+    mirrorCam.lookAt(target.x, -target.y, target.z)
+    mirrorCam.updateProjectionMatrix()
+  }
+
+  function renderFrame(dt = 1 / 30) {
+    simClock += dt
+    if (state.autoCycle) {
+      state.hour = (state.hour + dt * state.cycleHoursPerSec) % 24
+      slTime.value = state.hour.toFixed(2)
+    }
+
+    sharedU.uTime.value = simClock
+    sharedU.uWindStrength.value = state.wind
+    sharedU.uGlowIntensity.value = state.glow
+    dayNight.applyHour(state.hour)
+    fishSchool.update(simClock, dt)
+    sampleFlow(simClock)
+    positionCamera()
+
+    // Update UI time/phase indicator
+    const tStr = fmtHour(state.hour)
+    valTime.textContent = tStr
+    phaseLine.textContent = `${tStr} • ${getPhaseLabel(state.hour)}`
+
+    // Refresh directional shadows softly every 8 frames as sun/moon moves
+    if (frameIdx % 8 === 0) renderer.shadowMap.needsUpdate = true
+
+    // 1) Render live glen (swaying ferns, swimming fish, starry sky dome, sun shafts) -> bedRT
+    renderer.clippingPlanes = []
+    renderer.setRenderTarget(bedRT)
+    renderer.render(stack, camera)
+
+    // 2) Render inverted reflection every 2nd frame for smooth interactive FPS
+    if (frameIdx % 2 === 0) {
+      renderer.clippingPlanes = [clipPlane]
+      renderer.setRenderTarget(skylineRT)
+      renderer.render(stack, mirrorCam)
+      renderer.clippingPlanes = []
+    }
+
+    // 3) Composite bed + Fernwater 2.0 water surface + fireflies to screen
+    renderer.setRenderTarget(null)
+    renderer.render(compScene, camera)
+    frameIdx++
+  }
+
+  // Controls wiring
+  const slTime = document.getElementById('slTime')
+  const slWind = document.getElementById('slWind')
+  const slFish = document.getElementById('slFish')
+  const slGlow = document.getElementById('slGlow')
+  const valTime = document.getElementById('valTime')
+  const valWind = document.getElementById('valWind')
+  const valFish = document.getElementById('valFish')
+  const valGlow = document.getElementById('valGlow')
+  const phaseLine = document.getElementById('phaseLine')
+  const btnCycle = document.getElementById('btnCycle')
+  const btnShot = document.getElementById('btnShot')
+
+  slTime.addEventListener('input', () => {
+    state.hour = parseFloat(slTime.value)
+    state.autoCycle = false
+    btnCycle.textContent = 'Auto Cycle: OFF'
+    btnCycle.classList.remove('active')
+  })
+  slWind.addEventListener('input', () => {
+    state.wind = parseFloat(slWind.value)
+    valWind.textContent = `${state.wind.toFixed(2)}×`
+  })
+  slFish.addEventListener('input', () => {
+    state.fish = parseInt(slFish.value, 10)
+    fishSchool.setCount(state.fish)
+    valFish.textContent = String(state.fish)
+  })
+  slGlow.addEventListener('input', () => {
+    state.glow = parseFloat(slGlow.value)
+    valGlow.textContent = `${state.glow.toFixed(2)}×`
+  })
+  btnCycle.addEventListener('click', () => {
+    state.autoCycle = !state.autoCycle
+    btnCycle.textContent = `Auto Cycle: ${state.autoCycle ? 'ON' : 'OFF'}`
+    btnCycle.classList.toggle('active', state.autoCycle)
+  })
+  btnShot.addEventListener('click', () => {
+    state.shotIdx = (state.shotIdx + 1) % SHOTS.length
+    state.yawOffset = 0; state.pitchOffset = 0
+    btnShot.textContent = `Shot ${state.shotIdx + 1} / ${SHOTS.length} (${SHOTS[state.shotIdx].name})`
+  })
+  document.querySelectorAll('.preset-row button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-row button').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+      state.hour = parseFloat(btn.dataset.hour)
+      slTime.value = state.hour
+      state.autoCycle = false
+      btnCycle.textContent = 'Auto Cycle: OFF'
+      btnCycle.classList.remove('active')
+    })
+  })
+
+  // Gentle mouse-drag look around current creek angle
+  let dragging = false, lx = 0, ly = 0
+  canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY })
+  window.addEventListener('pointerup', () => { dragging = false })
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return
+    state.yawOffset = Math.max(-1.6, Math.min(1.6, state.yawOffset + (e.clientX - lx) * 0.003))
+    state.pitchOffset = Math.max(-0.6, Math.min(0.9, state.pitchOffset - (e.clientY - ly) * 0.003))
+    lx = e.clientX; ly = e.clientY
+  })
+
+  window.addEventListener('resize', () => {
+    const nw = window.innerWidth, nh = window.innerHeight
+    renderer.setSize(nw, nh, false)
+    camera.aspect = nw / nh
+    camera.updateProjectionMatrix()
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    const nrw = Math.round(nw * dpr), nrh = Math.round(nh * dpr)
+    bedRT.dispose(); skylineRT.dispose()
+    bedRT = makeRT(nrw, nrh, true)
+    skylineRT = makeRT(Math.round(nrw * 0.65), Math.round(nrh * 0.65), false)
+    waterU.bedImage.value = bedRT.texture
+    waterU.bedZ.value = bedRT.depthTexture
+    waterU.bounced.value = skylineRT.texture
+    waterU.viewport.value.set(nrw, nrh)
+    fireflies.material.uniforms.uViewportH.value = nrh
+  })
+
+  // Expose deterministic automation hook for headless proof rendering
+  window.fernwaterV2 = {
+    state,
+    setState(patch) {
+      Object.assign(state, patch)
+      if (patch.fish !== undefined) { fishSchool.setCount(state.fish); slFish.value = state.fish; valFish.textContent = String(state.fish) }
+      if (patch.wind !== undefined) { slWind.value = state.wind; valWind.textContent = `${state.wind.toFixed(2)}×` }
+      if (patch.glow !== undefined) { slGlow.value = state.glow; valGlow.textContent = `${state.glow.toFixed(2)}×` }
+      if (patch.hour !== undefined) { slTime.value = state.hour }
+    },
+    stepAndRender(dt = 0.05) {
+      renderer.shadowMap.needsUpdate = true
+      frameIdx = 0 // force reflection update
+      renderFrame(dt)
+    },
+    ready: true,
+  }
+
+  document.getElementById('loading').classList.add('hidden')
+  btnShot.textContent = `Shot 1 / ${SHOTS.length} (${SHOTS[0].name})`
+
+  let lastT = performance.now(), fpsAcc = 0, fpsFrames = 0
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastT) / 1000))
+    lastT = now
+    renderFrame(dt)
+    fpsAcc += dt; fpsFrames++
+    if (fpsAcc >= 0.5) {
+      document.getElementById('stFps').textContent = String(Math.round(fpsFrames / fpsAcc))
+      fpsAcc = 0; fpsFrames = 0
+    }
+    requestAnimationFrame(loop)
+  }
+  renderFrame(0.03)
+  requestAnimationFrame(loop)
+}
+
+boot().catch(err => {
+  console.error(err)
+  document.getElementById('loadMsg').textContent = 'Boot error: ' + err.message
+})
+</script>
+</body>
+</html>

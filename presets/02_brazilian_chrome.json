@@ -1,0 +1,72 @@
+{
+  "id": "02_brazilian_chrome",
+  "title": "BRAZILIAN CHROME",
+  "style_label": "BRAZILIAN PHONK",
+  "audio_preset": "brazilian_chrome",
+  "bpm": 130,
+  "duration_s": 16.0,
+  "asset": "assets/brazilian_phonk_chrome.png",
+  "resolution": [1080, 1920],
+  "fps": 30,
+  "seed": 1302,
+  "palette": {
+    "primary": "#FF1F8F",
+    "secondary": "#FFA600",
+    "highlight": "#FFFFFF",
+    "bg_tint": "#0C060D"
+  },
+  "fx": {
+    "punch_zoom": 0.095,
+    "ken_burns_zoom": 0.08,
+    "shake_px": 16,
+    "chroma_split_px": 13,
+    "glitch_intensity": 0.85,
+    "scanline_alpha": 0.10,
+    "grain_amount": 4.5,
+    "speedlines_strength": 0.95,
+    "contrast": 1.15,
+    "saturation": 1.20
+  },
+  "cards": [
+    {
+      "start_beat": 0.0,
+      "end_beat": 7.8,
+      "title": "CHROME PULSE",
+      "subtitle": "BAILE PHONK // 130 BPM",
+      "badge": "02 // CHROME",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 8.0,
+      "end_beat": 11.7,
+      "title": "FEEL THE BOUNCE",
+      "subtitle": "SUB-BASS ARMED",
+      "badge": "BUILD",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 12.0,
+      "end_beat": 19.8,
+      "title": "HEAVY METAL 808",
+      "subtitle": "SYNCOPATED TAMBORZAO IMPACT",
+      "badge": "DROP 01",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 20.0,
+      "end_beat": 27.8,
+      "title": "LIQUID CHROME",
+      "subtitle": "MAXIMUM DISTORTION",
+      "badge": "SWITCH",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 28.0,
+      "end_beat": 35.0,
+      "title": "UNSTOPPABLE",
+      "subtitle": "TELEION PHONK STUDIO",
+      "badge": "CLIMAX",
+      "zone": "upper"
+    }
+  ]
+}

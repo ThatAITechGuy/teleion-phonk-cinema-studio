@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernwater v2 — Living Creek Studio</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: rgba(9, 14, 18, 0.72);
+    --border: rgba(130, 224, 200, 0.22);
+    --text: #ecf5f1;
+    --muted: #93afa7;
+    --accent: #4ee6c0;
+    --gold: #f5b963;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #070b0d; font-family: "Avenir Next", "Helvetica Neue", system-ui, sans-serif; color: var(--text); }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud {
+    position: fixed; top: 18px; left: 18px; width: 320px; z-index: 20;
+    background: var(--bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48); transition: opacity 0.25s ease;
+  }
+  .hud.hidden { opacity: 0; pointer-events: none; }
+  .title-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.04em; }
+  .badge { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(78, 230, 192, 0.14); padding: 2px 8px; border-radius: 99px; border: 1px solid rgba(78, 230, 192, 0.35); }
+  .sub { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.35; }
+  .phase-pill {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.05); border-radius: 9px; padding: 7px 11px; margin-bottom: 12px;
+    font-size: 12px; font-weight: 600;
+  }
+  .phase-time { font-variant-numeric: tabular-nums; color: var(--gold); }
+  .ctrl { margin-bottom: 10px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .ctrl label span { color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  button {
+    flex: 1; min-width: 64px; background: rgba(255,255,255,0.07); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 6px 8px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+  }
+  button:hover { background: rgba(78, 230, 192, 0.18); border-color: var(--accent); }
+  button.active { background: rgba(78, 230, 192, 0.28); border-color: var(--accent); color: #fff; }
+  .status-bar {
+    position: fixed; bottom: 16px; left: 18px; z-index: 20; font-size: 11.5px;
+    color: rgba(236, 245, 241, 0.78); background: rgba(8, 12, 16, 0.56);
+    padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+  }
+  .status-bar.hidden { display: none; }
+</style>
+<script type="importmap">
+{"imports":{"three":"../../vendor/three.module.min.js","three/addons/":"../../vendor/addons/"}}
+</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="hud" id="hud">
+  <div class="title-row">
+    <h1>FERNWATER v2</h1>
+    <span class="badge">LIVING CREEK</span>
+  </div>
+  <div class="sub">Vertex-wind ferns &amp; overhanging branches · refractive schooling trout · bioluminescent spores &amp; moonlight caustics · 24h cycle</div>
+
+  <div class="phase-pill">
+    <span id="phaseLabel">Sunlit Midday</span>
+    <span class="phase-time" id="clockLabel">12:00</span>
+  </div>
+
+  <div class="ctrl">
+    <label>Time of Day <span id="todVal">12.0h</span></label>
+    <input id="todSlider" type="range" min="0" max="24" step="0.05" value="12.0">
+  </div>
+  <div class="ctrl">
+    <label>Wind Gust Strength <span id="windVal">1.00×</span></label>
+    <input id="windSlider" type="range" min="0" max="2.4" step="0.05" value="1.0">
+  </div>
+  <div class="ctrl">
+    <label>Bioluminescence Glow <span id="bioVal">1.00×</span></label>
+    <input id="bioSlider" type="range" min="0" max="2.0" step="0.05" value="1.0">
+  </div>
+
+  <div class="btn-row">
+    <button id="btnAuto" class="active">Auto 24h</button>
+    <button id="btnDay">Day</button>
+    <button id="btnSunset">Sunset</button>
+    <button id="btnNight">Night</button>
+  </div>
+  <div class="btn-row">
+    <button id="cam0" class="active">Hero Creek</button>
+    <button id="cam1">Fish School</button>
+    <button id="cam2">Wind Ferns</button>
+  </div>
+</div>
+
+<div class="status-bar" id="statusBar">Loading scanned geology, fluid flow field &amp; living forest shaders…</div>
+
+<script type="module">
+import * as T from 'three'
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { lens } from '../lens.js'
+
+const { sin, cos, PI, min, max, floor, abs, pow, exp, sqrt } = Math
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
+const u = value => ({ value })
+const clamp = (x, a, b) => min(b, max(a, x))
+const lerp = (a, b, t) => a + (b - a) * t
+const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t) }
+
+const ASSETS = '../assets/'
+const FLOW_STRIDE = 112 * 224 * 4
+
+const gLoader = new GLTFLoader()
+const tLoader = new T.TextureLoader()
+
+async function loadTex(name, srgb = false) {
+  const pic = await tLoader.loadAsync(ASSETS + name + '.jpg')
+  pic.wrapS = pic.wrapT = T.RepeatWrapping
+  pic.anisotropy = 6
+  if (srgb) pic.colorSpace = T.SRGBColorSpace
+  return pic
+}
+async function loadMesh(name, res = '1k') {
+  const g = await gLoader.loadAsync(ASSETS + name + '/' + name + '_' + res + '.gltf')
+  return Promise.all(g.parser.json.meshes.map((_, i) => g.parser.getDependency('mesh', i)))
+}
+async function loadBin(name, Ctor = Uint8Array) {
+  const r = await fetch(ASSETS + name + '.bin')
+  if (!r.ok) throw Error('Missing binary asset: ' + name)
+  return new Ctor(await r.arrayBuffer())
+}
+
+// Deterministic PRNG matching glen.js
+let _seed = 92209
+function rand() { return (_seed = (Math.imul(_seed, 1664525) + 1013904223) >>> 0) / 4294967296 }
+const rr = (a, b) => a + (b - a) * rand()
+
+// Shared procedural GLSL noise & canopy gobo
+const MOSS_GLSL = `
+  float simplex(vec2 p){
+    vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));a+=dot(a,a.yzx+33.33);
+    return fract((a.x+a.y)*a.z);
+  }
+  float lobe(vec2 p){
+    vec2 d=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(simplex(d),simplex(d+vec2(1.,0.)),f.x),mix(simplex(d+vec2(0.,1.)),simplex(d+vec2(1.)),f.x),f.y);
+  }
+  float gobo(vec3 p, float t){
+    vec2 sway=vec2(sin(t*.72+p.z*.45),cos(t*.58+p.x*.35))*.08;
+    vec2 uv=p.xz+p.y*vec2(.32,.47)+sway;
+    return smoothstep(.36,.68,lobe(uv*1.81)*.54+lobe(uv*4.3)*.23+lobe(uv*9.)*.14+lobe(uv*20.)*.09);
+  }
+`
+
+// 24-hour physical lighting & sky palette interpolator
+function evaluateTimeOfDay(hours) {
+  const h = ((hours % 24) + 24) % 24
+  // Keyframes: [hour, sunAngleElev, sunAzim, sunCol, sunInt, skyTop, skyBot, fogCol, fogDens, envInt, nightBio, moonInt, waterTint, exposure, wb]
+  const keys = [
+    [0.0,  -0.35,  0.5, [0.42, 0.64, 1.00], 0.10, [0.06, 0.12, 0.26], [0.02, 0.05, 0.08], [0.03, 0.07, 0.12], 0.062, 0.14, 1.00, 1.55, [0.02, 0.08, 0.11], 1.18, [0.90, 1.02, 1.16]],
+    [4.5,  -0.12,  0.8, [0.55, 0.68, 0.98], 0.18, [0.10, 0.16, 0.30], [0.04, 0.06, 0.10], [0.06, 0.09, 0.15], 0.068, 0.18, 0.88, 1.20, [0.03, 0.08, 0.10], 1.16, [0.94, 1.00, 1.12]],
+    [6.5,   0.22,  1.1, [1.00, 0.66, 0.44], 2.15, [0.85, 0.68, 0.74], [0.35, 0.34, 0.28], [0.48, 0.44, 0.45], 0.058, 0.46, 0.22, 0.18, [0.04, 0.07, 0.06], 1.12, [1.08, 1.00, 0.96]],
+    [9.5,   0.78,  1.4, [1.00, 0.93, 0.80], 3.30, [0.72, 0.89, 1.00], [0.34, 0.42, 0.24], [0.40, 0.48, 0.36], 0.046, 0.68, 0.00, 0.00, [0.03, 0.06, 0.04], 1.14, [1.02, 1.02, 1.00]],
+    [13.0,  1.12,  2.1, [1.00, 0.96, 0.86], 3.55, [0.76, 0.92, 1.00], [0.36, 0.45, 0.26], [0.41, 0.49, 0.37], 0.044, 0.72, 0.00, 0.00, [0.03, 0.06, 0.04], 1.15, [1.01, 1.02, 1.01]],
+    [16.5,  0.52,  2.8, [1.00, 0.78, 0.50], 3.10, [0.86, 0.72, 0.54], [0.38, 0.32, 0.20], [0.48, 0.40, 0.28], 0.050, 0.56, 0.05, 0.00, [0.05, 0.06, 0.04], 1.14, [1.09, 1.01, 0.92]],
+    [18.4,  0.14,  3.2, [1.00, 0.46, 0.20], 2.55, [0.92, 0.46, 0.34], [0.24, 0.17, 0.16], [0.42, 0.24, 0.22], 0.058, 0.36, 0.35, 0.22, [0.05, 0.05, 0.06], 1.14, [1.14, 0.98, 0.91]],
+    [20.2, -0.14,  3.6, [0.48, 0.44, 0.78], 0.30, [0.16, 0.22, 0.44], [0.05, 0.08, 0.14], [0.08, 0.12, 0.22], 0.064, 0.20, 0.85, 1.10, [0.02, 0.07, 0.10], 1.16, [0.94, 1.00, 1.14]],
+    [22.5, -0.35,  4.0, [0.42, 0.64, 1.00], 0.10, [0.06, 0.12, 0.26], [0.02, 0.05, 0.08], [0.03, 0.07, 0.12], 0.062, 0.14, 1.00, 1.55, [0.02, 0.08, 0.11], 1.18, [0.90, 1.02, 1.16]],
+    [24.0, -0.35,  0.5, [0.42, 0.64, 1.00], 0.10, [0.06, 0.12, 0.26], [0.02, 0.05, 0.08], [0.03, 0.07, 0.12], 0.062, 0.14, 1.00, 1.55, [0.02, 0.08, 0.11], 1.18, [0.90, 1.02, 1.16]],
+  ]
+  let i = 0
+  while (i < keys.length - 2 && h > keys[i + 1][0]) i++
+  const a = keys[i], b = keys[i + 1]
+  const t = smoothstep(0, 1, (h - a[0]) / max(1e-4, b[0] - a[0]))
+  const mix3 = (p, q) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]
+  const elev = lerp(a[1], b[1], t)
+  const azim = lerp(a[2], b[2], t)
+
+  let label = 'Bioluminescent Night'
+  if (h >= 5.2 && h < 8.0) label = 'Misty Dawn'
+  else if (h >= 8.0 && h < 15.8) label = 'Sunlit Woodland Day'
+  else if (h >= 15.8 && h < 19.2) label = 'Golden Sunset'
+  else if (h >= 19.2 && h < 21.0) label = 'Blue Twilight'
+
+  return {
+    hours: h,
+    label,
+    elev,
+    azim,
+    sunCol: mix3(a[3], b[3]),
+    sunInt: lerp(a[4], b[4], t),
+    skyTop: mix3(a[5], b[5]),
+    skyBot: mix3(a[6], b[6]),
+    fogCol: mix3(a[7], b[7]),
+    fogDens: lerp(a[8], b[8], t),
+    envInt: lerp(a[9], b[9], t),
+    nightBio: lerp(a[10], b[10], t),
+    moonInt: lerp(a[11], b[11], t),
+    waterTint: mix3(a[12], b[12]),
+    exposure: lerp(a[13], b[13], t),
+    wb: mix3(a[14], b[14]),
+  }
+}
+
+// Procedural articulated stream trout geometry (with vertex attributes for smooth S-wave swim!)
+function buildFishGeometry() {
+  const g = new T.BufferGeometry()
+  const segsZ = 18
+  const segsR = 12
+  const positions = []
+  const uvs = []
+  const indices = []
+
+  // Body tube from nose (z = +0.13) to tail tip (z = -0.14)
+  for (let i = 0; i <= segsZ; i++) {
+    const f = i / segsZ // 0 = nose, 1 = tail tip
+    const z = lerp(0.125, -0.145, f)
+    // Streamlined trout profile
+    let rx, ry
+    if (f < 0.72) {
+      const s = f / 0.72
+      const env = sin(pow(s, 0.62) * PI)
+      rx = 0.021 * env + 0.0025
+      ry = 0.036 * env + 0.003
+    } else {
+      // Flared caudal tail fin!
+      const s = (f - 0.72) / 0.28
+      rx = lerp(0.0045, 0.0018, s)
+      ry = lerp(0.011, 0.044, pow(s, 0.75)) * (1.0 - 0.16 * pow(s, 4))
+    }
+    for (let j = 0; j <= segsR; j++) {
+      const a = (j / segsR) * PI * 2
+      const x = cos(a) * rx
+      const y = sin(a) * ry + (f > 0.75 ? 0 : 0.004 * sin(f * PI))
+      positions.push(x, y, z)
+      uvs.push(f, j / segsR)
+    }
+  }
+  const stride = segsR + 1
+  for (let i = 0; i < segsZ; i++) {
+    for (let j = 0; j < segsR; j++) {
+      const a = i * stride + j
+      const b = a + stride
+      indices.push(a, b, a + 1, a + 1, b, b + 1)
+    }
+  }
+
+  // Dorsal fin + paired pectoral fins appended to same mesh
+  const baseV = positions.length / 3
+  // Dorsal fin
+  positions.push(
+    0, 0.034, 0.035,
+    0, 0.060, 0.002,
+    0, 0.048, -0.042,
+    0, 0.024, -0.046
+  )
+  uvs.push(0.4, 0.9, 0.5, 1.0, 0.65, 1.0, 0.65, 0.85)
+  indices.push(baseV, baseV + 1, baseV + 2, baseV, baseV + 2, baseV + 3)
+
+  // Left & right pectoral fins
+  for (const s of [-1, 1]) {
+    const pv = positions.length / 3
+    positions.push(
+      s * 0.016, -0.008, 0.052,
+      s * 0.052, -0.018, 0.014,
+      s * 0.038, -0.022, -0.014,
+      s * 0.015, -0.012, 0.012
+    )
+    uvs.push(0.3, 0.5, 0.45, 0.5, 0.55, 0.5, 0.4, 0.5)
+    indices.push(pv, pv + 1, pv + 2, pv, pv + 2, pv + 3)
+  }
+
+  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
+  g.setIndex(indices)
+  g.computeVertexNormals()
+  return g
+}
+
+// Build overhanging curved mossy branches upstream framing the upper creek canopy (using real scanned botanical foliage!)
+function buildOverhangingBranches(scene, woodMat, fernLib, sharedUniforms) {
+  const configs = [
+    { x: -2.25, y: 1.92, z: -1.35, dir: 1, span: 2.05, droop: 0.34, scale: 1.00 },
+    { x:  2.30, y: 2.08, z: -2.45, dir: -1, span: 2.25, droop: 0.38, scale: 1.08 },
+    { x: -2.15, y: 1.85, z: -3.85, dir: 1, span: 2.30, droop: 0.36, scale: 0.96 },
+    { x:  2.20, y: 1.98, z: -0.75, dir: -1, span: 1.65, droop: 0.28, scale: 0.88 },
+  ]
+  const branchGroup = new T.Group()
+  for (const cfg of configs) {
+    const pts = []
+    for (let i = 0; i <= 6; i++) {
+      const s = i / 6
+      pts.push(V(
+        cfg.x + cfg.dir * s * cfg.span,
+        cfg.y + sin(s * PI * 0.72) * 0.32 - s * s * cfg.droop,
+        cfg.z + sin(s * 3.1) * 0.18
+      ))
+    }
+    const curve = new T.CatmullRomCurve3(pts)
+    const tubeGeo = new T.TubeGeometry(curve, 16, 0.042 * cfg.scale, 8, false)
+    const branch = new T.Mesh(tubeGeo, woodMat)
+    branch.castShadow = true
+    branchGroup.add(branch)
+
+    // Attach real botanical scanned fern_02 epiphytes / overhanging foliage along the arching branch!
+    if (fernLib && fernLib.length) {
+      for (let k = 2; k <= 7; k++) {
+        const p = curve.getPoint(k / 8)
+        const ref = fernLib[k % fernLib.length]
+        const sprig = new T.Mesh(ref.geometry, ref.material)
+        sprig.position.set(p.x, p.y - 0.04, p.z)
+        sprig.rotation.set(rr(0.45, 0.85), rr(0, PI * 2), rr(-0.35, 0.35))
+        sprig.scale.setScalar(rr(0.45, 0.78) * cfg.scale)
+        branchGroup.add(sprig)
+      }
+    }
+  }
+  scene.add(branchGroup)
+  return branchGroup
+}
+
+// Procedural starlit + atmospheric gradient sky dome for smooth 24h transitions
+function buildSkyDome(sharedUniforms) {
+  const geo = new T.SphereGeometry(90, 32, 20)
+  const mat = new T.ShaderMaterial({
+    side: T.BackSide,
+    depthWrite: false,
+    uniforms: {
+      uSkyTop: sharedUniforms.uSkyTop,
+      uSkyBot: sharedUniforms.uSkyBot,
+      uSunDir: sharedUniforms.uSunDir,
+      uSunCol: sharedUniforms.uSunCol,
+      uNight: sharedUniforms.uNight,
+      uTime: sharedUniforms.uTime,
+    },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uSkyTop, uSkyBot, uSunDir, uSunCol;
+      uniform float uNight, uTime;
+      varying vec3 vDir;
+      float hash(vec3 p) {
+        p = fract(p * 0.3183099 + 0.1);
+        p *= 17.0;
+        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+      }
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 col = mix(uSkyBot, uSkyTop, pow(clamp(d.y, 0.0, 1.0), 0.55));
+        // Sun/sunset horizon glow
+        float sunDot = max(0.0, dot(d, normalize(uSunDir)));
+        col += uSunCol * (pow(sunDot, 16.0) * 0.55 + pow(sunDot, 180.0) * 1.8) * (1.0 - uNight * 0.85);
+        // Subtle moon disc & starfield at night
+        vec3 moonDir = normalize(vec3(0.45, 0.62, -0.64));
+        float mDot = max(0.0, dot(d, moonDir));
+        col += vec3(0.75, 0.90, 1.0) * (pow(mDot, 60.0) * 0.35 + smoothstep(0.9992, 0.9997, mDot) * 2.2) * uNight;
+        if (d.y > 0.05 && uNight > 0.05) {
+          vec3 cell = floor(d * 190.0);
+          float st = hash(cell);
+          float twinkle = 0.65 + 0.35 * sin(uTime * 2.6 + st * 40.0);
+          col += vec3(0.75, 0.92, 1.0) * smoothstep(0.9965, 0.9998, st) * twinkle * uNight * smoothstep(0.05, 0.35, d.y) * 1.4;
+        }
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  })
+  return new T.Mesh(geo, mat)
+}
+
+// Bioluminescent forest spores & glowing fireflies drifting over the stream
+function buildBioluminescentSpores(scene, sharedUniforms, width) {
+  const count = 420
+  const geo = new T.BufferGeometry()
+  const pos = new Float32Array(count * 3)
+  const seedAttr = new Float32Array(count * 4) // phase, speed, size, hueMix
+  for (let i = 0; i < count; i++) {
+    pos[i * 3 + 0] = rr(-3.8, 3.8)
+    pos[i * 3 + 1] = rr(0.06, 2.35)
+    pos[i * 3 + 2] = rr(-5.2, 4.2)
+    seedAttr[i * 4 + 0] = rr(0, PI * 2)
+    seedAttr[i * 4 + 1] = rr(0.35, 1.15)
+    seedAttr[i * 4 + 2] = rr(0.022, 0.068)
+    seedAttr[i * 4 + 3] = rand()
+  }
+  geo.setAttribute('position', new T.BufferAttribute(pos, 3))
+  geo.setAttribute('aSeed', new T.BufferAttribute(seedAttr, 4))
+
+  const mat = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    uniforms: {
+      uTime: sharedUniforms.uTime,
+      uWind: sharedUniforms.uWind,
+      uNight: sharedUniforms.uNight,
+      uBio: sharedUniforms.uBio,
+      uWidth: u(width),
+    },
+    vertexShader: `
+      attribute vec4 aSeed;
+      uniform float uTime, uWind, uNight, uBio, uWidth;
+      varying float vAlpha, vHue;
+      void main() {
+        vec3 p = position;
+        float t = uTime * aSeed.y + aSeed.x;
+        // Helical forest-air drift carried gently by wind gusts
+        p.x += sin(t * 0.72 + p.z * 0.6) * 0.34 + sin(uTime * 0.45) * 0.22 * uWind;
+        p.y += sin(t * 0.95) * 0.16 + mod(uTime * 0.055 * aSeed.y + aSeed.x, 0.55) * 0.25;
+        p.z += cos(t * 0.64 + p.x * 0.7) * 0.28;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float pulse = 0.42 + 0.58 * pow(0.5 + 0.5 * sin(t * 2.15 + aSeed.x * 3.0), 1.8);
+        // Subtle sunlit pollen motes during day, luminous cyan/jade bioluminescent spores at twilight/night!
+        float vis = mix(0.14, 1.0, smoothstep(0.08, 0.78, uNight)) * uBio;
+        vAlpha = pulse * vis * smoothstep(-10.0, -0.4, mv.z);
+        vHue = aSeed.w;
+        float sz = aSeed.z * mix(0.62, 1.38, uNight) * projectionMatrix[0][0] * uWidth / max(0.35, -mv.z);
+        gl_PointSize = clamp(sz, 1.5, 28.0);
+      }
+    `,
+    fragmentShader: `
+      varying float vAlpha, vHue;
+      uniform float uNight;
+      void main() {
+        vec2 xy = (gl_PointCoord - 0.5) * 2.0;
+        float r2 = dot(xy, xy);
+        if (r2 > 1.0) discard;
+        float edge = smoothstep(1.0, 0.14, r2);
+        float core = exp(-r2 * 8.5) * edge;
+        float halo = exp(-r2 * 2.8) * 0.45 * edge;
+        // Day: subtle golden sun motes; Night: delicate bioluminescent cyan-emerald & firefly orbs
+        vec3 dayCol = vec3(1.0, 0.90, 0.65);
+        vec3 bioCol = mix(vec3(0.20, 0.94, 0.84), vec3(0.56, 1.0, 0.54), smoothstep(0.55, 0.95, vHue));
+        vec3 col = mix(dayCol, bioCol, smoothstep(0.05, 0.65, uNight));
+        gl_FragColor = vec4(col * (core * 2.2 + halo * 0.95), (core + halo) * vAlpha);
+      }
+    `,
+  })
+  const pts = new T.Points(geo, mat)
+  pts.frustumCulled = false
+  pts.renderOrder = 6
+  scene.add(pts)
+  return { points: pts, mat }
+}
+
+// School of animated swimming creek trout beneath the refractive water surface
+function buildFishSchool(stack, depthFn, sharedUniforms) {
+  const fishGeo = buildFishGeometry()
+  const fishMat = new T.MeshStandardMaterial({
+    color: new T.Color(0xffffff),
+    roughness: 0.28,
+    metalness: 0.45,
+    side: T.DoubleSide,
+  })
+  fishMat.onBeforeCompile = shader => {
+    shader.uniforms.uTime = sharedUniforms.uTime
+    shader.uniforms.uNight = sharedUniforms.uNight
+    shader.uniforms.uBio = sharedUniforms.uBio
+    shader.vertexShader = `
+      uniform float uTime;
+      attribute vec4 aFishMeta;
+      varying vec2 vFishUv;
+      varying float vFishHue;
+      varying vec3 vFishWorld;
+    ` + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vFishUv = uv;
+      vFishHue = aFishMeta.z;
+      // Articulated lateral S-curve swimming undulation increasing cleanly from head to tail fin!
+      float bodyPos = clamp((0.125 - position.z) / 0.27, 0.0, 1.0);
+      float phase = uTime * aFishMeta.y + aFishMeta.x - bodyPos * 5.2;
+      float wag = sin(phase) * (0.004 + 0.036 * bodyPos * bodyPos);
+      transformed.x += wag;
+      vec4 wpF = modelMatrix * vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        wpF = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
+      #endif
+      vFishWorld = wpF.xyz;
+    `)
+    shader.fragmentShader = `
+      uniform float uTime, uNight, uBio;
+      varying vec2 vFishUv;
+      varying float vFishHue;
+      varying vec3 vFishWorld;
+    ` + shader.fragmentShader.replace('#include <map_fragment>', `
+      #include <map_fragment>
+      // Brook trout dorsal speckles, amber lateral line & shimmering silver belly
+      float dorsal = abs(vFishUv.y - 0.25) * 2.0;
+      float back = smoothstep(0.42, 0.05, abs(vFishUv.y - 0.25));
+      vec3 oliveBack = mix(vec3(0.22, 0.30, 0.19), vec3(0.38, 0.25, 0.14), vFishHue);
+      vec3 silverSide = vec3(0.76, 0.82, 0.80);
+      vec3 lateral = vec3(0.95, 0.56, 0.26);
+      float latBand = exp(-pow((vFishUv.y - 0.44) * 14.0, 2.0));
+      float spot = smoothstep(0.72, 0.92, sin(vFishUv.x * 58.0 + vFishHue * 12.0) * cos(vFishUv.y * 42.0));
+      vec3 scaleCol = mix(silverSide, oliveBack, back);
+      scaleCol = mix(scaleCol, lateral, latBand * 0.65);
+      scaleCol += vec3(0.95, 0.68, 0.32) * spot * back * 0.45;
+      diffuseColor.rgb *= scaleCol;
+    `).replace('#include <opaque_fragment>', `
+      // Subtle bioluminescent lateral shimmer at night so fish remain visible beneath dark water!
+      float shimmer = exp(-pow((vFishUv.y - 0.44) * 11.0, 2.0));
+      outgoingLight += vec3(0.18, 0.78, 0.82) * shimmer * uNight * uBio * 0.52;
+      #include <opaque_fragment>
+    `)
+  }
+  fishMat.customProgramCacheKey = () => 'brook-trout-swim-v2'
+
+  const COUNT = 18
+  const school = new T.InstancedMesh(fishGeo, fishMat, COUNT)
+  const meta = new Float32Array(COUNT * 4)
+  const agents = []
+  for (let i = 0; i < COUNT; i++) {
+    const laneX = lerp(-0.52, 0.54, (i % 6) / 5) + rr(-0.08, 0.08)
+    const centerZ = lerp(-1.8, 1.45, floor(i / 6) / 2.0) + rr(-0.25, 0.25)
+    const radiusX = rr(0.14, 0.34)
+    const radiusZ = rr(0.48, 1.15)
+    const omega = rr(0.32, 0.60) * (i % 2 === 0 ? 1 : -1)
+    const phase = rr(0, PI * 2)
+    const scale = rr(1.05, 1.62)
+    agents.push({ laneX, centerZ, radiusX, radiusZ, omega, phase, scale })
+    meta[i * 4 + 0] = phase
+    meta[i * 4 + 1] = rr(8.5, 13.5) // tail wag frequency
+    meta[i * 4 + 2] = rand()        // hue variation
+    meta[i * 4 + 3] = scale
+  }
+  fishGeo.setAttribute('aFishMeta', new T.InstancedBufferAttribute(meta, 4))
+  school.frustumCulled = false
+  stack.add(school)
+
+  const dummy = new T.Object3D()
+  function updateFish(t) {
+    for (let i = 0; i < COUNT; i++) {
+      const a = agents[i]
+      const ang = t * a.omega + a.phase
+      // Figure-8 / looping creek patrol facing gently into current
+      const x = a.laneX + sin(ang) * a.radiusX + 0.08 * sin(ang * 2.1)
+      const z = a.centerZ + cos(ang) * a.radiusZ
+      const dx = cos(ang) * a.radiusX * a.omega + 0.168 * cos(ang * 2.1) * a.omega
+      const dz = -sin(ang) * a.radiusZ * a.omega
+      const bedY = depthFn(x, z)
+      // Stay cleanly submerged beneath water surface (y=0) and above pebbles (bedY)
+      const y = clamp(bedY + 0.085 + 0.02 * sin(t * 1.7 + a.phase), min(-0.045, bedY + 0.045), -0.042)
+      dummy.position.set(x, y, z)
+      dummy.rotation.set(0, Math.atan2(dx, dz), 0)
+      dummy.scale.setScalar(a.scale)
+      dummy.updateMatrix()
+      school.setMatrixAt(i, dummy.matrix)
+    }
+    school.instanceMatrix.needsUpdate = true
+  }
+  updateFish(0)
+  return { school, updateFish }
+}
+
+// Refractive water surface with animated sunlight + moonlight caustics & bioluminescent shimmer
+const FLOW_SHARED = `
+  uniform sampler2D fieldA, fieldB, ripple;
+  uniform float alpha, clock, amplitude;
+  vec4 euler(vec2 world){
+    vec2 uv = clamp(world / vec2(5.6, 11.2) + 0.5, 0.001, 0.999);
+    vec4 s1 = mix(texture2D(fieldA, uv), texture2D(fieldB, uv), alpha);
+    return vec4((s1.xy * 255.0 - 128.0) * (1.2 / 127.0), (s1.z * 255.0 - 128.0) / 127.0, s1.w);
+  }
+  float bump(vec2 p){ return texture2D(ripple, p / 256.0).x; }
+  vec2 grains(vec2 p){ return texture2D(ripple, p / 256.0).yz - 0.5; }
+  mat2 rot = mat2(0.871, 0.49, -0.49, 0.871);
+  float elevation(vec2 p, vec4 s){
+    float v = length(s.xy), pulse = clock;
+    float front = sin(17.0 * p.x + 26.0 * p.y - pulse * 14.0 + s.z) * 0.00172;
+    float crossW = sin(24.0 * p.x - 32.0 * p.y + pulse * 15.0 + s.x * 4.0) * 0.0011;
+    float wrinkle = 0.011 * (bump(p * 8.0 + vec2(0.0, -pulse * 3.9)) - 0.5);
+    float r = front + crossW + wrinkle;
+    return amplitude * (0.036 * s.z + 0.039 * s.w * (0.82 - bump(rot * p * 17.0 - pulse * 4.0)) + r * (0.21 + v * 1.52) + 0.003 * (bump(p * 3.0 - pulse * 0.8) - 0.5));
+  }
+`
+
+function buildFluidMesh(U) {
+  const geo = new T.PlaneGeometry(6.1, 13.6, 136, 260)
+  geo.rotateX(-PI * 0.5)
+  const mat = new T.ShaderMaterial({
+    uniforms: U,
+    side: T.DoubleSide,
+    vertexShader: FLOW_SHARED + `
+      varying vec3 world;
+      varying vec4 clip;
+      varying vec4 flow;
+      void main() {
+        flow = euler(position.xz);
+        world = position + vec3(0.0, elevation(position.xz, flow), 0.0);
+        clip = projectionMatrix * viewMatrix * vec4(world, 1.0);
+        gl_Position = clip;
+      }
+    `,
+    fragmentShader: FLOW_SHARED + MOSS_GLSL + `
+      varying vec3 world; varying vec4 clip; varying vec4 flow;
+      uniform sampler2D bounced, bedImage, bedZ, skyMap;
+      uniform vec2 planes, viewport;
+      uniform float clarity, reflection, foam, glisten, uNight, uBio;
+      uniform vec3 uSunDir, uSunCol, uWaterTint, uSkyTop;
+      float linearize(float depth){ return planes.x * planes.y / (planes.y - depth * (planes.y - planes.x)); }
+      vec2 domain(vec2 p, vec2 v, float phase){
+        vec2 a = rot * p;
+        float small = bump(a * 31.0);
+        vec2 waves = grains(a * 19.0) * 0.49 + grains(rot * a * 39.0) * 0.19 + grains(p * 89.0) * 0.081;
+        float k = p.x * 39.0 + p.y * 14.0 + bump(p * 6.0) * 6.0 + small;
+        return waves + 0.054 * vec2(sin(k + phase), cos(k * 1.63));
+      }
+      vec2 rippleField(vec2 p, vec2 velocity){
+        float time = clock * 1.53 + 2.1 * bump(p * 0.54);
+        float a = fract(time), b = fract(time + 0.5);
+        vec2 vel = (velocity + vec2(0.002, 0.051)) * 0.574;
+        return mix(domain(p - vel * (a - 0.5), vel, clock), domain(p + vec2(1.37, 2.91) - vel * (b - 0.5), vel, clock), abs(a * 2.0 - 1.0));
+      }
+      float cells(vec2 v){
+        vec2 z = grains(v * 0.36 + clock * 0.48);
+        vec2 a = grains(v + z * 1.56);
+        vec2 b = grains(rot * v + z * 0.9 + clock * 0.175);
+        return pow(1.0 - min(length(a + b * 0.75) * 1.3, 1.0), 4.0);
+      }
+      void main() {
+        vec2 coord = world.xz;
+        vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+        vec4 s = euler(coord);
+        vec3 eye = normalize(cameraPosition - world);
+        float depth = linearize(texture2D(bedZ, uv).r) - clip.w;
+        if (depth < -0.0002) discard;
+
+        float rough = clamp(0.12 + length(s.xy) * 0.66 + s.w * 0.96 + abs(s.z) * 0.35, 0.1, 1.32);
+        vec2 delta = vec2(0.021, 0.0);
+        vec4 sx = euler(coord + delta), sz = euler(coord + delta.yx);
+        float h = elevation(coord, s);
+        vec2 slope = (vec2(elevation(coord + delta, sx), elevation(coord + delta.yx, sz)) - h) / 0.021;
+        vec2 micro = rippleField(coord, s.xy);
+        vec2 n = slope * 0.48 + micro * rough * amplitude * 0.75;
+        vec3 N = normalize(vec3(-n.x, 1.0, -n.y));
+        vec3 R = reflect(-eye, N);
+        vec3 nCam = mat3(viewMatrix) * vec3(N.x, 0.0, N.z);
+        vec2 distort = nCam.xy;
+        float ndv = max(0.0, dot(N, eye));
+        float fres = 0.02037 + 0.97963 * pow(1.0 - ndv, 5.0);
+
+        float mdepth = clamp(depth, 0.0, 0.72);
+        vec2 st = uv - distort * 0.115 * min(1.0, mdepth * 2.8) / max(0.41, clip.w * 0.6);
+        st.y += 0.011 * mdepth * (1.0 - ndv);
+        st = clamp(st, 0.001, 0.999);
+        float z = linearize(texture2D(bedZ, st).r);
+        if (z < clip.w) st = uv;
+        vec3 br = texture2D(bedImage, st).rgb;
+        float under = max(0.0, min(z - clip.w, 0.88));
+
+        // Dual-regime caustics: golden sunlight by day -> refined silvery-cyan moonlight caustics at night!
+        float caustic = cells(coord * 15.0 + micro * 2.66 + clock * vec2(0.56, -1.79));
+        float moonCaustic = cells(coord * 12.0 - micro * 2.1 + clock * vec2(-0.35, -1.25));
+        float canopy = gobo(world, clock);
+        vec3 dayCausticTint = uSunCol * (0.34 + 1.35 * caustic) * canopy * (1.0 - uNight * 0.90);
+        vec3 nightCausticTint = vec3(0.24, 0.68, 0.88) * (0.14 + 0.95 * moonCaustic) * (0.35 + 0.65 * canopy) * uNight * (0.55 + 0.40 * uBio);
+        br *= mix(0.86, 0.52, uNight) + (dayCausticTint + nightCausticTint) * glisten;
+        br += vec3(0.02, 0.11, 0.15) * moonCaustic * uNight * uBio * smoothstep(0.02, 0.32, under);
+
+        vec3 trans = exp(-vec3(2.1, 0.92, 0.72) * under * clarity);
+        br = mix(uWaterTint, br, trans);
+
+        vec2 ruv = vec2(uv.x, 1.0 - uv.y) + vec2(distort.x, -distort.y) * (0.16 + 0.12 * rough);
+        float safe = smoothstep(0.0, 0.1, min(min(ruv.x, ruv.y), min(1.0 - ruv.x, 1.0 - ruv.y)));
+        vec3 mirror = texture2D(bounced, clamp(ruv, 0.002, 0.998)).rgb;
+        vec2 sphere = vec2(atan(R.z, R.x) * 0.159154943 + 0.5, asin(clamp(R.y, -1.0, 1.0)) * 0.318309886 + 0.5);
+        vec3 hdr = texture2D(skyMap, sphere).rgb * mix(0.66, 0.14, uNight) + uSkyTop * mix(0.08, 0.55, uNight);
+        vec3 reflectance = mix(hdr, mirror, safe * 0.74);
+        vec3 col = mix(br, reflectance * reflection, min(0.99, fres + 0.018));
+
+        // Sun / Moon specular glisten on wavelets
+        vec3 Lsun = normalize(uSunDir);
+        vec3 Lmoon = normalize(vec3(0.45, 0.62, -0.64));
+        float sunSpk = pow(max(0.0, dot(R, Lsun)), 240.0) * canopy * (1.0 - uNight * 0.9);
+        float moonSpk = pow(max(0.0, dot(R, Lmoon)), 180.0) * (0.35 + 0.65 * canopy) * uNight;
+        col += uSunCol * 2.5 * sunSpk * glisten;
+        col += vec3(0.65, 0.94, 1.0) * 2.2 * moonSpk * (0.7 + 0.5 * uBio);
+
+        // Aerated shear foam + faint bioluminescent foam edge at night
+        float zone = smoothstep(0.22, 0.86, s.w + 0.53 * abs(s.z) + 0.49 * length(s.xy));
+        float clock2 = clock * 1.83;
+        vec2 drift = s.xy * 0.49;
+        float ph = fract(clock2);
+        vec2 pa = coord - drift * (ph - 0.5), pb = coord - drift * (fract(ph + 0.5) - 0.5) + 0.62;
+        float white = mix(bump(pa * 63.0), bump(pb * 63.0), abs(ph * 2.0 - 1.0));
+        float froth = zone * (0.24 + 0.76 * smoothstep(0.28, 0.76, bump(coord * 23.0 + micro * 0.96 - vec2(0.3, clock * 11.0))));
+        froth *= 0.6 + 1.1 * smoothstep(0.22, 0.93, white);
+        froth *= smoothstep(0.001, 0.062, under);
+        vec3 foamCol = mix(vec3(0.58, 0.68, 0.72) * (0.33 + canopy * 0.74), vec3(0.24, 0.68, 0.74) * (0.45 + 0.55 * uBio), uNight);
+        col = mix(col, foamCol, min(0.95, foam * (froth * froth + 0.015 * zone)));
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  })
+  const mesh = new T.Mesh(geo, mat)
+  mesh.frustumCulled = false
+  return mesh
+}
+
+// Camera presets
+const CAMERAS = [
+  { pos: [0.16, 1.18, 2.86], target: [-0.22, 0.02, -0.68], focal: 34 }, // Hero Creek
+  { pos: [-0.46, 0.96, 1.72], target: [0.10, -0.08, -0.45], focal: 44 }, // Fish School Overlook
+  { pos: [1.08, 1.42, 2.15], target: [-0.85, 0.35, -0.55], focal: 38 }, // Wind Ferns & Canopy
+]
+
+async function boot(opts = {}) {
+  const canvas = document.getElementById('stage')
+  const W = opts.w || window.innerWidth
+  const H = opts.h || window.innerHeight
+  const headless = Boolean(opts.headless)
+  if (headless) {
+    document.getElementById('hud').classList.add('hidden')
+    document.getElementById('statusBar').classList.add('hidden')
+  }
+
+  const renderer = new T.WebGLRenderer({ canvas, preserveDrawingBuffer: true, antialias: false, powerPreference: 'high-performance' })
+  renderer.setSize(W, H, false)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.12
+
+  const shared = {
+    uTime: u(0),
+    uWind: u(1.0),
+    uNight: u(0.0),
+    uBio: u(1.0),
+    uSunDir: u(V(-0.4, 0.8, -0.3)),
+    uSunCol: u(new T.Color(1, 0.95, 0.84)),
+    uSkyTop: u(new T.Color(0.75, 0.90, 1.0)),
+    uSkyBot: u(new T.Color(0.35, 0.44, 0.25)),
+    uWaterTint: u(new T.Color(0.03, 0.06, 0.04)),
+  }
+
+  // Load all scanned assets in parallel
+  _seed = 92209
+  const [
+    rockA, rockB, fern, grass, root, log,
+    leaves, blades, bed, layout, env, wood, woodNormal,
+    gravel, normal, rough, forest, surface, pebs, pebNormal, sim
+  ] = await Promise.all([
+    loadMesh('rock_moss_set_01', '4k'),
+    loadMesh('rock_moss_set_02', '4k'),
+    loadMesh('fern_02', '2k'),
+    loadMesh('grass_medium_01'),
+    loadMesh('pine_roots'),
+    loadMesh('dead_tree_trunk'),
+    loadTex('fern_02_alpha_2k'),
+    loadTex('grass_medium_01_alpha_1k'),
+    loadBin('bed', Float32Array),
+    fetch(ASSETS + 'placement.json').then(r => r.json()),
+    new RGBELoader().loadAsync(ASSETS + 'mossy_forest_2k.hdr'),
+    loadTex('bark_willow_diff_1k', true),
+    loadTex('bark_willow_nor_gl_1k'),
+    loadTex('dry_river_pebbles_diff_2k', true),
+    loadTex('dry_river_pebbles_nor_gl_2k'),
+    loadTex('dry_river_pebbles_rough_2k'),
+    loadTex('forest_ground_04_diff_2k', true),
+    loadTex('forest_ground_04_nor_gl_2k'),
+    loadTex('ganges_river_pebbles_diff_1k', true),
+    loadTex('ganges_river_pebbles_nor_gl_1k'),
+    loadBin('flow', Uint8Array),
+  ])
+
+  const stack = new T.Scene()
+  env.mapping = T.EquirectangularReflectionMapping
+  stack.environment = env
+  stack.environmentIntensity = 0.68
+  stack.environmentRotation.y = 1.3
+  stack.fog = new T.FogExp2(0x677559, 0.048)
+
+  const skyDome = buildSkyDome(shared)
+  stack.add(skyDome)
+
+  // Material upgrade with vertex-shader wind gusts (for ferns/grass) + waterline wetness + bioluminescent moss veins!
+  const treated = new WeakSet()
+  function treat(m, kind) {
+    if (treated.has(m)) return
+    treated.add(m)
+    if (m.map) m.map.anisotropy = 6
+    if (m.normalMap) m.normalMap.anisotropy = 5
+    if (kind === 'rock') {
+      m.color.setRGB(0.85, 1.04, 0.75)
+      m.normalScale.set(0.79, 0.79)
+      m.roughness = 0.88
+    }
+    const isWindy = kind === 'fern' || kind === 'grass'
+    const swayGain = kind === 'fern' ? 0.24 : kind === 'grass' ? 0.19 : 0.0
+
+    m.onBeforeCompile = shader => {
+      shader.uniforms.uTime = shared.uTime
+      shader.uniforms.uWind = shared.uWind
+      shader.uniforms.uNight = shared.uNight
+      shader.uniforms.uBio = shared.uBio
+      shader.vertexShader = `
+        uniform float uTime, uWind;
+        varying vec3 site;
+      ` + shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        ${isWindy ? `
+        {
+          vec4 basePt = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            basePt = instanceMatrix * basePt;
+          #endif
+          vec3 w0 = (modelMatrix * basePt).xyz;
+          // Traveling forest wind gusts with spatial phase + organic tip flutter!
+          float bend = pow(clamp(max(0.0, position.y) * 1.45, 0.0, 1.6), 1.55);
+          float gustWave = sin(w0.x * 0.72 + w0.z * 0.58 - uTime * 1.85) * 0.62
+                         + sin(w0.z * 1.65 - uTime * 3.1 + w0.x * 0.4) * 0.38;
+          float gustBurst = 0.58 + 0.42 * sin(uTime * 0.68 + w0.z * 0.28);
+          float flutter = sin(uTime * 8.4 + w0.x * 7.2 + w0.z * 6.5) * 0.032;
+          float disp = (gustWave * gustBurst * ${swayGain.toFixed(3)} + flutter) * uWind * bend;
+          transformed.x += disp;
+          transformed.z += disp * 0.68;
+          transformed.y -= abs(disp) * 0.26 * bend;
+        }` : ''}
+      `).replace('#include <project_vertex>', `
+        vec4 point = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          point = instanceMatrix * point;
+        #endif
+        site = (modelMatrix * point).xyz;
+        #include <project_vertex>
+      `)
+
+      shader.fragmentShader = `
+        uniform float uTime, uNight, uBio;
+        varying vec3 site;
+      ` + MOSS_GLSL + shader.fragmentShader
+        .replace('#include <roughnessmap_fragment>', `
+          #include <roughnessmap_fragment>
+          float waterline = 1.0 - smoothstep(-0.008, 0.065 + 0.055 * lobe(site.xz * 11.0), site.y);
+          roughnessFactor = mix(roughnessFactor, 0.18, waterline * 0.91);
+          diffuseColor.rgb *= 1.0 - 0.46 * waterline;
+        `).replace('#include <opaque_fragment>', `
+          float light = gobo(site, uTime);
+          vec3 shadowTint = mix(vec3(0.18, 0.22, 0.30), vec3(0.10, 0.18, 0.32), uNight);
+          vec3 litTint = mix(vec3(1.28, 1.16, 0.88), vec3(0.75, 0.96, 1.25), uNight);
+          outgoingLight *= mix(shadowTint, litTint, light);
+          outgoingLight *= mix(0.58, 1.0, smoothstep(-0.002, 0.17, site.y));
+          if (site.y < -0.01) outgoingLight *= mix(1.68, 2.25, uNight);
+          // Subtle bioluminescent moss veins & fern-frond luminescence along creek banks at night!
+          float bioZone = smoothstep(-0.02, 0.12, site.y) * (1.0 - smoothstep(0.16, 0.72, site.y));
+          float vein = smoothstep(0.66, 0.88, lobe(site.xz * 6.5 + vec2(0.0, uTime * 0.08)) * 0.7 + lobe(site.xz * 19.0) * 0.3);
+          float pulse = 0.78 + 0.22 * sin(uTime * 1.45 + site.z * 1.2);
+          outgoingLight += vec3(0.10, 0.78, 0.68) * bioZone * vein * pulse * uNight * uBio * 0.38;
+          #include <opaque_fragment>
+        `)
+    }
+    m.customProgramCacheKey = () => kind + '-v2'
+    m.needsUpdate = true
+  }
+
+  function depthFn(x, z) {
+    const i = clamp(floor((x + 2.8) * 40), 0, 223)
+    const j = clamp(floor((z + 5.6) * 40), 0, 447)
+    return bed[i + 224 * j] + max(0, abs(x) - 2.78) * 0.46 + max(0, abs(z) - 5.58) * 0.073
+  }
+
+  const groups = new Map()
+  function addInst(ref, matrix, tint = 1) {
+    if (!groups.has(ref)) groups.set(ref, [])
+    groups.get(ref).push([matrix, new T.Color(tint, tint, tint)])
+  }
+  const rocks = [...rockA, ...rockB]
+  for (const [i, scale, mx, my, mz, x, y, z, theta] of layout) {
+    const a = new T.Matrix4().makeRotationY(theta).scale(V(scale, scale, scale))
+    a.setPosition(V(x, y, z).sub(V(mx, my, mz).applyMatrix4(a)))
+    treat(rocks[i].material, 'rock')
+    addInst(rocks[i], a, rr(0.68, 1.22))
+  }
+  function scatter(lib, x, y, z, s, a = 0, lean = 0) {
+    const ref = lib[floor(rand() * lib.length)]
+    const mat = new T.Matrix4().makeRotationFromEuler(new T.Euler(lean, a, 0, 'YXZ')).scale(V(s, s, s)).setPosition(x, y, z)
+    addInst(ref, mat, rr(0.65, 1.18))
+  }
+  for (const [lib, alpha, kind] of [[fern, leaves, 'fern'], [grass, blades, 'grass']]) {
+    for (const obj of lib) {
+      const m = obj.material
+      m.alphaMap = alpha; m.alphaTest = 0.38; m.transparent = false; m.depthWrite = true; m.side = T.DoubleSide
+      m.color.setRGB(0.74, 1.16, 0.56)
+      treat(m, kind)
+    }
+  }
+  root.forEach(o => treat(o.material, 'root'))
+  log.forEach(o => treat(o.material, 'log'))
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 110; i++) {
+      const x = side * rr(1.42, 4.6), z = rr(-8, 5)
+      scatter(fern, x, depthFn(x, z) - 0.04, z, rr(0.78, 1.95), rr(0, 6.28), rr(-0.26, 0.26))
+    }
+    for (let i = 0; i < 185; i++) {
+      const x = side * rr(1.30, 3.45), z = rr(-7.5, 5.4)
+      scatter(grass, x, depthFn(x, z) - 0.024, z, rr(0.88, 2.25), rr(0, 6.28))
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = side * rr(1.36, 2.35), z = rr(-5, 3.66)
+      scatter(root, x, depthFn(x, z) + 0.033, z, rr(0.58, 1.24), rr(-0.84, 0.84))
+    }
+    for (let i = 0; i < 10; i++) {
+      const x = side * rr(1.6, 2.87), z = rr(-7.2, 3.5)
+      scatter(log, x, depthFn(x, z) + 0.06, z, rr(0.16, 0.48), rr(-1.25, 1.25))
+    }
+  }
+  scatter(log, 0.36, 0.39, -4.73, 1.28, 0.286, 0.14)
+  scatter(log, -1.53, 0.16, 1.67, 0.63, 1.45, -0.17)
+
+  const woodMat = new T.MeshStandardMaterial({ map: wood, normalMap: woodNormal, roughness: 0.94 })
+  wood.repeat.set(1, 6); woodNormal.repeat.set(1, 6)
+  treat(woodMat, 'bark')
+  const tree = new T.Mesh(new T.CylinderGeometry(0.182, 0.29, 14, 14), woodMat)
+  for (let i = 0; i < 120; i++) {
+    const x = rr(-13, 13), z = rr(-20, 7)
+    if (abs(x) < 3.25 && z > -7.3) continue
+    const a = new T.Matrix4().makeRotationFromEuler(new T.Euler(rr(-0.07, 0.07), rr(-3, 3), rr(-0.08, 0.08)))
+    const r = rr(0.47, 1.52)
+    a.scale(V(r, 1, r)).setPosition(x, 6.3 + depthFn(x, z), z)
+    addInst(tree, a, rr(0.55, 1.16))
+  }
+  for (let i = 0; i < 80; i++) {
+    const z = rr(-12, -5.6), x = rr(-8, 8)
+    scatter(fern, x, depthFn(x, z) - 0.07, z, rr(1.1, 2.8), rr(0.1, 6.28))
+  }
+
+  // Terrain bed mesh (high-res normal-mapped creek bed optimized for smooth real-time & 1080p export)
+  const terrainGeo = new T.PlaneGeometry(13, 21, 140, 240)
+  terrainGeo.rotateX(-PI / 2)
+  const tp = terrainGeo.attributes.position, tuv = terrainGeo.attributes.uv, tcol = []
+  for (let i = 0; i < tp.count; i++) {
+    const x = tp.getX(i), z = tp.getZ(i) - 3
+    const rgh = 0.0042 * sin(z * 59.4 + x * 31) + 0.0034 * sin(z * 34 - x * 67) + 0.006 * (rand() - 0.5)
+    tp.setY(i, depthFn(x, z) + rgh); tp.setZ(i, z)
+    tuv.setXY(i, (x + 0.06 * sin(z * 3.4)) * 0.43, (z + 0.043 * sin(x * 3.7)) * 0.43)
+    const b = 0.68 + 0.24 * sin(2.91 * x + z * 2.14) + 0.08 * sin(z * 6 - x * 8)
+    tcol.push(b, b * 0.98, b * 0.86)
+  }
+  terrainGeo.setAttribute('color', new T.Float32BufferAttribute(tcol, 3))
+  terrainGeo.computeVertexNormals()
+  const soil = new T.MeshStandardMaterial({ map: gravel, normalMap: normal, roughnessMap: rough, vertexColors: true })
+  treat(soil, 'bed')
+  const baseHook = soil.onBeforeCompile
+  soil.onBeforeCompile = shader => {
+    baseHook(shader)
+    shader.uniforms.leafLitter = u(forest); shader.uniforms.litterN = u(surface)
+    shader.fragmentShader = 'uniform sampler2D leafLitter, litterN;\n' + shader.fragmentShader
+      .replace('#include <map_fragment>', `
+        float bank = smoothstep(-0.07, 0.14, site.y);
+        diffuseColor.rgb *= mix(texture2D(map, vMapUv).rgb * 1.77, texture2D(leafLitter, site.xz * 0.45).rgb, bank);
+      `).replace('#include <normal_fragment_maps>', `
+        vec3 ns = mix(texture2D(normalMap, vNormalMapUv).xyz, texture2D(litterN, site.xz * 0.45).xyz, bank) * 2.0 - 1.0;
+        normal = normalize(tbn * ns);
+      `)
+  }
+  const terrain = new T.Mesh(terrainGeo, soil)
+  terrain.receiveShadow = true
+  stack.add(terrain)
+
+  // River pebbles
+  const stoneMat = new T.MeshStandardMaterial({ map: pebs, normalMap: pebNormal, roughness: 0.71 })
+  treat(stoneMat, 'pebbles')
+  const stones = Array.from({ length: 6 }, (_, i) => {
+    const g = new T.IcosahedronGeometry(1, 1)
+    const p = g.attributes.position, uv = g.attributes.uv
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k), y = p.getY(k), z = p.getZ(k)
+      const sc = 0.94 + 0.08 * sin(3 * x + y * 6 + 4 * z + i * 3)
+      p.setXYZ(k, x * sc, y * sc, z * sc)
+      uv.setXY(k, x * 0.014 + 0.07 + i * 0.17, z * 0.014 + 0.124 + i * 0.128)
+    }
+    return new T.Mesh(g, stoneMat)
+  })
+  for (let i = 0; i < 1200; i++) {
+    const x = rr(-1.86, 1.86), z = rr(-5.1, 4.1)
+    const r = 0.014 + 0.105 * (rand() ** 4), thick = r * rr(0.32, 0.71)
+    const M = new T.Matrix4().makeRotationFromEuler(new T.Euler(rr(-0.29, 0.29), rr(0.1, 6.28), rr(-0.31, 0.31)))
+    M.scale(V(r, thick, r * rr(0.51, 1.14))).setPosition(x, depthFn(x, z) + 0.004, z)
+    addInst(stones[i % 6], M, rr(0.27, 1.11))
+  }
+
+  for (const [ref, list] of groups) {
+    const o = new T.InstancedMesh(ref.geometry, ref.material, list.length)
+    list.forEach(([mat, col], j) => { o.setMatrixAt(j, mat); o.setColorAt(j, col) })
+    const isTinyPebble = ref.material === stoneMat
+    o.castShadow = !isTinyPebble
+    o.receiveShadow = true
+    o.computeBoundingSphere()
+    stack.add(o)
+  }
+
+  // Overhanging wind-swaying mossy branches framing the upstream creek canopy
+  buildOverhangingBranches(stack, woodMat, fern, shared)
+
+  // Schooling fish swimming INSIDE `stack` so they render beneath refractive water & caustics!
+  const fish = buildFishSchool(stack, depthFn, shared)
+
+  // Dynamic Sun + Moon + Sky Hemisphere Lights
+  const sun = new T.DirectionalLight(0xffebc6, 3.2)
+  sun.position.set(-4.2, 8.6, -2.4)
+  sun.castShadow = true
+  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 24 })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.bias = -0.0003
+  sun.shadow.normalBias = 0.014
+  const moon = new T.DirectionalLight(0x8bc6ff, 0.0)
+  moon.position.set(4.5, 7.2, -5.8)
+  const skyLight = new T.HemisphereLight(0xb7e3ff, 0x596a40, 1.6)
+  // Soft cyan bioluminescent creek fill light at night
+  const bioFill = new T.PointLight(0x28f2cc, 0.0, 9.5, 1.6)
+  bioFill.position.set(0.0, 0.55, 0.2)
+  stack.add(sun, moon, skyLight, bioFill)
+
+  // Render targets for refracted creek bed + planar reflection
+  const camera = new T.PerspectiveCamera(40, W / H, 0.034, 220)
+  const mirror = camera.clone()
+  const mkRT = (rw, rh, depth = false) => {
+    const rt = new T.WebGLRenderTarget(rw, rh, { type: T.HalfFloatType, depthBuffer: true })
+    if (depth) rt.depthTexture = new T.DepthTexture(rw, rh, T.UnsignedIntType)
+    return rt
+  }
+  const bedRT = mkRT(Math.round(W * 0.75), Math.round(H * 0.75), true)
+  const skyRT = mkRT(Math.round(W * 0.36), Math.round(H * 0.36), false)
+
+  // Ripple noise texture & flow data textures
+  const ripData = new Uint8Array(256 * 256 * 4)
+  let rSeed = 5557
+  for (let i = 0; i < ripData.length; i++) ripData[i] = ((rSeed = (Math.imul(1664525, rSeed) + 1013904223) >>> 0) >>> 24)
+  const ripple = new T.DataTexture(ripData, 256, 256, T.RGBAFormat, T.UnsignedByteType)
+  ripple.wrapS = ripple.wrapT = T.RepeatWrapping
+  ripple.minFilter = ripple.magFilter = T.LinearFilter
+  ripple.needsUpdate = true
+
+  const makeFieldTex = () => {
+    const tx = new T.DataTexture(new Uint8Array(FLOW_STRIDE), 112, 224, T.RGBAFormat, T.UnsignedByteType)
+    tx.minFilter = tx.magFilter = T.LinearFilter
+    return tx
+  }
+
+  const waterU = {
+    fieldA: u(makeFieldTex()),
+    fieldB: u(makeFieldTex()),
+    ripple: u(ripple),
+    alpha: u(0),
+    clock: u(0),
+    planes: u(new T.Vector2(camera.near, camera.far)),
+    viewport: u(new T.Vector2(W, H)),
+    amplitude: u(0.92),
+    reflection: u(1.08),
+    clarity: u(0.95),
+    glisten: u(1.05),
+    foam: u(0.72),
+    skyMap: u(env),
+    bedImage: u(bedRT.texture),
+    bedZ: u(bedRT.depthTexture),
+    bounced: u(skyRT.texture),
+    uNight: shared.uNight,
+    uBio: shared.uBio,
+    uSunDir: shared.uSunDir,
+    uSunCol: shared.uSunCol,
+    uWaterTint: shared.uWaterTint,
+    uSkyTop: shared.uSkyTop,
+  }
+
+  const compositeScene = new T.Scene()
+  const bedQuad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+    uniforms: waterU,
+    vertexShader: `varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `varying vec2 v; uniform sampler2D bedImage, bedZ; void main(){ gl_FragDepth = texture2D(bedZ, v).r; gl_FragColor = vec4(texture2D(bedImage, v).rgb, 1.0); }`,
+  }))
+  bedQuad.frustumCulled = false
+  bedQuad.renderOrder = -3
+  compositeScene.add(bedQuad, buildFluidMesh(waterU))
+
+  // Bioluminescent spores float in the composite scene ABOVE the water so they glow & reflect crisply
+  buildBioluminescentSpores(compositeScene, shared, W)
+
+  // Lightweight cinematic post-process (fast 4-level bloom + ACES Filmic + white balance + fade, 10x faster than 27-tap DOF)
+  const sceneRT = mkRT(W, H, true)
+  const bloomRT1 = mkRT(Math.round(W * 0.25), Math.round(H * 0.25), false)
+  const bloomRT2 = mkRT(Math.round(W * 0.125), Math.round(H * 0.125), false)
+  const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  const postQuad = new T.Mesh(new T.PlaneGeometry(2, 2))
+  const downMat = new T.ShaderMaterial({
+    uniforms: { src: u(null), texel: u(new T.Vector2()), thresh: u(0.45) },
+    depthWrite: false, depthTest: false,
+    vertexShader: `varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `
+      varying vec2 v; uniform sampler2D src; uniform vec2 texel; uniform float thresh;
+      void main() {
+        vec2 d = texel * 1.25;
+        vec3 c = texture2D(src, v).rgb * 0.4
+               + (texture2D(src, v + d).rgb + texture2D(src, v - d).rgb
+               +  texture2D(src, v + vec2(d.x, -d.y)).rgb + texture2D(src, v - vec2(d.x, -d.y)).rgb) * 0.15;
+        gl_FragColor = vec4(max(vec3(0.0), c - thresh), 1.0);
+      }
+    `,
+  })
+  const gradeMat = new T.ShaderMaterial({
+    uniforms: { src: u(sceneRT.texture), b1: u(bloomRT1.texture), b2: u(bloomRT2.texture), ev: u(1.12), wb: u(V(1, 1, 1)), bloom: u(0.4), fade: u(1.0) },
+    depthWrite: false, depthTest: false,
+    vertexShader: `varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `
+      varying vec2 v; uniform sampler2D src, b1, b2; uniform float ev, bloom, fade; uniform vec3 wb;
+      vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+      void main() {
+        vec2 p = v - 0.5;
+        float vig = 1.0 - dot(p, p) * 0.52;
+        vec3 c = texture2D(src, v).rgb + (texture2D(b1, v).rgb * 0.55 + texture2D(b2, v).rgb * 0.65) * bloom;
+        c = aces(c * ev * wb * vig);
+        c = pow(c, vec3(1.0 / 2.2));
+        gl_FragColor = vec4(c * fade, 1.0);
+      }
+    `,
+  })
+  const clipPlane = new T.Plane(V(0, 1, 0), 0.002)
+  let frameCounter = 0
+
+  // State
+  const state = {
+    timeOfDay: 12.0,
+    autoCycle: true,
+    wind: 1.0,
+    bio: 1.0,
+    camIndex: 0,
+    showcaseMode: false,
+  }
+
+  let prevFlowIdx = -1
+  function sampleFlow(t) {
+    const loopT = ((t % 118) + 118) % 118
+    const k = min(479, floor(loopT * 4))
+    if (k !== prevFlowIdx) {
+      waterU.fieldA.value.image.data = sim.subarray(k * FLOW_STRIDE, (k + 1) * FLOW_STRIDE)
+      waterU.fieldA.value.needsUpdate = true
+      waterU.fieldB.value.image.data = sim.subarray((k + 1) * FLOW_STRIDE, (k + 2) * FLOW_STRIDE)
+      waterU.fieldB.value.needsUpdate = true
+      prevFlowIdx = k
+    }
+    waterU.clock.value = t
+    waterU.alpha.value = loopT * 4 - k
+  }
+
+  function renderFrame(t, overrides = null) {
+    const tod = overrides?.timeOfDay ?? state.timeOfDay
+    const wind = overrides?.wind ?? state.wind
+    const bio = overrides?.bio ?? state.bio
+    const camIdx = overrides?.camIndex ?? state.camIndex
+
+    const envState = evaluateTimeOfDay(tod)
+    shared.uTime.value = t
+    shared.uWind.value = wind
+    shared.uNight.value = envState.nightBio
+    shared.uBio.value = bio
+    shared.uSunCol.value.setRGB(...envState.sunCol)
+    shared.uSkyTop.value.setRGB(...envState.skyTop)
+    shared.uSkyBot.value.setRGB(...envState.skyBot)
+    shared.uWaterTint.value.setRGB(...envState.waterTint)
+
+    const sunDist = 11.0
+    const sx = cos(envState.elev) * cos(envState.azim) * sunDist
+    const sy = max(0.35, sin(envState.elev) * sunDist)
+    const sz = cos(envState.elev) * sin(envState.azim) * sunDist
+    sun.position.set(sx, sy, sz)
+    shared.uSunDir.value.set(sx, sy, sz).normalize()
+    sun.color.setRGB(...envState.sunCol)
+    sun.intensity = envState.sunInt
+    moon.intensity = envState.moonInt
+    skyLight.color.setRGB(...envState.skyTop)
+    skyLight.groundColor.setRGB(...envState.skyBot)
+    skyLight.intensity = lerp(1.55, 0.55, envState.nightBio)
+    bioFill.intensity = envState.nightBio * bio * 1.45
+    bioFill.position.set(sin(t * 0.45) * 0.6, 0.52 + 0.15 * sin(t * 0.9), cos(t * 0.35) * 0.9)
+
+    stack.environmentIntensity = envState.envInt
+    stack.fog.color.setRGB(...envState.fogCol)
+    stack.fog.density = envState.fogDens
+
+    // Update schooling fish & flow field
+    fish.updateFish(t)
+    sampleFlow(t)
+
+    // Gentle living breathing camera drift (or showcase sweep)
+    let from, to, focal
+    if (overrides?.showcase) {
+      // Smooth continuous cinematic glide across 30s showcase!
+      const p = clamp(t / 30.0, 0, 1)
+      const angle = p * PI * 1.15 - 0.38
+      from = [sin(angle) * 0.72 + 0.12, lerp(1.16, 0.86, sin(p * PI)), lerp(2.72, 1.88, sin(p * PI * 0.85))]
+      to = [lerp(-0.20, 0.14, p), lerp(0.06, -0.04, sin(p * PI)), lerp(-0.62, -0.28, p)]
+      focal = lerp(34, 42, sin(p * PI))
+    } else {
+      const c = CAMERAS[camIdx % CAMERAS.length]
+      from = [c.pos[0] + sin(t * 0.22) * 0.08, c.pos[1] + cos(t * 0.31) * 0.03, c.pos[2] + sin(t * 0.18) * 0.06]
+      to = c.target
+      focal = c.focal
+    }
+
+    camera.position.set(...from)
+    const subject = V(...to)
+    camera.lookAt(subject)
+    camera.fov = 2 * Math.atan(18 / focal / camera.aspect) * 180 / PI
+    camera.updateProjectionMatrix()
+
+    // Update shadows cleanly every 8 frames (massive speedup while tracking sun arc smoothly)
+    if (frameCounter % 8 === 0) renderer.shadowMap.needsUpdate = true
+
+    // Pass 1: Render underwater bed + fish + wind-swaying ferns + overhanging canopy
+    renderer.setRenderTarget(bedRT)
+    renderer.render(stack, camera)
+
+    // Pass 2: Planar water reflection (updated every 2nd frame for ultra-smooth 1080p render speed)
+    if (frameCounter % 2 === 0) {
+      mirror.copy(camera)
+      mirror.position.y *= -1
+      mirror.lookAt(subject.x, -subject.y, subject.z)
+      renderer.clippingPlanes = [clipPlane]
+      renderer.setRenderTarget(skyRT)
+      renderer.render(stack, mirror)
+      renderer.clippingPlanes = []
+    }
+    frameCounter++
+
+    // Pass 3: Refractive creek water + bioluminescent spores -> fast bloom + ACES grade
+    renderer.setRenderTarget(sceneRT)
+    renderer.render(compositeScene, camera)
+
+    postQuad.material = downMat
+    downMat.uniforms.src.value = sceneRT.texture
+    downMat.uniforms.texel.value.set(1 / bloomRT1.width, 1 / bloomRT1.height)
+    downMat.uniforms.thresh.value = lerp(0.55, 0.22, envState.nightBio * bio)
+    renderer.setRenderTarget(bloomRT1)
+    renderer.render(postQuad, postCam)
+
+    downMat.uniforms.src.value = bloomRT1.texture
+    downMat.uniforms.texel.value.set(1 / bloomRT2.width, 1 / bloomRT2.height)
+    downMat.uniforms.thresh.value = 0.0
+    renderer.setRenderTarget(bloomRT2)
+    renderer.render(postQuad, postCam)
+
+    postQuad.material = gradeMat
+    gradeMat.uniforms.ev.value = envState.exposure
+    gradeMat.uniforms.wb.value.set(...envState.wb)
+    gradeMat.uniforms.bloom.value = lerp(0.28, 0.92, envState.nightBio * bio)
+    gradeMat.uniforms.fade.value = overrides?.fade ?? 1.0
+    renderer.setRenderTarget(null)
+    renderer.render(postQuad, postCam)
+
+    if (!headless) {
+      const hh = floor(envState.hours)
+      const mm = floor((envState.hours - hh) * 60)
+      document.getElementById('phaseLabel').textContent = envState.label
+      document.getElementById('clockLabel').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
+      document.getElementById('todVal').textContent = envState.hours.toFixed(1) + 'h'
+    }
+  }
+
+  // Expose deterministic headless render controller for showcase MP4 export
+  window.fernwaterV2 = {
+    renderFrame,
+    state,
+    evaluateTimeOfDay,
+  }
+
+  // Wire interactive UI controls
+  if (!headless) {
+    document.getElementById('statusBar').textContent = 'Ready · Real-time WebGL2 (drag sliders or toggle 24h Auto-Cycle)'
+    const todSlider = document.getElementById('todSlider')
+    const windSlider = document.getElementById('windSlider')
+    const bioSlider = document.getElementById('bioSlider')
+    const btnAuto = document.getElementById('btnAuto')
+
+    todSlider.addEventListener('input', () => {
+      state.autoCycle = false
+      btnAuto.classList.remove('active')
+      state.timeOfDay = parseFloat(todSlider.value)
+    })
+    windSlider.addEventListener('input', () => {
+      state.wind = parseFloat(windSlider.value)
+      document.getElementById('windVal').textContent = state.wind.toFixed(2) + '×'
+    })
+    bioSlider.addEventListener('input', () => {
+      state.bio = parseFloat(bioSlider.value)
+      document.getElementById('bioVal').textContent = state.bio.toFixed(2) + '×'
+    })
+    btnAuto.addEventListener('click', () => {
+      state.autoCycle = !state.autoCycle
+      btnAuto.classList.toggle('active', state.autoCycle)
+    })
+    const jumpTo = h => {
+      state.autoCycle = false; btnAuto.classList.remove('active')
+      state.timeOfDay = h; todSlider.value = String(h)
+    }
+    document.getElementById('btnDay').addEventListener('click', () => jumpTo(12.2))
+    document.getElementById('btnSunset').addEventListener('click', () => jumpTo(18.1))
+    document.getElementById('btnNight').addEventListener('click', () => jumpTo(23.0))
+
+    for (let i = 0; i < 3; i++) {
+      document.getElementById('cam' + i).addEventListener('click', () => {
+        state.camIndex = i
+        for (let j = 0; j < 3; j++) document.getElementById('cam' + j).classList.toggle('active', j === i)
+      })
+    }
+
+    let lastT = performance.now() * 0.001
+    let simT = 0
+    function loop(nowMs) {
+      const now = nowMs * 0.001
+      const dt = min(0.05, now - lastT)
+      lastT = now
+      simT += dt
+      if (state.autoCycle) {
+        // Full 24h cycle every 36 seconds in interactive live mode
+        state.timeOfDay = (state.timeOfDay + dt * (24 / 36)) % 24
+        todSlider.value = state.timeOfDay.toFixed(2)
+      }
+      renderFrame(simT)
+      requestAnimationFrame(loop)
+    }
+    requestAnimationFrame(loop)
+  }
+
+  return 'fernwater-v2-ready'
+}
+
+window.setupFernwaterV2 = boot
+const q = new URLSearchParams(location.search)
+if (!q.has('headless')) {
+  boot({ headless: false }).catch(err => {
+    document.getElementById('statusBar').textContent = 'Error: ' + err.message
+    console.error(err)
+  })
+}
+</script>
+</body>
+</html>

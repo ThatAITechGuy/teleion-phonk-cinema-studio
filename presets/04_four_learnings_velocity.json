@@ -1,0 +1,88 @@
+{
+  "id": "04_four_learnings_velocity",
+  "title": "FOUR LEARNINGS VELOCITY",
+  "style_label": "CYBER VELOCITY PHONK",
+  "audio_preset": "velocity_learnings",
+  "bpm": 148,
+  "duration_s": 18.0,
+  "asset": "assets/cyber_velocity_grid.png",
+  "resolution": [1080, 1920],
+  "fps": 30,
+  "seed": 1484,
+  "palette": {
+    "primary": "#00F5FF",
+    "secondary": "#FF1CF7",
+    "highlight": "#FFFFFF",
+    "bg_tint": "#050A18"
+  },
+  "fx": {
+    "punch_zoom": 0.09,
+    "ken_burns_zoom": 0.10,
+    "shake_px": 15,
+    "chroma_split_px": 14,
+    "glitch_intensity": 0.90,
+    "scanline_alpha": 0.10,
+    "grain_amount": 4.5,
+    "speedlines_strength": 1.15,
+    "contrast": 1.14,
+    "saturation": 1.22
+  },
+  "cards": [
+    {
+      "start_beat": 0.0,
+      "end_beat": 3.8,
+      "title": "4 VELOCITY RULES",
+      "subtitle": "SYSTEMS OVER HYPE // 148 BPM",
+      "badge": "TELEION // 04",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 4.0,
+      "end_beat": 7.7,
+      "title": "LOCK IN",
+      "subtitle": "FOUR DISTILLED LEARNINGS",
+      "badge": "INCOMING",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 8.0,
+      "end_beat": 15.8,
+      "title": "BRAIN + HANDS",
+      "subtitle": "AGENTS PLAN // STOP-RULES GUARD",
+      "badge": "LEARNING 01",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 16.0,
+      "end_beat": 23.8,
+      "title": "NO CAMERA. CODE.",
+      "subtitle": "DETERMINISTIC VIDEO BEATS SLOP",
+      "badge": "LEARNING 02",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 24.0,
+      "end_beat": 31.8,
+      "title": "FIX THE HARNESS",
+      "subtitle": "FREEZE WEIGHTS // 10K TRACES FIRST",
+      "badge": "LEARNING 03",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 32.0,
+      "end_beat": 39.8,
+      "title": "VERIFY PROOF",
+      "subtitle": "CHECKSUMS + DEDUP + OWN THE STACK",
+      "badge": "LEARNING 04",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 40.0,
+      "end_beat": 45.0,
+      "title": "BUILD AT VELOCITY",
+      "subtitle": "TELEION PHONK STUDIO",
+      "badge": "DEPLOYED",
+      "zone": "upper"
+    }
+  ]
+}

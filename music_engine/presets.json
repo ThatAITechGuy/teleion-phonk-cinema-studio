@@ -1,0 +1,205 @@
+{
+  "drift_phonk": {
+    "title": "Midnight Drift Phonk",
+    "genre": "drift_phonk",
+    "bpm": 138.0,
+    "swing": 0.04,
+    "key_root_midi": 42,
+    "scale_intervals": [0, 1, 3, 5, 7, 8, 10],
+    "bass": {
+      "style": "distorted_808",
+      "drive": 3.4,
+      "sub_gain": 0.92,
+      "mid_harmonics": 0.58,
+      "glide_ms": 58.0,
+      "pitch_drop_st": 18.0,
+      "decay_s": 0.68,
+      "pattern_bars": [
+        [[0.0, 0, 1.5, 1.0, false], [1.75, 0, 1.0, 0.9, false], [2.75, 3, 1.0, 0.95, true], [3.75, 1, 0.5, 0.85, true]],
+        [[0.0, 0, 1.5, 1.0, false], [1.5, 7, 0.75, 0.88, true], [2.25, 5, 0.75, 0.9, true], [3.0, 1, 1.0, 0.96, true]],
+        [[0.0, 0, 1.5, 1.0, false], [1.75, 0, 0.75, 0.92, false], [2.5, 8, 0.75, 0.9, true], [3.25, 7, 0.75, 0.95, true]],
+        [[0.0, 0, 1.25, 1.0, false], [1.25, 1, 0.75, 0.9, true], [2.0, 3, 0.75, 0.92, true], [2.75, 1, 0.75, 0.95, true], [3.5, 0, 0.5, 0.88, true]]
+      ]
+    },
+    "melody": {
+      "instrument": "tr808_cowbell",
+      "octave_shift": 24,
+      "detune_ratio": 1.4815,
+      "bandpass_q": 2.9,
+      "delay_mix": 0.28,
+      "delay_beats": 0.75,
+      "gain": 0.72,
+      "motifs": [
+        [
+          [0.0, 0, 0.5, 1.0], [0.5, 0, 0.25, 0.78], [0.75, 3, 0.5, 0.95], [1.5, 5, 0.5, 0.92],
+          [2.0, 7, 0.5, 1.0], [2.5, 5, 0.25, 0.85], [2.75, 3, 0.5, 0.94], [3.5, 1, 0.5, 0.96]
+        ],
+        [
+          [0.0, 0, 0.5, 1.0], [0.75, 7, 0.5, 0.96], [1.5, 8, 0.5, 0.92], [2.0, 7, 0.5, 1.0],
+          [2.5, 5, 0.5, 0.9], [3.0, 3, 0.5, 0.92], [3.5, 1, 0.25, 0.88], [3.75, 0, 0.25, 0.85]
+        ],
+        [
+          [0.0, 12, 0.5, 1.0], [0.5, 10, 0.25, 0.85], [0.75, 8, 0.5, 0.94], [1.5, 7, 0.5, 0.96],
+          [2.0, 5, 0.5, 0.92], [2.5, 3, 0.5, 0.9], [3.0, 1, 0.5, 0.95], [3.5, 0, 0.5, 1.0]
+        ]
+      ]
+    },
+    "drums": {
+      "kit": "memphis_trap",
+      "kick_steps": [0, 6, 10, 14],
+      "snare_steps": [4, 12],
+      "hat_density": 0.92,
+      "triplet_roll_prob": 0.55,
+      "open_hat_steps": [7, 15],
+      "gain": 0.95
+    },
+    "atmosphere": {
+      "vocal_formant_chops": true,
+      "vocal_gain": 0.44,
+      "pad_gain": 0.34,
+      "dark_bell_gain": 0.30,
+      "rain_gain": 0.0,
+      "chord_progression": [[0, 3, 7], [1, 5, 8], [0, 3, 7], [10, 1, 5]]
+    },
+    "master": {
+      "tape_drive": 1.65,
+      "vinyl_crackle": 0.028,
+      "sidechain_depth": 0.58,
+      "stereo_width": 1.28,
+      "lpf_hz": 16500.0,
+      "target_lufs": -14.0
+    }
+  },
+  "night_chillstep": {
+    "title": "Nocturne Liquid Chillstep",
+    "genre": "night_chillstep",
+    "bpm": 140.0,
+    "swing": 0.02,
+    "key_root_midi": 38,
+    "scale_intervals": [0, 2, 3, 5, 7, 8, 10],
+    "bass": {
+      "style": "warm_reese_sub",
+      "drive": 1.45,
+      "sub_gain": 0.88,
+      "mid_harmonics": 0.32,
+      "glide_ms": 140.0,
+      "pitch_drop_st": 7.0,
+      "decay_s": 1.65,
+      "pattern_bars": [
+        [[0.0, 0, 3.8, 0.95, false]],
+        [[0.0, 8, 3.8, 0.92, true]],
+        [[0.0, 10, 3.8, 0.94, true]],
+        [[0.0, 7, 2.0, 0.9, true], [2.0, 5, 1.8, 0.88, true]]
+      ]
+    },
+    "melody": {
+      "instrument": "glass_bell_arp",
+      "octave_shift": 24,
+      "detune_ratio": 2.003,
+      "bandpass_q": 1.2,
+      "delay_mix": 0.48,
+      "delay_beats": 0.75,
+      "gain": 0.62,
+      "motifs": [
+        [
+          [0.0, 12, 1.0, 0.85], [0.75, 10, 0.75, 0.72], [1.5, 7, 1.0, 0.82],
+          [2.25, 5, 0.75, 0.75], [3.0, 3, 1.0, 0.80]
+        ],
+        [
+          [0.0, 14, 1.0, 0.88], [1.0, 12, 0.75, 0.76], [1.75, 10, 0.75, 0.80],
+          [2.5, 7, 1.25, 0.86], [3.5, 5, 0.5, 0.70]
+        ]
+      ]
+    },
+    "drums": {
+      "kit": "liquid_halftime",
+      "kick_steps": [0, 10],
+      "snare_steps": [8],
+      "hat_density": 0.58,
+      "triplet_roll_prob": 0.18,
+      "open_hat_steps": [14],
+      "gain": 0.78
+    },
+    "atmosphere": {
+      "vocal_formant_chops": true,
+      "vocal_gain": 0.32,
+      "pad_gain": 0.68,
+      "dark_bell_gain": 0.36,
+      "rain_gain": 0.08,
+      "chord_progression": [[0, 3, 7, 14], [8, 12, 15, 19], [10, 14, 17, 22], [7, 10, 14, 17]]
+    },
+    "master": {
+      "tape_drive": 1.18,
+      "vinyl_crackle": 0.012,
+      "sidechain_depth": 0.42,
+      "stereo_width": 1.48,
+      "lpf_hz": 14800.0,
+      "target_lufs": -14.0
+    }
+  },
+  "rain_lofi": {
+    "title": "Rain Window Tape Lo-Fi",
+    "genre": "rain_lofi",
+    "bpm": 82.0,
+    "swing": 0.14,
+    "key_root_midi": 39,
+    "scale_intervals": [0, 2, 4, 5, 7, 9, 11],
+    "bass": {
+      "style": "warm_electric_sub",
+      "drive": 1.15,
+      "sub_gain": 0.76,
+      "mid_harmonics": 0.22,
+      "glide_ms": 85.0,
+      "pitch_drop_st": 3.0,
+      "decay_s": 1.15,
+      "pattern_bars": [
+        [[0.0, 0, 1.75, 0.85, false], [2.0, 7, 1.5, 0.78, true]],
+        [[0.0, 9, 1.75, 0.84, true], [2.0, 5, 1.5, 0.76, true]],
+        [[0.0, 5, 1.75, 0.86, true], [2.0, 2, 1.5, 0.78, true]],
+        [[0.0, 7, 1.75, 0.85, true], [2.5, 11, 1.0, 0.74, true]]
+      ]
+    },
+    "melody": {
+      "instrument": "rhodes_tine",
+      "octave_shift": 24,
+      "detune_ratio": 2.0,
+      "bandpass_q": 0.9,
+      "delay_mix": 0.24,
+      "delay_beats": 0.5,
+      "gain": 0.68,
+      "motifs": [
+        [
+          [0.0, 4, 1.25, 0.78], [1.25, 7, 0.75, 0.72], [2.0, 11, 1.0, 0.82], [3.25, 9, 0.75, 0.70]
+        ],
+        [
+          [0.0, 9, 1.0, 0.76], [1.0, 7, 1.0, 0.74], [2.0, 4, 1.25, 0.80], [3.5, 2, 0.5, 0.66]
+        ]
+      ]
+    },
+    "drums": {
+      "kit": "dusty_boombap",
+      "kick_steps": [0, 7, 10],
+      "snare_steps": [4, 12],
+      "hat_density": 0.64,
+      "triplet_roll_prob": 0.08,
+      "open_hat_steps": [14],
+      "gain": 0.72
+    },
+    "atmosphere": {
+      "vocal_formant_chops": false,
+      "vocal_gain": 0.14,
+      "pad_gain": 0.56,
+      "dark_bell_gain": 0.20,
+      "rain_gain": 0.24,
+      "chord_progression": [[0, 4, 7, 11, 14], [9, 12, 16, 19, 23], [5, 9, 12, 16, 19], [7, 11, 14, 17, 21]]
+    },
+    "master": {
+      "tape_drive": 1.32,
+      "vinyl_crackle": 0.068,
+      "sidechain_depth": 0.26,
+      "stereo_width": 1.18,
+      "lpf_hz": 9400.0,
+      "target_lufs": -14.0
+    }
+  }
+}

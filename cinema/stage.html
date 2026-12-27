@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Night Relay / Render</title>
+<style>*{margin:0}body{background:black}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<canvas></canvas>
+<script type="module">
+import {createCar} from './car.js'
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
+window.coupe = async () => {
+ const {root}=createCar()
+ const data=await new GLTFExporter().parseAsync(root,{binary:true})
+ return await new Promise(resolve=>{
+   const reader=new FileReader()
+   reader.onload=()=>resolve(reader.result.split(',')[1])
+   reader.readAsDataURL(new Blob([data]))
+ })
+}
+window.setup = async (w,h,track,opts) => {
+ const canvas=document.querySelector('canvas')
+ const grid=await (await fetch('/media/'+track+'.json')).json()
+ let draw
+ if(grid.subs||grid.preset==='signal'){
+   const T=await import('three')
+   const r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
+   r.setSize(w,h,false)
+   draw=grid.subs?(await import('./archive.js')).restored(r,grid,w,h):(await import('./signal.js')).signal(r,w,h)
+ }else draw=(await import('./director.js')).director(canvas,w,h)
+ window.frame = (t,format='image/jpeg')=> {
+  draw(t,grid,opts)
+  if(format==='raw')return
+  return document.querySelector('canvas').toDataURL(format,.973).split(',')[1]
+ }
+ return grid.duration_s
+}
+</script>

@@ -1,0 +1,72 @@
+{
+  "id": "03_memphis_night",
+  "title": "MEMPHIS NIGHT",
+  "style_label": "MEMPHIS VHS PHONK",
+  "audio_preset": "memphis_night",
+  "bpm": 126,
+  "duration_s": 16.0,
+  "asset": "assets/memphis_vhs_night.png",
+  "resolution": [1080, 1920],
+  "fps": 30,
+  "seed": 1263,
+  "palette": {
+    "primary": "#B84DFF",
+    "secondary": "#FF9B26",
+    "highlight": "#F8F0FF",
+    "bg_tint": "#100518"
+  },
+  "fx": {
+    "punch_zoom": 0.075,
+    "ken_burns_zoom": 0.07,
+    "shake_px": 13,
+    "chroma_split_px": 16,
+    "glitch_intensity": 1.25,
+    "scanline_alpha": 0.17,
+    "grain_amount": 7.5,
+    "speedlines_strength": 0.70,
+    "contrast": 1.14,
+    "saturation": 1.12
+  },
+  "cards": [
+    {
+      "start_beat": 0.0,
+      "end_beat": 7.8,
+      "title": "MEMPHIS 1996",
+      "subtitle": "VHS TAPE // 126 BPM",
+      "badge": "03 // VHS",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 8.0,
+      "end_beat": 11.7,
+      "title": "NIGHT SHIFT",
+      "subtitle": "TRACKING LOCKED",
+      "badge": "REWIND",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 12.0,
+      "end_beat": 19.8,
+      "title": "PHANTOM COWBELL",
+      "subtitle": "LO-FI SUB PRESSURE",
+      "badge": "DROP 01",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 20.0,
+      "end_beat": 23.8,
+      "title": "AFTER MIDNIGHT",
+      "subtitle": "DARK TAPE OVERDRIVE",
+      "badge": "SP MODE",
+      "zone": "upper"
+    },
+    {
+      "start_beat": 24.0,
+      "end_beat": 34.0,
+      "title": "STATIC FOREVER",
+      "subtitle": "TELEION PHONK STUDIO",
+      "badge": "REC // 03",
+      "zone": "upper"
+    }
+  ]
+}

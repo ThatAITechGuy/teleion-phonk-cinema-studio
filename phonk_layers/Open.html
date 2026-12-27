@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phonk Layers — Unified Multi-Stem Studio & Setpoint Mutation Lab</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #07090f;
+    --panel: #101420;
+    --panel2: #161c2c;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --red: #ef4444;
+    --cyan: #22d3ee;
+    --amber: #f59e0b;
+    --violet: #a855f7;
+    --green: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(circle at 20% 0%, #17122b 0%, #07090f 55%); color: var(--text); font-family: "Avenir Next", "Helvetica Neue", system-ui, sans-serif; min-height: 100vh; padding: 26px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 22px; flex-wrap: wrap; }
+  h1 { font-size: 28px; font-weight: 900; letter-spacing: 0.03em; }
+  h1 span { color: var(--red); }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab { background: var(--panel); color: var(--muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: var(--red); color: #fff; border-color: #f87171; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 18px 42px rgba(0,0,0,0.42); }
+  .track-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .track-btn {
+    flex: 1; min-width: 210px; text-align: left; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .track-btn:hover { border-color: var(--cyan); }
+  .track-btn.active { border-color: var(--red); background: linear-gradient(135deg, rgba(239,68,68,0.18), rgba(16,20,32,0.9)); }
+  .track-btn .tname { font-size: 15px; font-weight: 800; }
+  .track-btn .tmeta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .transport { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  .play-btn {
+    background: var(--red); color: #fff; border: none; border-radius: 999px;
+    padding: 10px 24px; font-size: 14px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer;
+  }
+  .play-btn.playing { background: var(--green); }
+  .ghost-btn { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .ghost-btn:hover { border-color: var(--cyan); }
+  .progress-wrap { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 10px; }
+  .progress-wrap input { flex: 1; accent-color: var(--red); }
+  .mono { font-family: "Menlo", "SF Mono", monospace; font-size: 12.5px; color: var(--cyan); }
+  canvas#viz { width: 100%; height: 120px; display: block; background: #090c14; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; }
+  .stems { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  @media (max-width: 860px) { .stems { grid-template-columns: repeat(2, 1fr); } }
+  .stem {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .stem-top { display: flex; justify-content: space-between; align-items: center; }
+  .stem-name { font-size: 13px; font-weight: 800; letter-spacing: 0.03em; }
+  .stem-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .stem-desc { font-size: 11px; color: var(--muted); min-height: 30px; line-height: 1.3; }
+  .stem-btns { display: flex; gap: 6px; }
+  .sm-btn {
+    flex: 1; padding: 6px 0; border-radius: 7px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05); color: var(--text); font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .sm-btn.solo-on { background: var(--amber); color: #0b0e14; border-color: #fde68a; }
+  .sm-btn.mute-on { background: #dc2626; color: #fff; border-color: #f87171; }
+  .meter-bar { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .meter-fill { height: 100%; width: 0%; transition: width 0.05s linear; }
+  .fader-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .hidden { display: none; }
+  .mut-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .mut-grid { grid-template-columns: 1fr; } }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .kpi .kl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi .kv { font-size: 24px; font-weight: 900; margin-top: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .ab-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .ab-card { flex: 1; min-width: 170px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .ab-card h4 { font-size: 13px; margin-bottom: 8px; }
+  audio { width: 100%; height: 34px; }
+  #curveSvg { width: 100%; height: 220px; background: #090c14; border-radius: 10px; border: 1px solid var(--border); }
+  .notice { font-size: 12px; color: var(--muted); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>PHONK <span>LAYERS</span> STUDIO</h1>
+      <div class="sub">Unified 5-Stem Synthesis Engine (48 kHz Pure NumPy DSP) · Sample-Locked Web Audio Stem Mixer · Evolutionary Setpoint Mutation Lab</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tabMixer">5-Stem Mixer</button>
+      <button class="tab" id="tabMutate">Setpoint Mutation Lab</button>
+    </div>
+  </header>
+
+  <section id="panelMixer" class="grid">
+    <div class="card">
+      <div class="track-bar" id="trackBar"></div>
+      <div class="transport">
+        <button class="play-btn" id="playBtn">▶ PLAY 5 STEMS IN SYNC</button>
+        <button class="ghost-btn" id="resetBtn">Reset Mixer</button>
+        <div class="progress-wrap">
+          <span class="mono" id="timeCur">00:00.0</span>
+          <input id="seekBar" type="range" min="0" max="30" step="0.05" value="0">
+          <span class="mono" id="timeDur">00:30.0</span>
+        </div>
+        <span class="mono" id="loadState">Loading manifest…</span>
+      </div>
+      <canvas id="viz" width="1100" height="120"></canvas>
+      <div class="stems" id="stemsGrid"></div>
+      <div class="notice">Tip: Open via local HTTP server (e.g. <code>python3 -m http.server</code> inside <code>phonk_layers/</code>) so Web Audio API decodes all 5 stems for sample-accurate soloing &amp; live FFT metering. Direct MP3 playback also works in the Mutation Lab tab.</div>
+    </div>
+  </section>
+
+  <section id="panelMutate" class="grid hidden">
+    <div class="card">
+      <div class="kpi-row" id="mutKpis"></div>
+      <div class="ab-row">
+        <div class="ab-card">
+          <h4 style="color:#f87171">1. Before Mutation (Off-Target Init)</h4>
+          <audio id="audBefore" controls src="out/mutation_before.mp3"></audio>
+        </div>
+        <div class="ab-card">
+          <h4 style="color:#34d399">2. After Mutation Loop (Promoted Winner)</h4>
+          <audio id="audAfter" controls src="out/mutation_after.mp3"></audio>
+        </div>
+        <div class="ab-card">
+          <h4 style="color:#38bdf8">3. Reference Setpoint Target</h4>
+          <audio id="audTarget" controls src="out/mutation_target.mp3"></audio>
+        </div>
+      </div>
+      <div class="mut-grid">
+        <div>
+          <h3 style="font-size:14px;margin-bottom:8px;color:#cbd5e1">Evolutionary Setpoint Similarity Curve (Generations 0 → N)</h3>
+          <svg id="curveSvg" viewBox="0 0 600 220"></svg>
+        </div>
+        <div>
+          <h3 style="font-size:14px;margin-bottom:8px;color:#cbd5e1">Acoustic Metric Breakdown</h3>
+          <table id="metricTable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const STEM_META = [
+  { key: '808_sub',      label: '808 SUB',      color: '#ef4444', desc: 'Pitched portamento glide + soft/hard tube saturation' },
+  { key: 'cowbell_lead', label: 'COWBELL LEAD', color: '#f59e0b', desc: 'Memphis 808 cowbell melody, chords, detune & slap delay' },
+  { key: 'drums',        label: 'DRUMS',        color: '#22d3ee', desc: 'Punchy kick, layered snare/clap & triplet hi-hat rolls' },
+  { key: 'vocal_chop',   label: 'VOCAL CHOP',   color: '#a855f7', desc: 'Formant-filtered rhythmic screwed vocal texture' },
+  { key: 'fx_glue',      label: 'FX & GLUE',    color: '#10b981', desc: 'Dark drone, VHS crackle/flutter, risers & dark reverb' },
+]
+
+let manifest = null
+let activeKey = 'drift_tokyo'
+let ctx = null
+let masterAnalyser = null
+let stemBuffers = {}
+let stemNodes = {}
+let playing = false
+let startOffset = 0
+let startWhen = 0
+let duration = 30.0
+const stemState = {}
+STEM_META.forEach(s => { stemState[s.key] = { gain: 1.0, mute: false, solo: false } })
+
+function ensureCtx() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)()
+    masterAnalyser = ctx.createAnalyser()
+    masterAnalyser.fftSize = 256
+    masterAnalyser.connect(ctx.destination)
+  }
+  if (ctx.state === 'suspended') ctx.resume()
+}
+
+function updateEffectiveGains() {
+  const anySolo = STEM_META.some(s => stemState[s.key].solo)
+  for (const s of STEM_META) {
+    const st = stemState[s.key]
+    const audible = !st.mute && (!anySolo || st.solo)
+    const target = audible ? st.gain : 0.0
+    if (stemNodes[s.key]?.gainNode) {
+      stemNodes[s.key].gainNode.gain.setTargetAtTime(target, ctx.currentTime, 0.015)
+    }
+  }
+}
+
+function stopPlayback(keepOffset = false) {
+  if (playing && ctx) {
+    if (keepOffset) startOffset = (startOffset + (ctx.currentTime - startWhen)) % duration
+    Object.values(stemNodes).forEach(n => { try { n.src.stop() } catch {} })
+  }
+  stemNodes = {}
+  playing = false
+  const btn = document.getElementById('playBtn')
+  btn.textContent = '▶ PLAY 5 STEMS IN SYNC'
+  btn.classList.remove('playing')
+}
+
+function startPlayback(offset = startOffset) {
+  ensureCtx()
+  stopPlayback(false)
+  if (Object.keys(stemBuffers).length < 5) return
+  startOffset = offset % duration
+  startWhen = ctx.currentTime + 0.04
+  for (const s of STEM_META) {
+    const buf = stemBuffers[s.key]
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    src.loop = true
+    const gainNode = ctx.createGain()
+    const analyser = ctx.createAnalyser()
+    analyser.fftSize = 128
+    src.connect(gainNode)
+    gainNode.connect(analyser)
+    analyser.connect(masterAnalyser)
+    src.start(startWhen, startOffset)
+    stemNodes[s.key] = { src, gainNode, analyser, data: new Uint8Array(analyser.frequencyBinCount) }
+  }
+  playing = true
+  updateEffectiveGains()
+  const btn = document.getElementById('playBtn')
+  btn.textContent = '■ STOP PLAYBACK'
+  btn.classList.add('playing')
+}
+
+async function loadTrack(key) {
+  const wasPlaying = playing
+  stopPlayback(false)
+  activeKey = key
+  startOffset = 0
+  document.querySelectorAll('.track-btn').forEach(b => b.classList.toggle('active', b.dataset.key === key))
+  const track = manifest.tracks[key]
+  duration = track.duration_s || 30.0
+  document.getElementById('seekBar').max = String(duration)
+  document.getElementById('timeDur').textContent = fmtTime(duration)
+  document.getElementById('loadState').textContent = `Decoding 5 stems for ${track.name}…`
+  ensureCtx()
+  stemBuffers = {}
+  await Promise.all(STEM_META.map(async s => {
+    const resp = await fetch(track.stems[s.key].file)
+    const ab = await resp.arrayBuffer()
+    stemBuffers[s.key] = await ctx.decodeAudioData(ab)
+  }))
+  document.getElementById('loadState').textContent = `Ready · ${track.bpm} BPM · 5 stems locked`
+  if (wasPlaying) startPlayback(0)
+}
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60)
+  const s = (sec % 60).toFixed(1).padStart(4, '0')
+  return `${String(m).padStart(2, '0')}:${s}`
+}
+
+function buildStemCards() {
+  const grid = document.getElementById('stemsGrid')
+  grid.innerHTML = ''
+  for (const s of STEM_META) {
+    const el = document.createElement('div')
+    el.className = 'stem'
+    el.innerHTML = `
+      <div class="stem-top">
+        <span class="stem-name">${s.label}</span>
+        <span class="stem-dot" style="background:${s.color}"></span>
+      </div>
+      <div class="stem-desc">${s.desc}</div>
+      <div class="meter-bar"><div class="meter-fill" id="meter_${s.key}" style="background:${s.color}"></div></div>
+      <div class="fader-row"><span>Level</span><span id="val_${s.key}">100%</span></div>
+      <input type="range" min="0" max="1.4" step="0.02" value="1.0" id="gain_${s.key}" style="accent-color:${s.color}">
+      <div class="stem-btns">
+        <button class="sm-btn" id="solo_${s.key}">SOLO</button>
+        <button class="sm-btn" id="mute_${s.key}">MUTE</button>
+      </div>
+    `
+    grid.appendChild(el)
+    el.querySelector(`#gain_${s.key}`).addEventListener('input', e => {
+      stemState[s.key].gain = parseFloat(e.target.value)
+      document.getElementById(`val_${s.key}`).textContent = Math.round(stemState[s.key].gain * 100) + '%'
+      updateEffectiveGains()
+    })
+    el.querySelector(`#solo_${s.key}`).addEventListener('click', e => {
+      stemState[s.key].solo = !stemState[s.key].solo
+      e.target.classList.toggle('solo-on', stemState[s.key].solo)
+      updateEffectiveGains()
+    })
+    el.querySelector(`#mute_${s.key}`).addEventListener('click', e => {
+      stemState[s.key].mute = !stemState[s.key].mute
+      e.target.classList.toggle('mute-on', stemState[s.key].mute)
+      updateEffectiveGains()
+    })
+  }
+}
+
+function drawViz() {
+  const c = document.getElementById('viz')
+  const g = c.getContext('2d')
+  g.fillStyle = '#090c14'
+  g.fillRect(0, 0, c.width, c.height)
+
+  if (playing && masterAnalyser) {
+    const cur = (startOffset + Math.max(0, ctx.currentTime - startWhen)) % duration
+    document.getElementById('seekBar').value = cur.toFixed(2)
+    document.getElementById('timeCur').textContent = fmtTime(cur)
+
+    const bins = new Uint8Array(masterAnalyser.frequencyBinCount)
+    masterAnalyser.getByteFrequencyData(bins)
+    const barW = c.width / 64
+    for (let i = 0; i < 64; i++) {
+      const v = bins[i] / 255
+      const bh = v * (c.height - 14)
+      const grad = g.createLinearGradient(0, c.height - bh, 0, c.height)
+      grad.addColorStop(0, '#ef4444')
+      grad.addColorStop(0.55, '#f59e0b')
+      grad.addColorStop(1, '#22d3ee')
+      g.fillStyle = grad
+      g.fillRect(i * barW + 2, c.height - bh, barW - 4, bh)
+    }
+
+    for (const s of STEM_META) {
+      const node = stemNodes[s.key]
+      const meter = document.getElementById(`meter_${s.key}`)
+      if (node && meter) {
+        node.analyser.getByteTimeDomainData(node.data)
+        let sum = 0
+        for (let i = 0; i < node.data.length; i++) {
+          const d = (node.data[i] - 128) / 128
+          sum += d * d
+        }
+        const rms = Math.min(1, Math.sqrt(sum / node.data.length) * 3.2)
+        meter.style.width = (rms * 100).toFixed(1) + '%'
+      }
+    }
+  }
+  requestAnimationFrame(drawViz)
+}
+
+function renderMutationLab(rep) {
+  document.getElementById('mutKpis').innerHTML = `
+    <div class="kpi"><div class="kl">Initial Setpoint Score</div><div class="kv" style="color:#f87171">${rep.initial_score.toFixed(2)}</div></div>
+    <div class="kpi"><div class="kl">Final Optimized Score</div><div class="kv" style="color:#34d399">${rep.final_score.toFixed(2)}</div></div>
+    <div class="kpi"><div class="kl">Net Gain (${rep.total_evaluations} Evals)</div><div class="kv" style="color:#38bdf8">+${rep.improvement.toFixed(2)} pts</div></div>
+  `
+  const rows = [
+    ['Composite Setpoint', rep.initial_metrics.total, rep.final_metrics.total],
+    ['Beat-Grid Alignment', rep.initial_metrics.beat_grid, rep.final_metrics.beat_grid],
+    ['Onset Envelope Corr', rep.initial_metrics.onset_corr, rep.final_metrics.onset_corr],
+    ['Spectral Centroid/Tilt', rep.initial_metrics.spectral, rep.final_metrics.spectral],
+    ['8-Band & MFCC Match', rep.initial_metrics.mfcc_band, rep.final_metrics.mfcc_band],
+    ['Dynamics & Crest', rep.initial_metrics.dynamics, rep.final_metrics.dynamics],
+  ]
+  document.getElementById('metricTable').innerHTML = `
+    <thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Delta</th></tr></thead>
+    <tbody>
+      ${rows.map(([n, a, b]) => {
+        const d = b - a
+        return `<tr><td>${n}</td><td>${a.toFixed(2)}</td><td><b>${b.toFixed(2)}</b></td><td style="color:${d >= 0 ? '#34d399' : '#f87171'}">${d >= 0 ? '+' : ''}${d.toFixed(2)}</td></tr>`
+      }).join('')}
+    </tbody>
+  `
+
+  // Render crisp SVG evolutionary trajectory
+  const svg = document.getElementById('curveSvg')
+  const hist = rep.history
+  const vals = hist.map(h => h.scores.total)
+  const minV = Math.floor(Math.min(...vals) - 2)
+  const maxV = Math.ceil(Math.max(...vals) + 2)
+  const xOf = i => 56 + (i / Math.max(1, hist.length - 1)) * 510
+  const yOf = v => 185 - ((v - minV) / Math.max(1, maxV - minV)) * 150
+  const pts = hist.map((h, i) => `${xOf(i).toFixed(1)},${yOf(h.scores.total).toFixed(1)}`).join(' ')
+  svg.innerHTML = `
+    <line x1="56" y1="35" x2="56" y2="185" stroke="#334155" stroke-width="1.5"/>
+    <line x1="56" y1="185" x2="566" y2="185" stroke="#334155" stroke-width="1.5"/>
+    <polyline fill="none" stroke="#22d3ee" stroke-width="3" points="${pts}"/>
+    ${hist.map((h, i) => `
+      <circle cx="${xOf(i)}" cy="${yOf(h.scores.total)}" r="5" fill="${h.accepted ? '#10b981' : '#94a3b8'}"/>
+      <text x="${xOf(i)}" y="${yOf(h.scores.total) - 10}" fill="#e2e8f0" font-size="11" text-anchor="middle">${h.scores.total.toFixed(1)}</text>
+      <text x="${xOf(i)}" y="204" fill="#94a3b8" font-size="11" text-anchor="middle">G${h.generation}</text>
+    `).join('')}
+  `
+}
+
+async function init() {
+  buildStemCards()
+  const [mResp, rResp] = await Promise.all([
+    fetch('out/tracks_manifest.json'),
+    fetch('out/mutation_report.json'),
+  ])
+  manifest = await mResp.json()
+  const mutReport = await rResp.json()
+  renderMutationLab(mutReport)
+
+  const bar = document.getElementById('trackBar')
+  for (const [key, t] of Object.entries(manifest.tracks)) {
+    const b = document.createElement('button')
+    b.className = 'track-btn' + (key === activeKey ? ' active' : '')
+    b.dataset.key = key
+    b.innerHTML = `<div class="tname">${t.name}</div><div class="tmeta">${t.style}</div>`
+    b.addEventListener('click', () => loadTrack(key))
+    bar.appendChild(b)
+  }
+
+  document.getElementById('playBtn').addEventListener('click', async () => {
+    if (playing) { stopPlayback(true); return }
+    if (Object.keys(stemBuffers).length < 5) await loadTrack(activeKey)
+    startPlayback(startOffset)
+  })
+  document.getElementById('seekBar').addEventListener('change', e => {
+    startOffset = parseFloat(e.target.value)
+    if (playing) startPlayback(startOffset)
+  })
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    for (const s of STEM_META) {
+      stemState[s.key] = { gain: 1.0, mute: false, solo: false }
+      document.getElementById(`gain_${s.key}`).value = '1.0'
+      document.getElementById(`val_${s.key}`).textContent = '100%'
+      document.getElementById(`solo_${s.key}`).classList.remove('solo-on')
+      document.getElementById(`mute_${s.key}`).classList.remove('mute-on')
+    }
+    updateEffectiveGains()
+  })
+
+  document.getElementById('tabMixer').addEventListener('click', () => {
+    document.getElementById('panelMixer').classList.remove('hidden')
+    document.getElementById('panelMutate').classList.add('hidden')
+    document.getElementById('tabMixer').classList.add('active')
+    document.getElementById('tabMutate').classList.remove('active')
+  })
+  document.getElementById('tabMutate').addEventListener('click', () => {
+    document.getElementById('panelMutate').classList.remove('hidden')
+    document.getElementById('panelMixer').classList.add('hidden')
+    document.getElementById('tabMutate').classList.add('active')
+    document.getElementById('tabMixer').classList.remove('active')
+  })
+
+  document.getElementById('loadState').textContent = 'Click PLAY to decode & sync 5 stems'
+  requestAnimationFrame(drawViz)
+}
+init().catch(err => {
+  document.getElementById('loadState').textContent = 'Serve via local HTTP for Web Audio decoding (' + err.message + ')'
+})
+</script>
+</body>
+</html>
