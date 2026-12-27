@@ -124,7 +124,7 @@
   .bars { display: flex; flex-direction: column; gap: 7px; width: 126px; }
   .bar-wrap { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.08em; }
   .bar-track { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-top: 3px; }
-  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.05s linear; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.06s cubic-bezier(0.16, 1, 0.3, 1); }
   #fillThr { background: linear-gradient(90deg, #16a34a, #4ade80); }
   #fillBrk { background: linear-gradient(90deg, #dc2626, #fb7185); }
   #draftBadge {
@@ -293,6 +293,7 @@
     <button id="btnAudio">Commentary: OFF</button>
     <button id="btnSky">Sky: Sunset</button>
   </div>
+  <button id="btnLeadr" class="active-blue" title="GPU Toksvig/LEADR Normal-Variance Anti-Firefly Roughness Guard">LEADR Anti-Shimmer: ON</button>
 </div>
 
 <!-- Bottom-Center Telemetry Pod -->
@@ -330,11 +331,140 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
 renderer.setSize(window.innerWidth || 1280, window.innerHeight || 720, false)
 renderer.toneMapping = T.ACESFilmicToneMapping
 renderer.toneMappingExposure = 1.12
+renderer.outputColorSpace = T.SRGBColorSpace
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFSoftShadowMap
 
 const scene = new T.Scene()
 const camera = new T.PerspectiveCamera(54, (window.innerWidth || 1280) / (window.innerHeight || 720), 0.3, 2400)
+
+// Procedural Outdoor Stadium & Horizon Reflection Environment (PMREM — zero external HDRI)
+function buildTrackEnvironment() {
+  const pmrem = new T.PMREMGenerator(renderer)
+  const envScene = new T.Scene()
+  envScene.background = new T.Color(0x162238)
+  const addPanel = (w, h, color, pos, look) => {
+    const m = new T.Mesh(
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({ color, side: T.DoubleSide })
+    )
+    m.position.set(pos[0], pos[1], pos[2])
+    m.lookAt(look[0], look[1], look[2])
+    envScene.add(m)
+  }
+  addPanel(16, 8, 0xffe4c4, [10, 9, 8], [0, 0, 0])
+  addPanel(14, 6, 0x9ec8ff, [-10, 7, -6], [0, 0, 0])
+  addPanel(12, 4, 0xfff5e0, [0, 12, -10], [0, 0, 0])
+  addPanel(20, 20, 0x1a202c, [0, -6, 0], [0, 0, 0])
+  const rt = pmrem.fromScene(envScene, 0.045)
+  pmrem.dispose()
+  return rt.texture
+}
+scene.environment = buildTrackEnvironment()
+scene.environmentIntensity = 0.56
+
+// GPU Toksvig / LEADR Normal-Variance Anti-Firefly Roughness Hook (metallic car bodies & wet asphalt)
+const raceLeadrUniforms = {
+  uLeadrEnabled: { value: 1.0 },
+  uLeadrKappa: { value: 0.48 },
+}
+let leadrEnabled = true
+
+function attachRaceLeadrAA(mat, kappaScale = 1.0) {
+  if (!mat || mat.userData.__leadrAttached) return mat
+  if (!mat.isMeshStandardMaterial && !mat.isMeshPhysicalMaterial) return mat
+  mat.userData.__leadrAttached = true
+  const cacheKey = `race_leadr_toksvig_v1_${kappaScale.toFixed(2)}`
+  const prevCompile = mat.onBeforeCompile
+  mat.customProgramCacheKey = () => cacheKey
+  mat.onBeforeCompile = shader => {
+    if (prevCompile) prevCompile(shader)
+    shader.uniforms.uLeadrEnabled = raceLeadrUniforms.uLeadrEnabled
+    shader.uniforms.uLeadrKappa = raceLeadrUniforms.uLeadrKappa
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform float uLeadrEnabled;
+        uniform float uLeadrKappa;
+        `
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        vec3 leadrNdx = dFdx( normal );
+        vec3 leadrNdy = dFdy( normal );
+        float leadrNormalVar = dot( leadrNdx, leadrNdx ) + dot( leadrNdy, leadrNdy );
+        vec3 leadrGdx = dFdx( nonPerturbedNormal );
+        vec3 leadrGdy = dFdy( nonPerturbedNormal );
+        float leadrVar = max( leadrNormalVar, dot( leadrGdx, leadrGdx ) + dot( leadrGdy, leadrGdy ) );
+        #ifdef USE_NORMALMAP_TANGENTSPACE
+          vec2 leadrUvFw = fwidth( vNormalMapUv );
+          float leadrNyquist = 1.0 - smoothstep( 0.014, 0.20, max( leadrUvFw.x, leadrUvFw.y ) ) * 0.80;
+          if ( uLeadrEnabled > 0.5 ) {
+            normal = normalize( mix( nonPerturbedNormal, normal, leadrNyquist ) );
+            leadrVar += ( 1.0 - leadrNyquist ) * 0.04;
+          }
+        #endif
+        if ( uLeadrEnabled > 0.5 ) {
+          float leadrR2 = roughnessFactor * roughnessFactor;
+          float leadrBroaden = min( 0.34, uLeadrKappa * ${kappaScale.toFixed(3)} * leadrVar );
+          roughnessFactor = clamp( sqrt( leadrR2 + leadrBroaden ), roughnessFactor, 1.0 );
+        }
+        `
+      )
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+          if ( uLeadrEnabled > 0.5 ) {
+            float leadrCcR2 = material.clearcoatRoughness * material.clearcoatRoughness;
+            float leadrCcAdd = min( 0.26, uLeadrKappa * ${kappaScale.toFixed(3)} * leadrVar * 0.82 );
+            material.clearcoatRoughness = clamp( sqrt( leadrCcR2 + leadrCcAdd ), 0.03, 1.0 );
+          }
+        #endif
+        `
+      )
+  }
+  mat.needsUpdate = true
+  return mat
+}
+
+function applyLeadrToCircuitAndCars() {
+  if (currentCircuit && currentCircuit.group) {
+    currentCircuit.group.traverse(obj => {
+      if (!obj.isMesh || !obj.material) return
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
+      for (const m of mats) {
+        // Stronger normal-variance anti-shimmer on textured asphalt & reflective wet/water planes
+        const scale = (obj.receiveShadow && m.map) || m.roughness < 0.35 ? 1.25 : 0.95
+        attachRaceLeadrAA(m, scale)
+      }
+    })
+  }
+  if (sim && sim.racers) {
+    for (const r of sim.racers) {
+      r.visual.root.traverse(obj => {
+        if (!obj.isMesh || !obj.material) return
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
+        for (const m of mats) {
+          const scale = m.isMeshPhysicalMaterial ? 1.18 : 1.0
+          attachRaceLeadrAA(m, scale)
+        }
+      })
+    }
+  }
+}
+
+function setLeadr(enabled) {
+  leadrEnabled = !!enabled
+  raceLeadrUniforms.uLeadrEnabled.value = leadrEnabled ? 1.0 : 0.0
+  const btn = document.getElementById('btnLeadr')
+  if (btn) {
+    btn.textContent = `LEADR Anti-Shimmer: ${leadrEnabled ? 'ON' : 'OFF'}`
+    btn.classList.toggle('active-blue', leadrEnabled)
+  }
+}
 
 // Lighting & Sky Modes (Golden Sunset / Crisp Midday / Night Stadium Floodlights)
 const SKY_PRESETS = [
@@ -389,7 +519,7 @@ const HUD_THEMES = [
 
 // Synced commentary lines (also dynamically loaded from commentary_script.json if available)
 let commentaryLines = [
-  { t: 0,  speaker: 'LEAD', text: 'Welcome to Night Relay Motorsport! Green flag waves as NASCAR Cup stock cars and Ferrari prototypes thunder off the line!' },
+  { t: 0,  speaker: 'LEAD', text: 'Lights out at Night Relay Motorsport! Green flag waves as NASCAR Cup stock cars and Ferrari prototypes thunder off the line!' },
   { t: 7,  speaker: 'LEAD', text: 'Pier Guidi in the Rosso Corsa #51 Ferrari dives low while Byron in the #24 Hendrick Cup car rides the high banking!' },
   { t: 15, speaker: 'ANALYST', text: 'Look at that slipstream draft — over 200 miles per hour on the straightaway, glowing carbon brakes into the heavy braking zone!' },
   { t: 23, speaker: 'LEAD', text: 'Three-wide through the apex! Kubica #83 Giallo Ferrari threads the needle past Chase Elliott and Joey Logano!' },
@@ -400,6 +530,15 @@ fetch('./commentary_script.json').then(r => r.ok ? r.json() : null).then(d => {
   if (d && Array.isArray(d.cues) && d.cues.length) commentaryLines = d.cues
 }).catch(() => {})
 
+const WEATHER_EXPOSURE = {
+  dry_grip: 1.06,
+  monsoon_rain: 1.16,
+  night_endurance: 1.18,
+  sunset_golden: 1.12,
+  ice_snow_rally: 1.04,
+  arcade_downforce: 1.06,
+}
+
 function applySky(idx) {
   skyIdx = idx % SKY_PRESETS.length
   const mapWeather = ['sunset_golden', 'dry_grip', 'night_endurance']
@@ -409,6 +548,8 @@ function applySky(idx) {
   scene.fog = new T.FogExp2(p.fog, p.fogD)
   sun.color.setHex(p.sunCol); sun.intensity = p.sunI; sun.position.set(...p.sunPos)
   hemi.color.setHex(p.hemiT); hemi.groundColor.setHex(p.hemiB); hemi.intensity = p.hemiI
+  renderer.toneMappingExposure = WEATHER_EXPOSURE[activeWeatherId] || 1.12
+  scene.environmentIntensity = p.night ? 0.68 : 0.56
   if (skyIdx === 0) { skyUniforms.uTop.value.setHex(0x16244a); skyUniforms.uMid.value.setHex(0xd47148); skyUniforms.uBot.value.setHex(0x281e30) }
   else if (skyIdx === 1) { skyUniforms.uTop.value.setHex(0x2162b8); skyUniforms.uMid.value.setHex(0x9ec8eb); skyUniforms.uBot.value.setHex(0x526b5c) }
   else { skyUniforms.uTop.value.setHex(0x030712); skyUniforms.uMid.value.setHex(0x122242); skyUniforms.uBot.value.setHex(0x060b14) }
@@ -429,6 +570,8 @@ function applyWeather(idOrIdx) {
   scene.fog = new T.FogExp2(s.fog, s.fogD)
   sun.color.setHex(s.sunCol); sun.intensity = s.sunI; sun.position.set(...s.sunPos)
   hemi.color.setHex(s.hemiT); hemi.groundColor.setHex(s.hemiB); hemi.intensity = s.hemiI
+  renderer.toneMappingExposure = WEATHER_EXPOSURE[w.id] || 1.12
+  scene.environmentIntensity = w.headlights ? 0.68 : 0.56
   skyUniforms.uTop.value.setHex(s.domeTop)
   skyUniforms.uMid.value.setHex(s.domeMid)
   skyUniforms.uBot.value.setHex(s.domeBot)
@@ -460,6 +603,7 @@ function loadCircuit(id) {
 
   currentCircuit = buildCircuit(id, scene)
   sim = createRaceSimulation(currentCircuit, scene)
+  applyLeadrToCircuitAndCars()
   applyWeather(activeWeatherId)
   // Pre-warm 3 seconds so pack is cleanly spread & racing at full speed
   for (let i = 0; i < 60; i++) sim.step(0.05)
@@ -675,6 +819,7 @@ document.querySelectorAll('#camBtns button').forEach(btn => {
 })
 document.getElementById('btnAudio').addEventListener('click', toggleAudio)
 document.getElementById('btnSky').addEventListener('click', () => applySky(skyIdx + 1))
+document.getElementById('btnLeadr').addEventListener('click', () => setLeadr(!leadrEnabled))
 document.querySelectorAll('#weatherBtns button').forEach(btn => {
   btn.addEventListener('click', () => applyWeather(btn.dataset.weather))
 })
@@ -730,6 +875,7 @@ window.raceBroadcast = {
   applySky,
   setWeather: applyWeather,
   setHudTheme: applyHudTheme,
+  setLeadr,
   getVariations: () => ({
     weather: activeWeatherId,
     weatherName: getWeatherPreset(activeWeatherId).name,
@@ -749,6 +895,9 @@ window.raceBroadcast = {
     circuit: activeCircuitId,
     weather: activeWeatherId,
     hudTheme: activeHudTheme,
+    leadrEnabled,
+    toneMappingIsACES: renderer.toneMapping === T.ACESFilmicToneMapping,
+    exposure: renderer.toneMappingExposure,
     time: sim.getTime(),
     standings: sim.getStandings().map(r => ({ num: r.spec.number, code: r.spec.code, cls: r.spec.carClass, mph: Math.round(r.speed * 2.23694), lap: r.lap, slip: Number((r.slipAngle || 0).toFixed(3)) })),
   }),
