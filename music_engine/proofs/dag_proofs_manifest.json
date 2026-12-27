@@ -1,0 +1,306 @@
+{
+  "proof_count": 6,
+  "total_audio_mb": 29.67,
+  "proofs": [
+    {
+      "id": "brazilian_phonk",
+      "title": "Brazilian Phonk \u2014 Mandel\u00e3o Drift",
+      "genre": "brazilian_phonk",
+      "bpm": 130.0,
+      "duration_s": 24.0,
+      "kick_count": 78,
+      "fx_node_counts": {
+        "808_sub": 3,
+        "melody_lead": 3,
+        "drums": 1,
+        "atmos_vocal": 2,
+        "master": 2
+      },
+      "seed": 202601,
+      "wav_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/brazilian_phonk.wav",
+      "wav_bytes": 4608078,
+      "mp3_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/brazilian_phonk.mp3",
+      "mp3_bytes": 577287,
+      "recipe_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/brazilian_phonk_recipe.json",
+      "stems": {},
+      "ffprobe_duration_s": 24.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "loudness": {
+        "target_lufs": -14.0,
+        "target_true_peak_db": -1.0,
+        "measured_pre_lufs": -10.44,
+        "verified_post_lufs": -13.8,
+        "verified_true_peak_dbtp": -5.1
+      },
+      "verified_wav": {
+        "file": "brazilian_phonk.wav",
+        "bytes": 4608078,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -13.8,
+        "true_peak_dbtp": -5.1
+      },
+      "verified_mp3": {
+        "file": "brazilian_phonk.mp3",
+        "bytes": 577287,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -14.1,
+        "true_peak_dbtp": -5.3
+      }
+    },
+    {
+      "id": "memphis_1994_tape",
+      "title": "Memphis 1994 Tape \u2014 Cassette Underground",
+      "genre": "memphis_1994_tape",
+      "bpm": 122.0,
+      "duration_s": 24.0,
+      "kick_count": 49,
+      "fx_node_counts": {
+        "808_sub": 2,
+        "melody_lead": 3,
+        "drums": 2,
+        "atmos_vocal": 2,
+        "master": 3
+      },
+      "seed": 202602,
+      "wav_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/memphis_1994_tape.wav",
+      "wav_bytes": 4608078,
+      "mp3_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/memphis_1994_tape.mp3",
+      "mp3_bytes": 577294,
+      "recipe_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/memphis_1994_tape_recipe.json",
+      "stems": {},
+      "ffprobe_duration_s": 24.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "loudness": {
+        "target_lufs": -14.0,
+        "target_true_peak_db": -1.0,
+        "measured_pre_lufs": -9.38,
+        "verified_post_lufs": -13.9,
+        "verified_true_peak_dbtp": -6.1
+      },
+      "verified_wav": {
+        "file": "memphis_1994_tape.wav",
+        "bytes": 4608078,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -13.9,
+        "true_peak_dbtp": -6.1
+      },
+      "verified_mp3": {
+        "file": "memphis_1994_tape.mp3",
+        "bytes": 577294,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -14.1,
+        "true_peak_dbtp": -6.4
+      }
+    },
+    {
+      "id": "synthwave_outrun",
+      "title": "Synthwave Outrun \u2014 1986 Turbo Sunset",
+      "genre": "synthwave_outrun",
+      "bpm": 118.0,
+      "duration_s": 24.0,
+      "kick_count": 48,
+      "fx_node_counts": {
+        "808_sub": 2,
+        "melody_lead": 2,
+        "drums": 2,
+        "atmos_vocal": 2,
+        "master": 2
+      },
+      "seed": 202603,
+      "wav_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/synthwave_outrun.wav",
+      "wav_bytes": 4608078,
+      "mp3_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/synthwave_outrun.mp3",
+      "mp3_bytes": 577290,
+      "recipe_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/synthwave_outrun_recipe.json",
+      "stems": {},
+      "ffprobe_duration_s": 24.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "loudness": {
+        "target_lufs": -14.0,
+        "target_true_peak_db": -1.0,
+        "measured_pre_lufs": -11.45,
+        "verified_post_lufs": -13.9,
+        "verified_true_peak_dbtp": -4.1
+      },
+      "verified_wav": {
+        "file": "synthwave_outrun.wav",
+        "bytes": 4608078,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -13.9,
+        "true_peak_dbtp": -4.1
+      },
+      "verified_mp3": {
+        "file": "synthwave_outrun.mp3",
+        "bytes": 577290,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -14.1,
+        "true_peak_dbtp": -3.8
+      }
+    },
+    {
+      "id": "orchestral_phonk",
+      "title": "Orchestral Phonk \u2014 Cathedral Strings & 808",
+      "genre": "orchestral_phonk",
+      "bpm": 134.0,
+      "duration_s": 24.0,
+      "kick_count": 54,
+      "fx_node_counts": {
+        "808_sub": 2,
+        "melody_lead": 3,
+        "drums": 2,
+        "atmos_vocal": 2,
+        "master": 2
+      },
+      "seed": 202604,
+      "wav_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/orchestral_phonk.wav",
+      "wav_bytes": 4608078,
+      "mp3_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/orchestral_phonk.mp3",
+      "mp3_bytes": 577296,
+      "recipe_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/orchestral_phonk_recipe.json",
+      "stems": {},
+      "ffprobe_duration_s": 24.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "loudness": {
+        "target_lufs": -14.0,
+        "target_true_peak_db": -1.0,
+        "measured_pre_lufs": -12.22,
+        "verified_post_lufs": -13.9,
+        "verified_true_peak_dbtp": -3.3
+      },
+      "verified_wav": {
+        "file": "orchestral_phonk.wav",
+        "bytes": 4608078,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -13.9,
+        "true_peak_dbtp": -3.3
+      },
+      "verified_mp3": {
+        "file": "orchestral_phonk.mp3",
+        "bytes": 577296,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -14.1,
+        "true_peak_dbtp": -3.5
+      }
+    },
+    {
+      "id": "ambient_rain_phonk",
+      "title": "Ambient Rain Phonk \u2014 Midnight Windshield",
+      "genre": "ambient_rain_phonk",
+      "bpm": 116.0,
+      "duration_s": 24.0,
+      "kick_count": 23,
+      "fx_node_counts": {
+        "808_sub": 2,
+        "melody_lead": 3,
+        "drums": 2,
+        "atmos_vocal": 3,
+        "master": 3
+      },
+      "seed": 202605,
+      "wav_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/ambient_rain_phonk.wav",
+      "wav_bytes": 4608078,
+      "mp3_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/ambient_rain_phonk.mp3",
+      "mp3_bytes": 577294,
+      "recipe_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/ambient_rain_phonk_recipe.json",
+      "stems": {},
+      "ffprobe_duration_s": 24.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "loudness": {
+        "target_lufs": -14.0,
+        "target_true_peak_db": -1.0,
+        "measured_pre_lufs": -11.54,
+        "verified_post_lufs": -13.8,
+        "verified_true_peak_dbtp": -4.0
+      },
+      "verified_wav": {
+        "file": "ambient_rain_phonk.wav",
+        "bytes": 4608078,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -13.8,
+        "true_peak_dbtp": -4.0
+      },
+      "verified_mp3": {
+        "file": "ambient_rain_phonk.mp3",
+        "bytes": 577294,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -14.0,
+        "true_peak_dbtp": -4.2
+      }
+    },
+    {
+      "id": "genetic_crossover_01",
+      "title": "Genetic Crossover 01 \u2014 Drift Phonk \u00d7 Synthwave Outrun",
+      "genre": "hybrid_genetic_fusion",
+      "bpm": 129.7,
+      "duration_s": 24.0,
+      "kick_count": 52,
+      "fx_node_counts": {
+        "808_sub": 2,
+        "melody_lead": 3,
+        "drums": 2,
+        "atmos_vocal": 3,
+        "master": 3
+      },
+      "seed": 202606,
+      "wav_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/genetic_crossover_01.wav",
+      "wav_bytes": 4608078,
+      "mp3_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/genetic_crossover_01.mp3",
+      "mp3_bytes": 577308,
+      "recipe_path": "<WORKSPACE>/projects/phonk-studio/music_engine/renders/dag_proofs/genetic_crossover_01_recipe.json",
+      "stems": {},
+      "ffprobe_duration_s": 24.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "loudness": {
+        "target_lufs": -14.0,
+        "target_true_peak_db": -1.0,
+        "measured_pre_lufs": -12.49,
+        "verified_post_lufs": -13.8,
+        "verified_true_peak_dbtp": -3.0
+      },
+      "verified_wav": {
+        "file": "genetic_crossover_01.wav",
+        "bytes": 4608078,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -13.8,
+        "true_peak_dbtp": -3.0
+      },
+      "verified_mp3": {
+        "file": "genetic_crossover_01.mp3",
+        "bytes": 577308,
+        "duration_s": 24.0,
+        "sample_rate": 48000,
+        "channels": 2,
+        "lufs": -14.1,
+        "true_peak_dbtp": -3.2
+      }
+    }
+  ]
+}

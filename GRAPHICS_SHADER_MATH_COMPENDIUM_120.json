@@ -1,0 +1,1261 @@
+{
+  "title": "Night Relay / Phonk Studio — 126-Term Graphics, Shader, Math, Physics, Neural-Rendering & Style Compendium",
+  "version": "1.0",
+  "entry_count": 126,
+  "domains": [
+    "Noise, Terrain & Erosion",
+    "Fluid Dynamics & Water",
+    "Atmosphere, Volumetrics & Sky",
+    "PBR Materials & Microfacet BRDF",
+    "Ray Tracing & Global Illumination",
+    "Camera Optics & Color Grading",
+    "Foliage & Alternate Physics",
+    "Neural Rendering & Models-as-Shaders",
+    "Video-Game & Cinema Visual Styles",
+    "Audio-Reactive & Motorsport Craft"
+  ],
+  "entries": [
+    {
+      "id": 1,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Value Noise",
+      "formula": "n(p) = bilerp(h(floor(p)), s(fract(p))), s(t)=3t^2-2t^3",
+      "shader_or_dsp_note": "Hash lattice corners with fract(sin(dot(p,k))*c); cheapest organic mask.",
+      "prompt_phrase": "smooth organic value-noise moss patches, soft non-periodic variation",
+      "studio_use": "glen_v2.js canopy gobo dappling & rock moisture masks"
+    },
+    {
+      "id": 2,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Perlin Gradient Noise",
+      "formula": "n(p) = sum_i w_i * dot(g_i, p - c_i), fade(t)=6t^5-15t^4+10t^3",
+      "shader_or_dsp_note": "C2-continuous quintic interpolation eliminates grid derivative artifacts.",
+      "prompt_phrase": "natural rolling hill contours, smooth continuous gradient noise",
+      "studio_use": "Alpine & valley terrain heightfields"
+    },
+    {
+      "id": 3,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Simplex Noise",
+      "formula": "n(p) = sum_{v in simplex} max(0, 0.5 - |d_v|^2)^4 * dot(g_v, d_v)",
+      "shader_or_dsp_note": "O(n^2) vs O(2^n) Perlin scaling; zero axis-aligned directional bias in 3D/4D.",
+      "prompt_phrase": "isotropic 3D procedural marble, clouds, and animated wind fields",
+      "studio_use": "glen_v2.js wind gusts & volumetric fog turbulence"
+    },
+    {
+      "id": 4,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Fractional Brownian Motion (fBm)",
+      "formula": "fBm(p) = sum_{k=0}^{N-1} a^k * n(f^k * p), lacunarity f~2.0, gain a~0.5",
+      "shader_or_dsp_note": "Rotate each octave by mat2(0.8,-0.6,0.6,0.8) to break lattice correlation.",
+      "prompt_phrase": "multi-scale rocky detail, realistic multi-octave mountain ridges",
+      "studio_use": "Riverbank pebble roughness & mountain silhouettes"
+    },
+    {
+      "id": 5,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Ridged Multifractal Noise",
+      "formula": "R(p) = sum_k w_k * (1 - |n(f^k p)|)^2, w_k = clamp(prev * gain, 0, 1)",
+      "shader_or_dsp_note": "Sharp inverted creases weighted by lower octaves create alpine arêtes.",
+      "prompt_phrase": "razor-sharp alpine mountain ridges, dramatic eroded cliff spines",
+      "studio_use": "Mountain snow pass & Alpine waterfall cliff walls"
+    },
+    {
+      "id": 6,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Worley / Voronoi Cellular Noise",
+      "formula": "F1(p) = min_i ||p - x_i||, F2 - F1 = cell border distance",
+      "shader_or_dsp_note": "3x3 (2D) or 3x3x3 (3D) jittered grid lookup; F2-F1 yields crisp cracks & caustics.",
+      "prompt_phrase": "Voronoi caustic light webs, cracked basalt plates, organic cellular foam",
+      "studio_use": "brook_v2.js underwater caustics & ceramic fracture worlds"
+    },
+    {
+      "id": 7,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Domain Warping",
+      "formula": "W(p) = fBm(p + k1 * fBm(p + k2 * fBm(p)))",
+      "shader_or_dsp_note": "Two-stage coordinate advection produces painterly marble, nebula & foam swirls.",
+      "prompt_phrase": "domain-warped nebula filaments, swirling creek foam eddies, marbled liquid",
+      "studio_use": "Deep-space galaxy nebulae & aerated stream wakes"
+    },
+    {
+      "id": 8,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Hydraulic Erosion (Particle / Shallow Water)",
+      "formula": "dc = k_s * (c_eq - c), c_eq = max(slope, s_min) * v * w * K_c",
+      "shader_or_dsp_note": "Simulate raindrop inertia, sediment capacity, erosion brush & alluvial deposition.",
+      "prompt_phrase": "hydraulically eroded river gullies, braided alluvial pebble fans",
+      "studio_use": "Offline streambed & alpine waterfall canyon generation"
+    },
+    {
+      "id": 9,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Thermal Talus Erosion",
+      "formula": "dh = c * (slope - tan(alpha_talus)) for slope > tan(alpha_talus)",
+      "shader_or_dsp_note": "Relaxes cliffs exceeding angle of repose (~35-42 deg) into natural scree slopes.",
+      "prompt_phrase": "weathered scree slopes, natural talus rockfall aprons at cliff bases",
+      "studio_use": "Alpine canyon & volcanic caldera slopes"
+    },
+    {
+      "id": 10,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Curl Noise (Divergence-Free Flow)",
+      "formula": "v(p) = nabla x psi(p) = (dpsi_z/dy - dpsi_y/dz, dpsi_x/dz - dpsi_z/dx, dpsi_y/dx - dpsi_x/dy)",
+      "shader_or_dsp_note": "Guarantees div(v)=0 so advected spores, smoke & embers never clump unnaturally.",
+      "prompt_phrase": "incompressible swirling embers, silk-smooth firefly & smoke turbulence",
+      "studio_use": "Volcanic flames, bioluminescent spore drift, tire smoke"
+    },
+    {
+      "id": 11,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Blue Noise (Void-and-Cluster Dithering)",
+      "formula": "PSD(f) -> 0 as f -> 0; energy concentrated at high spatial frequencies",
+      "shader_or_dsp_note": "Sample 64x64 tiled blue-noise texture to eliminate raymarching & banding artifacts.",
+      "prompt_phrase": "film-clean stochastic dithering, zero banding in dark night skies",
+      "studio_use": "Night sky gradient & volumetric raymarch jitter"
+    },
+    {
+      "id": 12,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Gabor Noise (Anisotropic Procedural)",
+      "formula": "G(p) = sum_i w_i * exp(-pi*a^2*|p-p_i|^2) * cos(2*pi*F_0*(p-p_i)*dir_i)",
+      "shader_or_dsp_note": "Exact spectral bandwidth & orientation control for sand ripples & brushed wood.",
+      "prompt_phrase": "wind-sculpted desert ripples, anisotropic brushed aluminum grain",
+      "studio_use": "Brushed metallic license plates & riverbed sandbars"
+    },
+    {
+      "id": 13,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Billow Noise",
+      "formula": "B(p) = sum_k a^k * |2 * n(f^k p) - 1|",
+      "shader_or_dsp_note": "Rounded puffy lobes ideal for cumulus clouds and rounded moss cushions.",
+      "prompt_phrase": "billowing sunlit cumulus cloud tops, soft velvety forest moss",
+      "studio_use": "Daytime sky clouds & mossy bank cushions"
+    },
+    {
+      "id": 14,
+      "domain": "Noise, Terrain & Erosion",
+      "term": "Signed Distance Field (SDF) Smooth Union",
+      "formula": "smin(a,b,k) = min(a,b) - h^3*k/6, h = max(k-|a-b|,0)/k",
+      "shader_or_dsp_note": "C2-smooth boolean blending of boulders, organic coral, and liquid droplets.",
+      "prompt_phrase": "organically fused wet creek boulders, liquid-metal metaball droplets",
+      "studio_use": "Raymarched volcanic lava & ferrofluid worlds"
+    },
+    {
+      "id": 15,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Gerstner Trochoidal Waves",
+      "formula": "P(x,t) = (x - Q*A*D*sin(k*D.x - w*t), A*cos(k*D.x - w*t)), w=sqrt(g*k)",
+      "shader_or_dsp_note": "Sharp wave crests and wide troughs via horizontal + vertical vertex displacement.",
+      "prompt_phrase": "sharp curling ocean swells, sunlit trochoidal tropical lagoon waves",
+      "studio_use": "Tropical lagoon & open-ocean Hour Editions"
+    },
+    {
+      "id": 16,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Tessendorf FFT Ocean Spectrum (Phillips)",
+      "formula": "P_h(k) = A * exp(-1/(k*L)^2) / k^4 * |k_hat . w_hat|^2, L = V^2/g",
+      "shader_or_dsp_note": "Inverse 2D FFT synthesizes thousands of coherent capillary & gravity waves per frame.",
+      "prompt_phrase": "photorealistic deep-sea swells, wind-driven whitecap wave spectra",
+      "studio_use": "Deep ocean & storm coast cinema scenes"
+    },
+    {
+      "id": 17,
+      "domain": "Fluid Dynamics & Water",
+      "term": "D2Q9 Lattice-Boltzmann Method (LBM)",
+      "formula": "f_i(x+c_i*dt, t+dt) = f_i(x,t) - (f_i - f_i^eq)/tau, tau = 3*nu + 0.5",
+      "shader_or_dsp_note": "9 discrete velocity directions on 2D grid; naturally resolves wakes around rocks.",
+      "prompt_phrase": "physically simulated eddy currents splitting around submerged creek rocks",
+      "studio_use": "brook.cpp / river.py / Willow Run & Fernwater V2 water flow"
+    },
+    {
+      "id": 18,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Navier-Stokes Incompressible Fluid",
+      "formula": "du/dt + (u.nabla)u = -nabla(p)/rho + nu*nabla^2(u) + f, nabla.u = 0",
+      "shader_or_dsp_note": "Semi-Lagrangian advection + Jacobi/Multigrid pressure Poisson projection.",
+      "prompt_phrase": "realistic swirling water vortices, turbulent smoke plumes, pouring fluid",
+      "studio_use": "Colab/Kaggle fluid bakes & smoke trails"
+    },
+    {
+      "id": 19,
+      "domain": "Fluid Dynamics & Water",
+      "term": "FLIP / PIC Hybrid Particle-Grid Fluids",
+      "formula": "v_p^{n+1} = (1-alpha)*v_grid + alpha*(v_p^n + v_grid - v_grid_old)",
+      "shader_or_dsp_note": "Blends 95% FLIP (low-dissipation splashes) with 5% PIC (numerical stability).",
+      "prompt_phrase": "crashing alpine waterfall spray, high-energy breaking creek splashes",
+      "studio_use": "Alpine waterfall & rain tire roostertails"
+    },
+    {
+      "id": 20,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Schlick Fresnel Approximation",
+      "formula": "F(theta) = F0 + (1 - F0)*(1 - cos(theta))^5, F0_water = 0.02037",
+      "shader_or_dsp_note": "Water is transparent looking straight down and mirror-reflective at grazing angles.",
+      "prompt_phrase": "grazing-angle mirror water reflections transitioning into crystal-clear riverbeds",
+      "studio_use": "brook_v2.js & wet rain-slick tarmac reflections"
+    },
+    {
+      "id": 21,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Beer-Lambert Depth Absorption",
+      "formula": "T(d) = exp(-sigma_a * d), sigma_a(RGB) ~ (1.85, 0.82, 0.64) m^-1",
+      "shader_or_dsp_note": "Red wavelengths attenuate fastest underwater, shifting deeper pools emerald/turquoise.",
+      "prompt_phrase": "physically attenuated turquoise depth gradient, crystal shallows to deep jade",
+      "studio_use": "brook_v2.js creek clarity & abyssal ocean shader"
+    },
+    {
+      "id": 22,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Refracted Underwater Caustics (Jacobian)",
+      "formula": "I_caustic = I_0 * |det(dP_bed / dP_surface)|^-1",
+      "shader_or_dsp_note": "Dual-layer advected cellular refraction focusing sunlight onto submerged pebbles & fish.",
+      "prompt_phrase": "shimmering dancing sun caustics rippling across river stones and brook trout",
+      "studio_use": "brook_v2.js midday creek & tropical reef floors"
+    },
+    {
+      "id": 23,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Flow-Map Staggered Phase Advection",
+      "formula": "C = mix(T(uv - v*p0), T(uv - v*p1), |2*p0 - 1|), p1 = fract(p0 + 0.5)",
+      "shader_or_dsp_note": "Two 180-deg out-of-phase UV stretches eliminate texture distortion buildup forever.",
+      "prompt_phrase": "seamless perpetual flowing stream ripples around boulders with zero loop pop",
+      "studio_use": "brook.js & brook_v2.js micro-ripple field"
+    },
+    {
+      "id": 24,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Capillary Wave Dispersion",
+      "formula": "w^2 = g*k + (gamma/rho)*k^3, gamma_water = 0.0728 N/m",
+      "shader_or_dsp_note": "Short (<1.7cm) surface-tension ripples travel faster than gravity-only waves.",
+      "prompt_phrase": "fine glittering surface-tension ripples and raindrop concentric ring interference",
+      "studio_use": "Windshield rain & calm forest pool edges"
+    },
+    {
+      "id": 25,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Snell's Law Screen-Space Refraction",
+      "formula": "n1 * sin(theta1) = n2 * sin(theta2), eta_air_water = 1.0 / 1.333",
+      "shader_or_dsp_note": "Offset bedImage UV by view-space water normal scaled by linearized depth; reject above-water samples.",
+      "prompt_phrase": "physically refracted submerged trout and river stones bending beneath moving ripples",
+      "studio_use": "brook_v2.js underwater fish & pebble refraction"
+    },
+    {
+      "id": 26,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Aeration & Shear-Wake Foam Accumulation",
+      "formula": "foam = smoothstep(t0, t1, vorticity + |div(u)| + k*|u|) * highFreqNoise",
+      "shader_or_dsp_note": "White aerated bubbles concentrate in high-shear wakes behind boulders & waterfalls.",
+      "prompt_phrase": "lacy white aerated foam trains trailing downstream behind mossy boulders",
+      "studio_use": "foam.js & brook_v2.js creek wake foam"
+    },
+    {
+      "id": 27,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Smoothed Particle Hydrodynamics (SPH)",
+      "formula": "A(r) = sum_j m_j * (A_j / rho_j) * W(|r - r_j|, h)",
+      "shader_or_dsp_note": "Meshless Lagrangian fluid kernel ideal for pouring viscous honey, magma, or oobleck.",
+      "prompt_phrase": "cohesive splashing droplets, viscous glowing magma rivers, meshless fluid streams",
+      "studio_use": "Volcanic magma & non-Newtonian fluid presets"
+    },
+    {
+      "id": 28,
+      "domain": "Fluid Dynamics & Water",
+      "term": "Non-Newtonian Herschel-Bulkley Rheology",
+      "formula": "tau = tau_0 + K * (du/dy)^n  (n > 1 shear-thickening; n < 1 shear-thinning)",
+      "shader_or_dsp_note": "Apparent viscosity rises sharply under high impact strain (oobleck) or drops (lava/paint).",
+      "prompt_phrase": "shear-thickening iridescent oobleck waves that solidify on bass beats",
+      "studio_use": "biomes_and_physics.json non_newtonian_oobleck_river"
+    },
+    {
+      "id": 29,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Rayleigh Atmospheric Scattering",
+      "formula": "beta_R(lambda) = (8*pi^3*(n^2-1)^2)/(3*N*lambda^4) propto lambda^-4, P_R = 3/(16*pi)*(1+cos^2(theta))",
+      "shader_or_dsp_note": "Shorter blue wavelengths scatter 5.5x more than red -> blue midday zenith, crimson sunset.",
+      "prompt_phrase": "physically accurate golden-hour twilight horizon grading into deep cobalt zenith",
+      "studio_use": "Day-night cycle skies across Fernwater V2 & Racing"
+    },
+    {
+      "id": 30,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Mie Aerosol Scattering (Henyey-Greenstein)",
+      "formula": "P_HG(theta,g) = (1 - g^2) / (4*pi*(1 + g^2 - 2*g*cos(theta))^(3/2)), g ~ 0.76..0.88",
+      "shader_or_dsp_note": "Strong forward scattering creates luminous silver halos around sun, headlights & stadium lamps.",
+      "prompt_phrase": "luminous forward-scattered headlight cones cutting through midnight rain mist",
+      "studio_use": "Suzuka Rain Night headlights & Low Beam sodium lamps"
+    },
+    {
+      "id": 31,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Beer-Powder Volumetric Cloud Shading",
+      "formula": "E = exp(-sigma_t * d) * (1 - exp(-2 * sigma_t * d))",
+      "shader_or_dsp_note": "Combines Beer attenuation with sugar-powder dark-edge multi-scattering for silver cloud linings.",
+      "prompt_phrase": "towering volumetric storm clouds with glowing silver-lined sunlit edges",
+      "studio_use": "High-altitude skies & alpine snow pass"
+    },
+    {
+      "id": 32,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Crepuscular Volumetric God Rays",
+      "formula": "L_shaft = sum_{i=0}^{N} T_i * V_shadow(x_i) * P_HG(theta,g) * sigma_s * ds",
+      "shader_or_dsp_note": "Raymarch along view ray sampling shadow map with blue-noise jittered start offset.",
+      "prompt_phrase": "golden volumetric sunbeams piercing mossy forest canopy mist at dawn",
+      "studio_use": "Fernwater V2 dawn mist & forest glades"
+    },
+    {
+      "id": 33,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Exponential Height Fog",
+      "formula": "f = 1 - exp(-b * d * (exp(-h*y0) - exp(-h*y1)) / (h*(y1-y0)))",
+      "shader_or_dsp_note": "Concentrates dense mist down in creek valleys while keeping mountain tops crisp.",
+      "prompt_phrase": "low-lying valley ground fog hugging creek banks and raceway tarmac",
+      "studio_use": "Fernwater V2 dawn fog & Spa-Ardenne mist"
+    },
+    {
+      "id": 34,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Froxel Volumetric Lighting Grid",
+      "formula": "3D frustum-aligned voxel grid (160x90x64) integrating in-scattered light & transmittance",
+      "shader_or_dsp_note": "Real-time GPU volumetric fog lit by dozens of moving streetlights and car headlights.",
+      "prompt_phrase": "real-time volumetric headlight beams and glowing sodium tunnel haze",
+      "studio_use": "Next-gen night drive & rain-track racing"
+    },
+    {
+      "id": 35,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Nishita Physical Sky Dome",
+      "formula": "Dual-layer Rayleigh (H_R=8km) + Mie (H_M=1.2km) + Ozone absorption optical depth",
+      "shader_or_dsp_note": "Precompute transmittance & multi-scattering LUTs for exact 24-hour sun/moon sky color.",
+      "prompt_phrase": "physically grounded 24-hour dawn-midday-dusk-moonlight atmospheric dome",
+      "studio_use": "24-hour outdoor Hour Editions"
+    },
+    {
+      "id": 36,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Blackbody Radiation Spectrum (Planck)",
+      "formula": "B(lambda,T) = (2*h*c^2/lambda^5) / (exp(h*c/(lambda*k_B*T)) - 1)",
+      "shader_or_dsp_note": "Maps temperature (1000K cherry red -> 2500K orange -> 6500K white -> 12000K blue) for fire & brakes.",
+      "prompt_phrase": "incandescent glowing carbon brake rotors, realistic blackbody flame cores & exhaust pops",
+      "studio_use": "Volcanic forge & racing brake-disc glow"
+    },
+    {
+      "id": 37,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Aerial Perspective Desaturation",
+      "formula": "L_final = L_surface * T(d) + L_inscatter * (1 - T(d))",
+      "shader_or_dsp_note": "Distant mountains shift smoothly toward horizon sky luminance, giving instant scale.",
+      "prompt_phrase": "atmospheric blue-violet mountain depth planes fading naturally into mist",
+      "studio_use": "Monza/Spa distant ridges & alpine landscapes"
+    },
+    {
+      "id": 38,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Dual-Lobe Phase Function (Clouds/Fog)",
+      "formula": "P(theta) = w*P_HG(theta, +0.8) + (1-w)*P_HG(theta, -0.3)",
+      "shader_or_dsp_note": "Captures both bright forward solar glare and subtle backward glory/opposition surge.",
+      "prompt_phrase": "soft backlit mountain mist with subtle silver halo around direct sunlight",
+      "studio_use": "Volumetric haze & Lightwell comparison"
+    },
+    {
+      "id": 39,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Rain Streak Velocity-Aligned Billboards",
+      "formula": "L_streak = v_rel * t_shutter, v_rel = v_rain - v_cam",
+      "shader_or_dsp_note": "Stretch camera-facing rain quads along relative velocity vector; brighten near light sources.",
+      "prompt_phrase": "diagonal wind-whipped rain streaks glittering through stadium floodlights",
+      "studio_use": "Suzuka Rain Night & Rain Glass"
+    },
+    {
+      "id": 40,
+      "domain": "Atmosphere, Volumetrics & Sky",
+      "term": "Aurora Borealis Curtain Raymarch",
+      "formula": "I = int sin-warped vertical ribbon(x,z) * exp(-h/H_color) * altitudeGradient(green->violet)",
+      "shader_or_dsp_note": "Evaluates layered oxygen (557nm emerald) and nitrogen (427nm violet) emission curtains.",
+      "prompt_phrase": "shimmering emerald-and-violet aurora curtains reflecting over snowy alpine lakes",
+      "studio_use": "Mountain snow night & galaxy explorer"
+    },
+    {
+      "id": 41,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Cook-Torrance Microfacet Specular BRDF",
+      "formula": "f_s(l,v) = (D(h) * G(l,v,h) * F(v,h)) / (4 * (n.l) * (n.v))",
+      "shader_or_dsp_note": "Energy-conserving physical specular backbone of Three.js MeshStandardMaterial & MeshPhysicalMaterial.",
+      "prompt_phrase": "physically based metallic clearcoat paint, crisp specular reflections, accurate Fresnel",
+      "studio_use": "All Three.js vehicles, tracks & props"
+    },
+    {
+      "id": 42,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "GGX / Trowbridge-Reitz NDF",
+      "formula": "D_GGX(h) = alpha^2 / (pi * ((n.h)^2 * (alpha^2 - 1) + 1)^2), alpha = roughness^2",
+      "shader_or_dsp_note": "Long specular tail reproduces authentic glossy car clearcoat & wet asphalt halos.",
+      "prompt_phrase": "long-tail GGX specular highlights stretching down rain-soaked midnight tarmac",
+      "studio_use": "Wet asphalt & metallic car bodies"
+    },
+    {
+      "id": 43,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Height-Correlated Smith Geometry Term",
+      "formula": "G2(l,v) = 1 / (1 + Lambda(l) + Lambda(v)), Lambda(x) = (-1 + sqrt(1 + alpha^2*tan^2(theta)))/2",
+      "shader_or_dsp_note": "Accounts for microfacet shadowing & masking correlation; prevents grazing-edge brightening.",
+      "prompt_phrase": "accurate grazing-angle metallic sheen without artificial white rim halos",
+      "studio_use": "Embossed metallic license plates & alloy rims"
+    },
+    {
+      "id": 44,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Dual-Lobe Automotive Clearcoat",
+      "formula": "f_coat = f_base * (1 - F_coat) + D_coat * G_coat * F_coat / (4*ndl*ndv)",
+      "shader_or_dsp_note": "Low-roughness dielectric lacquer over metallic flake basecoat reproduces Ferrari/BMW paint.",
+      "prompt_phrase": "deep candy-apple Rosso Corsa automotive clearcoat over metallic base paint",
+      "studio_use": "race_engine.js Ferrari/NASCAR & vehicle.js BMW M4"
+    },
+    {
+      "id": 45,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Anisotropic GGX (Brushed Metal / Carbon)",
+      "formula": "D_aniso(h) = 1 / (pi * ax * ay * ((h.t/ax)^2 + (h.b/ay)^2 + (h.n)^2)^2)",
+      "shader_or_dsp_note": "Elongated specular highlights perpendicular to brushed aluminum or twill carbon weave.",
+      "prompt_phrase": "anisotropic brushed aluminum license plate surround, woven twill carbon-fiber wing",
+      "studio_use": "plate_gen.js metallic trim & GT3 aero parts"
+    },
+    {
+      "id": 46,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Wetness Porosity Darkening",
+      "formula": "albedo_wet = pow(albedo_dry, mix(1.0, 2.2, porosity*wet)); rough = mix(rough, 0.08, wet)",
+      "shader_or_dsp_note": "Water fills surface pores, increasing internal light absorption (darker) while smoothing microfacets.",
+      "prompt_phrase": "darkened wet creekside rocks and rain-soaked asphalt turning mirror-glossy at waterlines",
+      "studio_use": "glen_v2.js waterline rock shader & wet tracks"
+    },
+    {
+      "id": 47,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Subsurface Scattering (Burley / Wrap)",
+      "formula": "L_sss = (k_t * max(0, dot(-L, V) + wrap)^p + wrapDiffuse) * thickness * scatterCol",
+      "shader_or_dsp_note": "Simulates sunlight transmitting through backlit fern fronds, snow drifts, and candle wax.",
+      "prompt_phrase": "luminous backlit emerald fern fronds glowing warmly against low golden-hour sun",
+      "studio_use": "Fernwater V2 foliage & mountain snow pass"
+    },
+    {
+      "id": 48,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Thin-Film Iridescence (Airy Interference)",
+      "formula": "delta = 2 * n_film * d * cos(theta_t); constructive interference at delta = m * lambda",
+      "shader_or_dsp_note": "Phase shift across nanometers-thin oxide/oil film creates rainbow soap bubbles & heat-blued titanium.",
+      "prompt_phrase": "heat-blued titanium exhaust tips, iridescent oil slicks on wet pit-lane asphalt",
+      "studio_use": "Exhaust pipes, soap bubbles, ferrofluid & oobleck"
+    },
+    {
+      "id": 49,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Sobel Height-to-Normal Tangent Map",
+      "formula": "N = normalize(vec3(-dH/dx * strength, -dH/dy * strength, 1.0))",
+      "shader_or_dsp_note": "Computes crisp tangent-space embossed bevel normals directly from high-DPI Canvas heightmaps.",
+      "prompt_phrase": "crisp stamped aluminum license plate characters catching raking streetlamp highlights",
+      "studio_use": "plate_gen.js embossed JP/US/EU plates"
+    },
+    {
+      "id": 50,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Parallax Occlusion Mapping (POM)",
+      "formula": "Raymarch heightfield along tangent view ray + binary refinement; offset UVs & self-shadow",
+      "shader_or_dsp_note": "True silhouette-interior depth on cobblestones, gravel pebbles & tire tread without extra triangles.",
+      "prompt_phrase": "deep tactile river pebbles and textured asphalt aggregate with self-shadowed crevices",
+      "studio_use": "Riverbed gravel & close-up track tarmac"
+    },
+    {
+      "id": 51,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Triplanar World-Space Texture Mapping",
+      "formula": "C = w_x*T(p.yz) + w_y*T(p.xz) + w_z*T(p.xy), w = normalize(|N|^sharpness)",
+      "shader_or_dsp_note": "Eliminates UV stretching completely on steep vertical canyon cliffs and fractured terrain.",
+      "prompt_phrase": "stretch-free mossy vertical canyon cliffs and sculpted basalt overhangs",
+      "studio_use": "Alpine waterfalls & volcanic cliffs"
+    },
+    {
+      "id": 52,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Charlie Sheen BRDF (Velvet / Peach Fuzz)",
+      "formula": "D_charlie(h) = (2 + 1/r) * sin(theta)^(1/r) / (2*pi)",
+      "shader_or_dsp_note": "Grazing-angle microfiber backscattering for moss fuzz, Alcantara steering wheels & snow dust.",
+      "prompt_phrase": "soft grazing-angle velvety forest moss and matte Alcantara race cockpit dash",
+      "studio_use": "Cabin interiors & mossy glen boulders"
+    },
+    {
+      "id": 53,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Burley / Disney Diffuse Retro-Reflection",
+      "formula": "F_D90 = 0.5 + 2 * rough * (l.h)^2; f_d = (albedo/pi)*(1+(F_D90-1)*(1-ndl)^5)*(1+(F_D90-1)*(1-ndv)^5)",
+      "shader_or_dsp_note": "Replaces flat Lambert with realistic rough-surface retro-reflection on concrete & dry soil.",
+      "prompt_phrase": "tactile chalky dry concrete grandstands and dusty gravel traps",
+      "studio_use": "Track concrete barriers & forest soil"
+    },
+    {
+      "id": 54,
+      "domain": "PBR Materials & Microfacet BRDF",
+      "term": "Micro-Flake Metallic Sparkle (Stochastic)",
+      "formula": "Voronoi cell random normal perturbation per metallic flake pixel -> glint when dot(H, N_flake) > 0.998",
+      "shader_or_dsp_note": "Creates sparkling automotive metallic flake paint & glittering snow crystals as camera moves.",
+      "prompt_phrase": "sparkling metallic flake car clearcoat and glittering backlit fresh mountain snow",
+      "studio_use": "BMW M4 / Ferrari paint & snow pass"
+    },
+    {
+      "id": 55,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Kajiya Rendering Equation",
+      "formula": "L_o(x,w_o) = L_e(x,w_o) + int_Omega f_r(x,w_i,w_o) * L_i(x,w_i) * (n.w_i) dw_i",
+      "shader_or_dsp_note": "Fundamental integral of light transport solved stochastically by Monte Carlo path tracing.",
+      "prompt_phrase": "physically unbiased global illumination, multi-bounce color bleeding, soft penumbras",
+      "studio_use": "Blender Cycles offline benchmarks & neural surrogates"
+    },
+    {
+      "id": 56,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Multiple Importance Sampling (MIS Balance)",
+      "formula": "w_i(x) = (n_i * p_i(x)) / sum_j (n_j * p_j(x))",
+      "shader_or_dsp_note": "Combines BRDF sampling + direct light sampling to crush path-tracing firefly variance.",
+      "prompt_phrase": "noise-free glossy reflections of small intense stadium lights and neon tubes",
+      "studio_use": "Cycles & GPU path tracer renders"
+    },
+    {
+      "id": 57,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "BVH with Surface Area Heuristic (SAH)",
+      "formula": "Cost(A,B) = C_trav + (SA(A)/SA(P))*N_A*C_isect + (SA(B)/SA(P))*N_B*C_isect",
+      "shader_or_dsp_note": "O(log N) ray-triangle acceleration structure minimizing expected ray-box intersections.",
+      "prompt_phrase": "real-time million-triangle raytraced automotive geometry",
+      "studio_use": "Colab GPU OptiX / Cycles / custom RT kernels"
+    },
+    {
+      "id": 58,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Parallax-Corrected Local Cubemaps",
+      "formula": "t = min((B_max - P)/R, (B_min - P)/R); R_corr = (P + R*t_hit) - P_probe",
+      "shader_or_dsp_note": "Projects reflection ray onto tunnel/garage bounding box so car reflections move accurately.",
+      "prompt_phrase": "accurate moving tunnel lights gliding smoothly across curved car hood and windshield",
+      "studio_use": "film.js lines 43-60 reflections() on BMW M4!"
+    },
+    {
+      "id": 59,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Screen-Space Reflections (SSR Hi-Z)",
+      "formula": "Hierarchical depth-mip raymarch in screen space; fallback to env cubemap at edges",
+      "shader_or_dsp_note": "Crisp contact-hardening reflections on wet city tarmac and glossy pit-lane puddles.",
+      "prompt_phrase": "razor-sharp wet tarmac mirror reflections stretching taillights into glowing streaks",
+      "studio_use": "tarmac.js & rain-slick night circuits"
+    },
+    {
+      "id": 60,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Planar Mirror Reflection Pass",
+      "formula": "Camera_mirror = reflect(Camera, WaterPlane); gl_ClipPlane rejects underwater geometry",
+      "shader_or_dsp_note": "Exact artifact-free mirror reflection of trees, sky & glowing spores on creek surface.",
+      "prompt_phrase": "crystal-clear inverted reflection of bending ferns and fireflies on stream water",
+      "studio_use": "brook_v2.js skyline mirror render target"
+    },
+    {
+      "id": 61,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Percentage-Closer Soft Shadows (PCSS)",
+      "formula": "w_penumbra = (d_receiver - d_blocker) * w_light / d_blocker",
+      "shader_or_dsp_note": "Blocker search widens shadow blur naturally with distance from caster (contact-hard shadows).",
+      "prompt_phrase": "crisp contact shadows beneath tires softening naturally into gentle ambient penumbras",
+      "studio_use": "Race cars & creekside ferns"
+    },
+    {
+      "id": 62,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Cascaded Shadow Maps (CSM)",
+      "formula": "Split frustum z_i = lambda*n*(f/n)^(i/N) + (1-lambda)*(n + (i/N)*(f-n))",
+      "shader_or_dsp_note": "Allocates high texel density near camera and wider coverage down long race straights.",
+      "prompt_phrase": "artifact-free crisp shadows from bumper close-ups all the way to distant grandstands",
+      "studio_use": "Long-sightline racing circuits"
+    },
+    {
+      "id": 63,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Horizon-Based Ambient Occlusion (HBAO+)",
+      "formula": "AO = 1 - (1/N) * sum_theta (sin(h(theta)) - sin(t(theta))) * W(r)",
+      "shader_or_dsp_note": "Integrates horizon elevation angles around screen-space depth buffer to ground crevices.",
+      "prompt_phrase": "rich grounded contact occlusion under diffusers, rock overhangs, and fern bases",
+      "studio_use": "Post-process realism pass"
+    },
+    {
+      "id": 64,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "ReSTIR DI / GI (Reservoir Sampling)",
+      "formula": "Weighted Reservoir Sampling streams spatial + temporal light candidates in O(1) per pixel",
+      "shader_or_dsp_note": "Enables real-time raytraced shadows from 10,000+ city streetlights and glowing spores.",
+      "prompt_phrase": "real-time multi-thousand-light night city illumination with soft glossy shadows",
+      "studio_use": "Colab GPU neural/RT research track"
+    },
+    {
+      "id": 65,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Spherical Harmonics Irradiance (L2, 9 coeffs)",
+      "formula": "E(n) = sum_{l=0}^2 sum_{m=-l}^l A_l * L_lm * Y_lm(n)",
+      "shader_or_dsp_note": "Compresses full HDR dome diffuse ambient lighting into 9 RGB vectors evaluated in 15 ALU ops.",
+      "prompt_phrase": "smooth real-time ambient sky bounce adapting continuously across 24-hour cycles",
+      "studio_use": "Fast dynamic sky GI in WebGL2"
+    },
+    {
+      "id": 66,
+      "domain": "Ray Tracing & Global Illumination",
+      "term": "Sphere Tracing (SDF Raymarching)",
+      "formula": "t_{k+1} = t_k + sdf(ro + rd * t_k), terminate when |sdf| < eps or t > t_max",
+      "shader_or_dsp_note": "Renders infinite procedural fractals, nebulae, and morphing liquid worlds in pure fragment GLSL.",
+      "prompt_phrase": "infinite procedural galaxy caves, surreal fractal architecture, smooth liquid sculpture",
+      "studio_use": "Space galaxy & alternate-physics shaders"
+    },
+    {
+      "id": 67,
+      "domain": "Camera Optics & Color Grading",
+      "term": "ACES Filmic Tone Mapping",
+      "formula": "f(x) = (x*(2.51*x + 0.03)) / (x*(2.43*x + 0.59) + 0.14)",
+      "shader_or_dsp_note": "Graceful highlight roll-off & cinema-like high-intensity desaturation (headlights/flames turn creamy white).",
+      "prompt_phrase": "filmic cinema dynamic range, luminous headlights with smooth highlight roll-off",
+      "studio_use": "renderer.toneMapping across all Night Relay scenes"
+    },
+    {
+      "id": 68,
+      "domain": "Camera Optics & Color Grading",
+      "term": "AgX Color Transform (Blender 4/5)",
+      "formula": "Inset matrix rotates primaries inward before sigmoid curve -> eliminates neon hue skew",
+      "shader_or_dsp_note": "Prevents saturated red Ferrari taillights & neon cyan bioluminescence from clipping to ugly yellow.",
+      "prompt_phrase": "true-to-life rich crimson taillights and glowing cyan bioluminescence with zero hue clip",
+      "studio_use": "Next-gen color pipeline upgrade"
+    },
+    {
+      "id": 69,
+      "domain": "Camera Optics & Color Grading",
+      "term": "180-Degree Shutter Motion Blur (Sub-Frame)",
+      "formula": "I(x) = (1/K) * sum_{k=0}^{K-1} Render(t + ((k+0.5)/K - 0.5) * shutter / fps)",
+      "shader_or_dsp_note": "Temporal supersampling integrates true curved wheel rotation & rapid camera pans with zero ghosting.",
+      "prompt_phrase": "silky 180-degree cinema shutter motion blur streaking spinning wheels and passing barriers",
+      "studio_use": "film.js multi-sample exposure loop & lens.js"
+    },
+    {
+      "id": 70,
+      "domain": "Camera Optics & Color Grading",
+      "term": "Physically Based Circle of Confusion (DoF)",
+      "formula": "CoC = |f^2 / (N*(S1 - f)) * (S2 - S1) / S2|",
+      "shader_or_dsp_note": "Aperture f-stop (N) and focal length (f) govern shallow foreground/background bokeh discs.",
+      "prompt_phrase": "cinematic 50mm f/1.8 shallow depth of field with creamy hexagonal taillight bokeh",
+      "studio_use": "lens.js develop pass & telephoto trackside cam"
+    },
+    {
+      "id": 71,
+      "domain": "Camera Optics & Color Grading",
+      "term": "Dual-Kawase Multi-Mip Bloom",
+      "formula": "Downsample chain (5-tap cross) + Upsample chain (8-tap tent) weighted by thresholded HDR luminance",
+      "shader_or_dsp_note": "Wide energy-conserving glow around headlights, brakes & bioluminescent spores at tiny GPU cost.",
+      "prompt_phrase": "velvety atmospheric bloom halos around headlights, dashboard dials, and glowing spores",
+      "studio_use": "lens.js & Fernwater V2 night bloom"
+    },
+    {
+      "id": 72,
+      "domain": "Camera Optics & Color Grading",
+      "term": "Anamorphic Horizontal Streak Flare",
+      "formula": "Directional 1D horizontal blur of HDR highlights (> 2.5) tinted cool cyan/amber",
+      "shader_or_dsp_note": "Classic Panavision cinema horizontal blue lens streaks across night headlights.",
+      "prompt_phrase": "subtle anamorphic cyan-blue horizontal streak flares from oncoming midnight headlights",
+      "studio_use": "Low Beam & night racing broadcast polish"
+    },
+    {
+      "id": 73,
+      "domain": "Camera Optics & Color Grading",
+      "term": "Lateral Chromatic Aberration",
+      "formula": "uv_c = (uv - 0.5) * (1 + k_c * r^2) + 0.5, k_R > k_G > k_B",
+      "shader_or_dsp_note": "Subtle radially increasing RGB channel dispersion at outer lens edges (< 1.5 px).",
+      "prompt_phrase": "subtle vintage cinema glass chromatic fringing at frame periphery",
+      "studio_use": "VHS / Tape Club & Interstate dashcam optics"
+    },
+    {
+      "id": 74,
+      "domain": "Camera Optics & Color Grading",
+      "term": "Film Halation (Red-Orange Backscatter)",
+      "formula": "Red-channel wide Gaussian bleed around ultra-bright specular edges (emulsion reflection)",
+      "shader_or_dsp_note": "Signature analog 35mm Kodak Vision3 red-amber halo around neon signs and streetlights.",
+      "prompt_phrase": "authentic 35mm film halation softly glowing warm red around bright night lamps",
+      "studio_use": "Analog night drives & Tape Club"
+    },
+    {
+      "id": 75,
+      "domain": "Camera Optics & Color Grading",
+      "term": "3D Trilinear Color Grading LUT (33^3)",
+      "formula": "C_out = tex3D(LUT, clamp(C_in, 0, 1) * (32/33) + 0.5/33)",
+      "shader_or_dsp_note": "Applies arbitrary cinema colorist film stocks (Teal-Orange, Fujifilm Eterna, Bleach Bypass) in 1 tap.",
+      "prompt_phrase": "cinematic Fujifilm Eterna twilight color grade, deep slate shadows, warm amber highlights",
+      "studio_use": "Post-processing look packs"
+    },
+    {
+      "id": 76,
+      "domain": "Camera Optics & Color Grading",
+      "term": "Photographic Film Grain (Luminance-Weighted)",
+      "formula": "grain = noise(uv, frame) * sigma * 4 * Y * (1 - Y)  (peaks in midtones, quiet in blacks/whites)",
+      "shader_or_dsp_note": "Matches real silver-halide emulsion grain distribution rather than ugly uniform digital static.",
+      "prompt_phrase": "fine organic 35mm midtone film grain adding tactile photorealistic texture",
+      "studio_use": "lens.js develop pass"
+    },
+    {
+      "id": 77,
+      "domain": "Camera Optics & Color Grading",
+      "term": "Natural Cosine-Fourth Lens Vignette",
+      "formula": "V(theta) = cos^4(theta) approx (1 - k * r^2)^2",
+      "shader_or_dsp_note": "Optically authentic corner falloff guiding viewer eye toward apex/center subject.",
+      "prompt_phrase": "subtle optical telephoto corner falloff framing the racing apex cleanly",
+      "studio_use": "All camera lenses"
+    },
+    {
+      "id": 78,
+      "domain": "Camera Optics & Color Grading",
+      "term": "White Balance Bradford Chromatic Adaptation",
+      "formula": "LMS_dst = diag(L_w2/L_w1, M_w2/M_w1, S_w2/S_w1) * M_Bradford * XYZ",
+      "shader_or_dsp_note": "Shifts scene smoothly between warm 3200K sodium tunnels, 5600K daylight, and 8500K moonlight.",
+      "prompt_phrase": "calibrated cinema white balance transitioning from warm amber dusk to cool moonlit indigo",
+      "studio_use": "glen_v2.js day-night WB curves"
+    },
+    {
+      "id": 79,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Pivot-Baked Hierarchical Wind Bending",
+      "formula": "dx = amp * (h/H)^p * (sin(k.p - w*t) + a2*cos(k2.p + w2*t)); dy = -0.5 * |dx|^2 / H",
+      "shader_or_dsp_note": "Preserves frond arc length via vertical pullback while layering macro gusts + high-freq leaf flutter.",
+      "prompt_phrase": "natural multi-frequency forest gusts bending fern fronds without rubbery stretching",
+      "studio_use": "glen_v2.js fern & creekside grass vertex shader!"
+    },
+    {
+      "id": 80,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Extended Position-Based Dynamics (XPBD)",
+      "formula": "delta_lambda = (-C(x) - alpha_tilde*lambda) / (grad_C * M^-1 * grad_C^T + alpha_tilde)",
+      "shader_or_dsp_note": "Unconditionally stable, timestep-independent unified solver for cloth, soft bodies & elastic ropes.",
+      "prompt_phrase": "physically stable fluttering race flags, soft bouncy silicone spheres, hanging cables",
+      "studio_use": "biomes_and_physics.json hyper_elastic_rubber_world"
+    },
+    {
+      "id": 81,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Neo-Hookean Hyperelasticity (FEM)",
+      "formula": "Psi(F) = (mu/2)*(I_1 - 3) - mu*ln(J) + (lambda/2)*(ln(J))^2, J = det(F)",
+      "shader_or_dsp_note": "Exact nonlinear volume-preserving stress-strain law for large squishy rubber deformations.",
+      "prompt_phrase": "squash-and-stretch glossy hyper-elastic silicone worlds preserving volume under high-G bounce",
+      "studio_use": "Alternate-physics elasticity worlds (S05 #10)"
+    },
+    {
+      "id": 82,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Voronoi Brittle Rigid-Body Fracture",
+      "formula": "Cell_i = {x : |x - s_i| <= |x - s_j|}; split mesh when von Mises stress > sigma_yield",
+      "shader_or_dsp_note": "Pre-fractures high-hardness ceramic/glass/stone monoliths into interlocking convex hull shards.",
+      "prompt_phrase": "crisp high-hardness porcelain & obsidian fracture shattering into razor-edged geometric shards",
+      "studio_use": "biomes_and_physics.json ceramic_rigid_fracture"
+    },
+    {
+      "id": 83,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Verlet Integration (Ropes, Chains & Foliage)",
+      "formula": "x_{n+1} = 2*x_n - x_{n-1} + a_n * dt^2  (symplectic energy-conserving step)",
+      "shader_or_dsp_note": "Zero velocity storage needed; constraint relaxation trivially enforces inextensible vines & flags.",
+      "prompt_phrase": "gracefully swaying hanging moss vines and fluttering checkered race banners",
+      "studio_use": "Fernwater hanging vines & track flags"
+    },
+    {
+      "id": 84,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Pacejka Magic Formula Tire Model",
+      "formula": "F_y(alpha) = D * sin(C * arctan(B*alpha - E*(B*alpha - arctan(B*alpha))))",
+      "shader_or_dsp_note": "Models peak lateral grip, progressive slip-angle saturation, and dramatic oversteer breakaway.",
+      "prompt_phrase": "authentic drift slip-angle dynamics, realistic cornering tire heat & screech threshold",
+      "studio_use": "race_engine.js & Tape Club drift physics"
+    },
+    {
+      "id": 85,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Aerodynamic Slipstream & Downforce",
+      "formula": "F_down = 0.5 * rho * C_L * A * v^2; C_D_draft = C_D * (1 - 0.38 * exp(-d/14m))",
+      "shader_or_dsp_note": "Trailing car within 18m cuts drag up to 38% for slingshot Daytona/Monza drafting overtakes.",
+      "prompt_phrase": "high-speed 200 MPH NASCAR pack drafting and slingshot Monza slipstream overtakes",
+      "studio_use": "race_engine.js AI drafting & overtake logic"
+    },
+    {
+      "id": 86,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Ferrofluid Rosensweig Instability",
+      "formula": "h(x,y) = A * sum_{k=1}^3 cos(q_k . r) when B > B_crit (hexagonal magnetic spike lattice)",
+      "shader_or_dsp_note": "Liquid chrome spikes erupt synchronously with sub-bass amplitude when magnetic flux exceeds threshold.",
+      "prompt_phrase": "obsidian liquid-chrome ferrofluid spikes pulsing rhythmically in hexagonal magnetic lattices",
+      "studio_use": "biomes_and_physics.json ferrofluid_magnetic_dunes"
+    },
+    {
+      "id": 87,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Spring-Damper Vehicle Suspension",
+      "formula": "F_susp = -k_s * (x - x_0) - c_d * v_x; roll = (m * a_lat * h_cg) / K_roll",
+      "shader_or_dsp_note": "Drives realistic nose-dive under hard braking, squat on acceleration, and body roll through apexes.",
+      "prompt_phrase": "visible chassis squat under throttle and heavy brake-zone nose dive over apex kerbs",
+      "studio_use": "race_engine.js & vehicle.js chassis motion"
+    },
+    {
+      "id": 88,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Boids / Flocking & Schooling Fish AI",
+      "formula": "a = w_sep*F_separation + w_ali*F_alignment + w_coh*F_cohesion + w_flow*v_river",
+      "shader_or_dsp_note": "Natural schooling behavior combined with sinusoidal S-curve swimming undulation along splines.",
+      "prompt_phrase": "agile brook trout darting naturally along creek currents with realistic tail-fin wag",
+      "studio_use": "glen_v2.js swimming creek fish"
+    },
+    {
+      "id": 89,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Low-Gravity Ballistic Mechanics (0.16g)",
+      "formula": "y(t) = y_0 + v_0y*t - 0.5*g_moon*t^2, g_moon = 1.62 m/s^2, drag -> 0",
+      "shader_or_dsp_note": "Elongated floating suspension arcs and clean ballistic dust plumes with zero atmospheric hang.",
+      "prompt_phrase": "slow-motion lunar low-gravity drifts throwing clean parabolic regolith arcs under stark sunlight",
+      "studio_use": "biomes_and_physics.json lunar_low_g_016g"
+    },
+    {
+      "id": 90,
+      "domain": "Foliage & Alternate Physics",
+      "term": "Material Point Method (MPM Snow & Mud)",
+      "formula": "Hybrid Lagrangian particles + Eulerian background grid with Drucker-Prager plasticity yield",
+      "shader_or_dsp_note": "Captures clumping wet snow tracks, tire ruts in mud, and elastic-plastic deformation seamlessly.",
+      "prompt_phrase": "deep fresh snow tracks carved by spinning rally tires with flying powder spray",
+      "studio_use": "Mountain snow pass & rally biomes"
+    },
+    {
+      "id": 91,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "SIREN (Sinusoidal Representation Networks)",
+      "formula": "phi_l(x) = sin(omega_0 * (W_l * x + b_l)), omega_0 ~ 30",
+      "shader_or_dsp_note": "Tiny 3-layer MLP (~20 KB weights) encodes continuous infinite-res normal/albedo/SDF textures & exact derivatives!",
+      "prompt_phrase": "continuous neural procedural texture model with infinite zoom sharpness and exact analytic normals",
+      "studio_use": "Colab GPU texture-as-model -> GLSL uniform MLP export"
+    },
+    {
+      "id": 92,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Instant-NGP Multiresolution Hash Encoding",
+      "formula": "h(x) = (XOR_{i=1}^d x_i * pi_i) mod T; concat multi-level learned feature vectors -> tiny 2-layer MLP",
+      "shader_or_dsp_note": "Trains neural radiance or material fields in < 30 seconds on Colab T4/L4 GPU.",
+      "prompt_phrase": "ultra-fast neural scene reconstruction & learned neural environment reflections",
+      "studio_use": "Colab CLI neural field training"
+    },
+    {
+      "id": 93,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "3D Gaussian Splatting (3DGS)",
+      "formula": "G(x) = exp(-0.5*(x-mu)^T * Sigma^-1 * (x-mu)), Sigma = R*S*S^T*R^T; alpha-blend front-to-back",
+      "shader_or_dsp_note": "Real-time 100+ FPS photorealistic view synthesis of real scanned creeks, tracks, and cars.",
+      "prompt_phrase": "photorealistic real-world 3D Gaussian splat creek banks & scanned hero vehicles",
+      "studio_use": "Neural-Scene-Lab & WebGL2 splat integration"
+    },
+    {
+      "id": 94,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "NeRF Volumetric Rendering Integral",
+      "formula": "C(r) = sum_i T_i * (1 - exp(-sigma_i * delta_i)) * c_i, T_i = exp(-sum_{j<i} sigma_j*delta_j)",
+      "shader_or_dsp_note": "Differentiable ray integration enabling neural view synthesis and learned volumetric mist.",
+      "prompt_phrase": "view-dependent neural reflections and learned volumetric haze fields",
+      "studio_use": "Neural-Scene-Lab Lightwell haze surrogate"
+    },
+    {
+      "id": 95,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Neural Material / BRDF Compression (NTC)",
+      "formula": "Encode 4K PBR stacks (Albedo+Normal+Rough+Height) into 2-4 bits/texel learned latent grid + tiny MLP",
+      "shader_or_dsp_note": "Decompresses multi-channel PBR maps inside fragment shader at 8x lower VRAM footprint.",
+      "prompt_phrase": "ultra-high-resolution learned neural PBR basalt, wet asphalt, and mossy bark",
+      "studio_use": "Neural-Scene-Lab Fieldglass basalt/copper/ice channels"
+    },
+    {
+      "id": 96,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Neural Radiance Caching (NRC)",
+      "formula": "Online self-learning 4-layer MLP predicting multi-bounce indirect irradiance L_i(x, w, n, albedo)",
+      "shader_or_dsp_note": "Replaces expensive 4-bounce path tracing with single-bounce + learned neural GI cache.",
+      "prompt_phrase": "real-time multi-bounce neural global illumination inside neon night tunnels",
+      "studio_use": "Colab GPU raytracing-as-model pipeline"
+    },
+    {
+      "id": 97,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Learned Shader Surrogate Distillation",
+      "formula": "Train compact 16-neuron residual MLP on 50K offline raytraced / LBM samples -> bake weights into GLSL mat4!",
+      "shader_or_dsp_note": "Runs a learned neural shader directly in WebGL2 at 60 FPS with zero runtime Python dependency!",
+      "prompt_phrase": "distilled neural lighting & wet-reflection micromodel executing natively inside Three.js GLSL",
+      "studio_use": "Direct bridge from Colab/Kaggle -> Three.js WebGL2"
+    },
+    {
+      "id": 98,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Latent Diffusion Models (LDM / SDXL / Flux)",
+      "formula": "z_{t-1} = (z_t - sigma_t * eps_theta(z_t, t, c)) / alpha_t; x = Decoder(z_0)",
+      "shader_or_dsp_note": "Generates seamless 4K tileable PBR textures, album sleeves, HDR sky domes & manga panels.",
+      "prompt_phrase": "bespoke seamless PBR textures, high-contrast ink manga panels, bespoke album artwork",
+      "studio_use": "Contact/Vespera cover art & Colab batch textures"
+    },
+    {
+      "id": 99,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "ControlNet Structural Conditioning",
+      "formula": "y_c = F(x; Theta) + Z(F(x + Z(c; Theta_z1); Theta_c); Theta_z2)  (zero-conv locked copy)",
+      "shader_or_dsp_note": "Locks exact Three.js depth, normal & Canny edge passes while restyling frames with diffusion.",
+      "prompt_phrase": "depth-and-normal-locked diffusion restyling of 3D car drives into anime or hyperreal cinema",
+      "studio_use": "Colab GPU stylized video-to-video pipeline"
+    },
+    {
+      "id": 100,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Diffusion Transformer (DiT) Video Generation",
+      "formula": "Patchify spacetime latent (T,H,W,C) -> AdaLN-Zero Transformer blocks conditioned on timestep & prompt",
+      "shader_or_dsp_note": "Global spacetime self-attention preserves temporal consistency across camera motion.",
+      "prompt_phrase": "temporally coherent generative atmospheric b-roll and seamless sky loops",
+      "studio_use": "Colab/Kaggle reference style exploration"
+    },
+    {
+      "id": 101,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Differentiable Rendering (Inverse Graphics)",
+      "formula": "theta* = argmin_theta L(Render_diff(mesh, mat(theta), light), I_target)",
+      "shader_or_dsp_note": "Optimizes shader roughness, clearcoat, fog density & sun color directly against real 4K footage!",
+      "prompt_phrase": "auto-calibrated photorealistic shader parameters matched mathematically to 4K reference video",
+      "studio_use": "Neural-Scene-Lab iterate.mjs + phonk-studio calibration"
+    },
+    {
+      "id": 102,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Neural Super-Resolution & Temporal AA",
+      "formula": "I_hi(t) = Net(I_lo(t), MotionVectors(t), Depth(t), Warp(I_hi(t-1)))",
+      "shader_or_dsp_note": "Renders complex scenes at 720p/1080p and reconstructs crisp 4K detail with sharp plate text.",
+      "prompt_phrase": "razor-sharp 4K upscaled rendering preserving crisp typography and fine fern blades",
+      "studio_use": "Fast 4K Hour Edition upscaling on Colab GPU"
+    },
+    {
+      "id": 103,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Self-Learning Evolutionary Material Search",
+      "formula": "Archive elite recipes -> mutate shader params -> score multi-frame metrics -> promote if delta > 0.01",
+      "shader_or_dsp_note": "Deterministic SQLite-backed autonomous visual polish loop with replay hash verification.",
+      "prompt_phrase": "self-improving procedural shaders continuously converging toward cinema exposure & contrast",
+      "studio_use": "Directly lifted from ~/Neural-Scene-Lab/iterate.mjs!"
+    },
+    {
+      "id": 104,
+      "domain": "Neural Rendering & Models-as-Shaders",
+      "term": "Fourier Feature Positional Encoding",
+      "formula": "gamma(p) = [sin(2*pi*B*p), cos(2*pi*B*p)], B ~ N(0, sigma^2)",
+      "shader_or_dsp_note": "Overcomes MLP spectral bias so tiny coordinate nets learn sharp high-frequency text & water ripples.",
+      "prompt_phrase": "high-frequency neural coordinate textures capturing crisp micro-detail without blur",
+      "studio_use": "Colab SIREN/MLP neural texture training"
+    },
+    {
+      "id": 105,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Photogrammetry Hyperrealism (UE5 Nanite/Lumen)",
+      "formula": "Scanned 4K albedo/normal/roughness + physical sky + calibrated exposure + real lens imperfections",
+      "shader_or_dsp_note": "Never mix cartoon elements; ground every contact with wetness, micro-debris & optical DoF.",
+      "prompt_phrase": "photogrammetry scanned mossy boulders, crisp 4K PBR foliage, raw cinema documentary lighting",
+      "studio_use": "Fernwater V2, Willow Run, Low Beam, Rain Glass"
+    },
+    {
+      "id": 106,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Cel-Shaded Anime / Initial D Touge",
+      "formula": "band = floor(ndl * N) / N + Sobel(depth, normal) ink edge outlines + speed-line radial overlay",
+      "shader_or_dsp_note": "Quantized 3-step shadow ramps + crisp dark ink contours + stylized tire-smoke ribbons.",
+      "prompt_phrase": "Initial D touge cel-shaded anime drift, crisp black ink outlines, dramatic sunset shadow bands",
+      "studio_use": "biomes_and_physics.json cel_shaded_anime_drift"
+    },
+    {
+      "id": 107,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Sumi-e / High-Contrast Ink Manga Noir",
+      "formula": "Luminance threshold + Halftone Ben-Day screen dots + single crimson/amber accent isolation",
+      "shader_or_dsp_note": "Stark black-and-white ink brush strokes punctuated by beat-reactive glowing energy traces.",
+      "prompt_phrase": "stark high-contrast Japanese ink manga panels with pulsing crimson kinetic speed traces",
+      "studio_use": "Vespera — 1 hour.mp4 aesthetic"
+    },
+    {
+      "id": 108,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Retro Outrun / Synthwave Horizon",
+      "formula": "Perspective neon grid + striped solar disc + starfield Milky Way + warm amber analog cockpit dials",
+      "shader_or_dsp_note": "Cohesive 1980s nocturnal highway aesthetic with glowing orange dash gauges & deep indigo cosmos.",
+      "prompt_phrase": "1980s midnight synthwave interstate, glowing amber analog speedometer, Andromeda night sky",
+      "studio_use": "Interstate — 1 hour.mp4"
+    },
+    {
+      "id": 109,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "VHS Analog Camcorder / 1990s Drift Tape",
+      "formula": "4:3 aspect + YIQ chroma subsampling blur + head-switching noise bar + handheld gyro jitter + OSD timestamp",
+      "shader_or_dsp_note": "Separate chroma lowpass (Y sharp, I/Q blurred horizontally) + subtle tracking wobble.",
+      "prompt_phrase": "1996 4:3 Hi8 camcorder drift track footage, subtle chroma bleed, handheld motorsport zoom",
+      "studio_use": "Tape Club planned 9th Hour Edition"
+    },
+    {
+      "id": 110,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "PS1 / Retro Low-Poly Affine Aesthetic",
+      "formula": "Snap clip-space vertices to 320x240 integer grid + 5-bit Bayer ordered color dithering",
+      "shader_or_dsp_note": "Deliberate retro vertex wobble and crisp 15-bit ordered Bayer dither patterns.",
+      "prompt_phrase": "nostalgic PS1 midnight ridge-racer low-poly aesthetic with crisp ordered Bayer dithering",
+      "studio_use": "Dedicated retro-gaming mix series"
+    },
+    {
+      "id": 111,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Cyberpunk Neo-Noir Wet Rain",
+      "formula": "High-contrast teal/cyan & magenta/sodium key lights + mirror wet streets + volumetric steam vents",
+      "shader_or_dsp_note": "Keep dark shadows deep (no milky lift) so neon puddles and brake lights pop cleanly.",
+      "prompt_phrase": "rain-drenched Tokyo neo-noir midnight expressway, mirror-wet asphalt, crisp neon reflections",
+      "studio_use": "Night Relay / Low Beam / Suzuka Rain Night"
+    },
+    {
+      "id": 112,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Bioluminescent Avatar / Studio Ghibli Nocturne",
+      "formula": "Cool moonlit cyan-indigo key + delicate emerald/gold biological glow accents reflecting on water",
+      "shader_or_dsp_note": "Subtle pulsing moss veins & drifting warm fireflies emerging only after twilight.",
+      "prompt_phrase": "enchanted moonlit forest creek with subtle bioluminescent emerald moss and drifting golden fireflies",
+      "studio_use": "Fernwater V2 Night phase"
+    },
+    {
+      "id": 113,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Early-2000s Direct Flash Street Photography",
+      "formula": "Hard on-axis camera flash falloff (1/d^2) + crisp specular highlights + deep black night background",
+      "shader_or_dsp_note": "Matches authentic underground rooftop JDM car meet snapshots.",
+      "prompt_phrase": "raw 2004 digital compact direct-flash rooftop car meet photography, harsh crisp flash reflection",
+      "studio_use": "Contact — 1 hour.mp4"
+    },
+    {
+      "id": 114,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Isometric Miniature Tilt-Shift Diorama",
+      "formula": "Narrow vertical focus band (linear tilt-shift blur) + orthographic/telephoto 200mm compression + saturated grade",
+      "shader_or_dsp_note": "Makes full race tracks or alpine waterfalls look like handcrafted living tabletop dioramas.",
+      "prompt_phrase": "telephoto tilt-shift miniature diorama of a glowing midnight raceway",
+      "studio_use": "Alternate camera/style series"
+    },
+    {
+      "id": 115,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Volumetric Sci-Fi Space Opera (Elite/No Man's Sky)",
+      "formula": "High-contrast starfield + lit planetary atmosphere limb + cockpit glass subtle reflection + warp dust",
+      "shader_or_dsp_note": "Deep vacuum blacks contrasted against bright sunlit planetary rings and nebula dust.",
+      "prompt_phrase": "deep-space explorer cockpit gliding past ringed amber gas giants and volumetric star nebulae",
+      "studio_use": "biomes_and_physics.json deep_space_galaxy_explorer"
+    },
+    {
+      "id": 116,
+      "domain": "Video-Game & Cinema Visual Styles",
+      "term": "Clean Broadcast Motorsport Television",
+      "formula": "High-legibility geometric sans/mono HUD + live timing tower + vector minimap + dynamic TV director cuts",
+      "shader_or_dsp_note": "Strict visual hierarchy: dark 85% translucent panels, crisp color-coded telemetry, zero screen clutter.",
+      "prompt_phrase": "F1/NASCAR live TV broadcast graphics, crisp telemetry HUD, animated track minimap, telephoto apex pan",
+      "studio_use": "racing/race_studio.html & Racing_HUD_Minimap_Proof.mp4"
+    },
+    {
+      "id": 117,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "EBU R128 Integrated Loudness (LUFS)",
+      "formula": "L_K = -0.691 + 10 * log10(sum_c G_c * z_c) after K-weighting pre-filter & -70/-10 LU gating",
+      "shader_or_dsp_note": "Two-pass FFmpeg loudnorm hits exact -14.0 LUFS streaming target with -1.0 dBTP headroom.",
+      "prompt_phrase": "mastered streaming-ready -14 LUFS punchy stereo audio with zero clipping",
+      "studio_use": "music_engine/phonk_layers.py & race_audio.py"
+    },
+    {
+      "id": 118,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "TR-808 Inharmonic Cowbell Synthesis",
+      "formula": "x(t) = BP_Q(sign(sin(2*pi*f*t)) + sign(sin(2*pi*1.4815*f*t))) * (a*e^(-t/t1) + b*e^(-t/t2))",
+      "shader_or_dsp_note": "Exact 540:800 Hz (~1.4815x) square-wave ratio through resonant bandpass gives authentic drift phonk bite.",
+      "prompt_phrase": "iconic metallic Memphis TR-808 drift cowbell melody with hypnotic Phrygian hook",
+      "studio_use": "music_engine/phonk_layers.py Layer 2"
+    },
+    {
+      "id": 119,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "Split-Band Distorted 808 Sub-Bass",
+      "formula": "y = LP_115(sin(phi(t))) + g * BP_{105..920}(tanh(drive * sin(phi(t)) + asym_bias))",
+      "shader_or_dsp_note": "Preserves rock-solid mono fundamental sub while saturating upper harmonics to cut on laptop speakers.",
+      "prompt_phrase": "chest-rattling distorted 808 sub-bass with smooth portamento glides and tight mono low-end",
+      "studio_use": "music_engine/phonk_layers.py Layer 1"
+    },
+    {
+      "id": 120,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "Parallel Formant Vocal-Chop Synthesis",
+      "formula": "y(t) = sum_{k=1}^3 BP(saw(f0), F_k, Q=5.5) * A_k, F_k = vowel formant freqs (e.g. ah: 730/1090/2440 Hz)",
+      "shader_or_dsp_note": "Generates rhythmic chopped Memphis-style vocal chants completely copyright-free in pure DSP.",
+      "prompt_phrase": "chopped rhythmic lo-fi tape vocal-formant chants layered behind dark phonk drums",
+      "studio_use": "music_engine/phonk_layers.py Layer 4"
+    },
+    {
+      "id": 121,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "Kick-Triggered Sidechain Ducking Envelope",
+      "formula": "g_sc(t) = 1 - depth * exp(-(t - t_kick) / tau_rel) with 3ms click-free attack ramp",
+      "shader_or_dsp_note": "Carves space around every kick transient while imparting infectious rhythmic pump to pads & 808s.",
+      "prompt_phrase": "tight rhythmic sidechain pump breathing in lockstep with punchy trap kicks",
+      "studio_use": "music_engine/phonk_layers.py Layer 5 master bus"
+    },
+    {
+      "id": 122,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "Mid/Side Frequency-Split Stereo Widening",
+      "formula": "M = (L+R)/2, S = width*(L-R)/2 for f > 120 Hz; S = 0 for f <= 120 Hz (mono sub lock)",
+      "shader_or_dsp_note": "Creates expansive immersive headphones width without phase-cancelling sub-bass on club systems.",
+      "prompt_phrase": "expansive lush wide stereo soundstage anchored by razor-tight centered sub-bass",
+      "studio_use": "music_engine/phonk_layers.py Layer 5"
+    },
+    {
+      "id": 123,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "Spectral Flux Onset & Autocorrelation BPM",
+      "formula": "SF(t) = sum_k max(0, |X(t,k)| - |X(t-1,k)|); BPM = 60 * fps / argmax_lag Autocorr(SF)",
+      "shader_or_dsp_note": "Extracts tempo, kick/hat density, and sub-bass envelope directly from reference tracks.",
+      "prompt_phrase": "reference-mirrored tempo, bass drive, and drum energy synced tightly to target groove",
+      "studio_use": "music_engine/analyze_reference.py"
+    },
+    {
+      "id": 124,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "Flat-Plane vs Cross-Plane V8 Firing Synthesis",
+      "formula": "f_fire = (RPM/60)*4; Flat-plane Ferrari emphasizes 1x/1.5x/2x/3x; Cross-plane NASCAR adds 0.75x rumble",
+      "shader_or_dsp_note": "Continuous phase-integrated additive harmonics keyed directly to frame-accurate car RPM telemetry.",
+      "prompt_phrase": "screaming 8,850 RPM flat-plane Ferrari V8 battling rumbling American NASCAR Cup V8 thunder",
+      "studio_use": "racing/race_audio.py telemetry engine synth"
+    },
+    {
+      "id": 125,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "Doppler Pitch Shift & Stereo Pass Panning",
+      "formula": "f_obs = f_src * c / (c + v_rel); equal-power stereo pan = (cos(theta), sin(theta))",
+      "shader_or_dsp_note": "Passing race cars sweep pitch down and pan seamlessly across stereo speakers during overtakes.",
+      "prompt_phrase": "visceral high-speed Doppler roar sweeping left-to-right during wheel-to-wheel overtakes",
+      "studio_use": "racing/race_audio.py rival car pass"
+    },
+    {
+      "id": 126,
+      "domain": "Audio-Reactive & Motorsport Craft",
+      "term": "Speed-Sensitive Dynamic Camera FOV",
+      "formula": "FOV(v) = FOV_base + clamp((v_mph - v_ref) * k, 0, 14 deg)",
+      "shader_or_dsp_note": "Subtly widens perspective FOV down high-speed straights to amplify visceral sensation of 200 MPH.",
+      "prompt_phrase": "visceral speed-widening chase and bumper cameras surging down 200 MPH straights",
+      "studio_use": "racing/race_engine.js chase & bumper cameras"
+    }
+  ],
+  "cloud_workflows": {
+    "colab_cli": {
+      "invocation": "uvx --from google-colab-cli colab",
+      "config_path": "<HOME>/.config/colab-cli/settings.json",
+      "blueprints": [
+        {
+          "name": "SIREN Neural Texture-as-Model -> WebGL2 GLSL",
+          "gpu": "T4 / L4",
+          "pipeline": "Fit 3-layer SIREN MLP (width=32, omega_0=30) on 4K scanned creek rock / wet asphalt stack -> export float32 weights JSON -> evaluate inside Three.js fragment shader via mat4 uniforms.",
+          "command": "uvx --from google-colab-cli colab run scripts/train_siren_texture.py --gpu T4"
+        },
+        {
+          "name": "Learned Raytracing / Reflection Surrogate Distillation",
+          "gpu": "L4 / A100",
+          "pipeline": "Render 50K Cycles/OptiX view-dependent reflection rays -> distill 2-layer Fourier-encoded MLP surrogate -> replace expensive per-frame CubeCamera passes in film.js.",
+          "command": "uvx --from google-colab-cli colab run scripts/distill_reflection_surrogate.py --gpu L4"
+        },
+        {
+          "name": "ControlNet Depth+Normal Stylized Restyle & Cover Batch",
+          "gpu": "T4 / L4",
+          "pipeline": "Export depth & normal buffers from Three.js stage -> run SDXL/Flux + ControlNet depth/normal for cohesive anime/ink-manga/hyperreal frames and 4K skyboxes.",
+          "command": "uvx --from google-colab-cli colab run scripts/controlnet_restyle_batch.py --gpu T4"
+        }
+      ]
+    },
+    "kaggle_cli": {
+      "binary": "<WORKSPACE>/projects/agent-operations-blueprint-2026-11-14/.venv/bin/kaggle",
+      "account": "<YOUR_KAGGLE_USER>",
+      "proven_kernels": [
+        "<YOUR_KAGGLE_USER>/windscreen-coverage-study-1227-4k",
+        "<YOUR_KAGGLE_USER>/night-suites-synthesis-1227",
+        "<YOUR_KAGGLE_USER>/willow-current-hour-1227"
+      ],
+      "next_kernels": [
+        "<YOUR_KAGGLE_USER>/fernwater-v2-wind-turbulence-field-1227 (3D curl wind + 60-min D2Q9 flow)",
+        "<YOUR_KAGGLE_USER>/phonk-60min-multilayer-stems-1227 (batch 60-min drift_phonk, night_chillstep, rain_lofi)",
+        "<YOUR_KAGGLE_USER>/neural-brdf-compress-1227 (PyTorch T4 SIREN PBR channel compression)"
+      ]
+    }
+  },
+  "cross_project_unification_map": [
+    {
+      "project": "<WORKSPACE>/Neural-Scene-Lab",
+      "verified_assets": [
+        "Open.html (Fieldglass basalt/copper/ice neural channels)",
+        "effects/Open.html (Lightwell learned haze surrogate)",
+        "reconstruction/tidal-rotor.glb (110-mesh animated GLB)",
+        "iterate.mjs + runs/history.sqlite (deterministic evolutionary shader search)"
+      ],
+      "integration_into_phonk_studio": "Harvest iterate.mjs proxy scoring & deterministic replay harness to auto-tune Fernwater V2 & Racing lighting recipes; reuse Lightwell haze surrogate for midnight rain mist."
+    },
+    {
+      "project": "<WORKSPACE>/projects/teleion-generation",
+      "verified_assets": [
+        "lab/sweep.mjs",
+        "lab/pipeline.mjs",
+        "catalog.json (99 KB)",
+        "index.html"
+      ],
+      "integration_into_phonk_studio": "Feed linked vector contour fields into Vespera ink-manga visualizer & phonk neon overlay geometric emblems."
+    },
+    {
+      "project": "<WORKSPACE>/projects/generation-research-2026-12-27",
+      "verified_assets": [
+        "repositories.json (33 KB curated OSS generative repos)",
+        "index.html",
+        "experiment.py"
+      ],
+      "integration_into_phonk_studio": "Reference repository shortlist for Colab CLI GPU kernels (3DGS, SIREN, ControlNet, AudioCraft/DSP)."
+    },
+    {
+      "project": "<WORKSPACE>/projects/motion-lab-2026-11-08-studio",
+      "verified_assets": [
+        "Blender 5.2.2 LTS + Godot 4.7.2 + Panda3D runbooks",
+        "scenes/cinema_observatory/observatory.blend",
+        "refractor-instrument.glb",
+        "gallery.html"
+      ],
+      "integration_into_phonk_studio": "Reuse Blender Cycles offline reference shaders & observatory lighting rigs; cross-link screening galleries."
+    },
+    {
+      "project": "<WORKSPACE>/projects/teleion-research",
+      "verified_assets": [
+        "Creative-lab.html",
+        "RUNBOOK.md",
+        "discovery/",
+        "bit_search.py"
+      ],
+      "integration_into_phonk_studio": "Feed public technical findings & rendering studies (strictly public-safe — never private data!) into future cinema studies."
+    },
+    {
+      "project": "<WORKSPACE>/projects/game-rendering-lexicon",
+      "verified_assets": [
+        "build_lexicon.py",
+        "search.py"
+      ],
+      "integration_into_phonk_studio": "Directly sync GRAPHICS_SHADER_MATH_COMPENDIUM_120.json into the searchable rendering lexicon index."
+    },
+    {
+      "project": "<WORKSPACE>/projects/phonk-studio",
+      "verified_assets": [
+        "cinema/continuous/ (7 verified 1h MP4s + plate_gen.js + brook_v2.js + interstate.js)",
+        "music_engine/ (5-layer DSP + reference analyzer)",
+        "racing/ (race_studio.html + 4 tracks + narrated HUD/minimap)"
+      ],
+      "integration_into_phonk_studio": "Central cinema production hub uniting procedural 3D, fluid sim, neural shaders, motorsport HUD, and multi-layer audio."
+    }
+  ]
+}

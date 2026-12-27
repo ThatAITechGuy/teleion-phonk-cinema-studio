@@ -1,0 +1,1143 @@
+{
+  "schema_version": "2.0",
+  "worlds_count": 12,
+  "physics_count": 8,
+  "postfx_count": 10,
+  "recipes_count": 24,
+  "worlds": {
+    "rain_highway": {
+      "id": "rain_highway",
+      "name": "Rain Highway",
+      "subtitle": "Wangan Midnight Wet Expressway",
+      "sky_top": "#040814",
+      "sky_horizon": "#152a48",
+      "fog_color": "#0d1b30",
+      "fog_density": 0.0062,
+      "road_color": "#121620",
+      "accent_color": "#00e5ff",
+      "accent_alt": "#ff9e2c",
+      "sun_color": "#7fb7ff",
+      "sun_pos": [
+        0.55,
+        0.24
+      ],
+      "ambient": 0.65,
+      "theme": "highway_night",
+      "bank_scale": 0.16,
+      "elev_scale": 0.35
+    },
+    "fernwater_bioluminescent_creek": {
+      "id": "fernwater_bioluminescent_creek",
+      "name": "Fernwater Bioluminescent Creek",
+      "subtitle": "Luminous Forest Glen & Glowing Stream",
+      "sky_top": "#031217",
+      "sky_horizon": "#0d3d42",
+      "fog_color": "#08292e",
+      "fog_density": 0.0072,
+      "road_color": "#0b3d46",
+      "accent_color": "#28ffcb",
+      "accent_alt": "#7aff6e",
+      "sun_color": "#5fffe0",
+      "sun_pos": [
+        0.52,
+        0.28
+      ],
+      "ambient": 0.85,
+      "theme": "fernwater_creek",
+      "bank_scale": 0.12,
+      "elev_scale": 0.45
+    },
+    "daytona_banked_oval": {
+      "id": "daytona_banked_oval",
+      "name": "Daytona Banked Oval",
+      "subtitle": "31\u00b0 High-Banked Superspeedway Pack",
+      "sky_top": "#12428c",
+      "sky_horizon": "#f5be78",
+      "fog_color": "#d4ae84",
+      "fog_density": 0.0022,
+      "road_color": "#2b3038",
+      "accent_color": "#ffbf1f",
+      "accent_alt": "#1d4ed8",
+      "sun_color": "#ffe8ba",
+      "sun_pos": [
+        0.72,
+        0.22
+      ],
+      "ambient": 1.15,
+      "theme": "daytona_oval",
+      "bank_scale": 0.68,
+      "elev_scale": 0.2
+    },
+    "monza_sunset_gp": {
+      "id": "monza_sunset_gp",
+      "name": "Monza Sunset GP",
+      "subtitle": "Temple of Speed \u00b7 Amber Golden Hour",
+      "sky_top": "#2b163d",
+      "sky_horizon": "#ff6e30",
+      "fog_color": "#c95838",
+      "fog_density": 0.0032,
+      "road_color": "#25262d",
+      "accent_color": "#ef1a2d",
+      "accent_alt": "#ffffff",
+      "sun_color": "#ff9d47",
+      "sun_pos": [
+        0.5,
+        0.3
+      ],
+      "ambient": 1.05,
+      "theme": "monza_sunset",
+      "bank_scale": 0.14,
+      "elev_scale": 0.25
+    },
+    "suzuka_midnight_storm": {
+      "id": "suzuka_midnight_storm",
+      "name": "Suzuka Midnight Storm",
+      "subtitle": "Torrential Downpour \u00b7 Ferris Wheel & Lightning",
+      "sky_top": "#040611",
+      "sky_horizon": "#1c234a",
+      "fog_color": "#111730",
+      "fog_density": 0.0068,
+      "road_color": "#10141e",
+      "accent_color": "#ff2558",
+      "accent_alt": "#3b82f6",
+      "sun_color": "#a8c7ff",
+      "sun_pos": [
+        0.64,
+        0.2
+      ],
+      "ambient": 0.62,
+      "theme": "suzuka_storm",
+      "bank_scale": 0.18,
+      "elev_scale": 0.5
+    },
+    "alpine_snow_pass": {
+      "id": "alpine_snow_pass",
+      "name": "Alpine Snow Pass",
+      "subtitle": "High-Altitude Blizzard \u00b7 Frosted Peaks",
+      "sky_top": "#1c3354",
+      "sky_horizon": "#c5dcf2",
+      "fog_color": "#b4cde6",
+      "fog_density": 0.0052,
+      "road_color": "#45566b",
+      "accent_color": "#ff6b1a",
+      "accent_alt": "#8ce8ff",
+      "sun_color": "#e8f6ff",
+      "sun_pos": [
+        0.32,
+        0.24
+      ],
+      "ambient": 1.25,
+      "theme": "alpine_snow",
+      "bank_scale": 0.2,
+      "elev_scale": 0.95
+    },
+    "volcanic_basalt_canyon": {
+      "id": "volcanic_basalt_canyon",
+      "name": "Volcanic Basalt Canyon",
+      "subtitle": "Hexagonal Basalt Spires & Molten Magma",
+      "sky_top": "#170404",
+      "sky_horizon": "#a8240c",
+      "fog_color": "#591308",
+      "fog_density": 0.0036,
+      "road_color": "#1d181a",
+      "accent_color": "#ff5900",
+      "accent_alt": "#ffcf24",
+      "sun_color": "#ff6a1a",
+      "sun_pos": [
+        0.48,
+        0.26
+      ],
+      "ambient": 0.8,
+      "theme": "volcanic_canyon",
+      "bank_scale": 0.22,
+      "elev_scale": 0.72
+    },
+    "deep_ocean_trench": {
+      "id": "deep_ocean_trench",
+      "name": "Deep Ocean Trench",
+      "subtitle": "Hadal Abyss \u00b7 Bioluminescent Jellyfish & Vents",
+      "sky_top": "#010814",
+      "sky_horizon": "#063a5c",
+      "fog_color": "#042642",
+      "fog_density": 0.0082,
+      "road_color": "#082940",
+      "accent_color": "#00f0ff",
+      "accent_alt": "#a855f7",
+      "sun_color": "#38e8ff",
+      "sun_pos": [
+        0.5,
+        0.16
+      ],
+      "ambient": 0.78,
+      "theme": "ocean_trench",
+      "bank_scale": 0.18,
+      "elev_scale": 0.6
+    },
+    "tropical_neon_lagoon": {
+      "id": "tropical_neon_lagoon",
+      "name": "Tropical Neon Lagoon",
+      "subtitle": "Turquoise Surf \u00b7 Palm Silhouettes & Outrun Dusk",
+      "sky_top": "#210b42",
+      "sky_horizon": "#ff3b9a",
+      "fog_color": "#611b6e",
+      "fog_density": 0.0038,
+      "road_color": "#192638",
+      "accent_color": "#00ffd5",
+      "accent_alt": "#ff2ea6",
+      "sun_color": "#ff73b8",
+      "sun_pos": [
+        0.5,
+        0.27
+      ],
+      "ambient": 1.0,
+      "theme": "tropical_lagoon",
+      "bank_scale": 0.14,
+      "elev_scale": 0.22
+    },
+    "orbital_ring_galaxy": {
+      "id": "orbital_ring_galaxy",
+      "name": "Orbital Ring Galaxy",
+      "subtitle": "Halo Road \u00b7 Ringed Gas Giant & Starfield",
+      "sky_top": "#02020a",
+      "sky_horizon": "#1a0d38",
+      "fog_color": "#09061a",
+      "fog_density": 0.002,
+      "road_color": "#121a36",
+      "accent_color": "#45e9ff",
+      "accent_alt": "#c084fc",
+      "sun_color": "#f3d19c",
+      "sun_pos": [
+        0.56,
+        0.23
+      ],
+      "ambient": 0.9,
+      "theme": "orbital_galaxy",
+      "bank_scale": 0.35,
+      "elev_scale": 0.85
+    },
+    "desert_solar_dunes": {
+      "id": "desert_solar_dunes",
+      "name": "Desert Solar Dunes",
+      "subtitle": "Sculpted Ochre Erg & Solar Concentrator Towers",
+      "sky_top": "#2e4873",
+      "sky_horizon": "#f7a440",
+      "fog_color": "#d98e46",
+      "fog_density": 0.0036,
+      "road_color": "#3d2f25",
+      "accent_color": "#ffcf33",
+      "accent_alt": "#ff5e1a",
+      "sun_color": "#fff0b3",
+      "sun_pos": [
+        0.66,
+        0.22
+      ],
+      "ambient": 1.22,
+      "theme": "desert_dunes",
+      "bank_scale": 0.18,
+      "elev_scale": 0.55
+    },
+    "foggy_cyberpunk_underpass": {
+      "id": "foggy_cyberpunk_underpass",
+      "name": "Foggy Cyberpunk Underpass",
+      "subtitle": "Brutalist Concrete Viaduct & Neon Billboards",
+      "sky_top": "#060412",
+      "sky_horizon": "#2e0d42",
+      "fog_color": "#1d0b30",
+      "fog_density": 0.0085,
+      "road_color": "#14141d",
+      "accent_color": "#ff1e8e",
+      "accent_alt": "#00f6ff",
+      "sun_color": "#ff42b3",
+      "sun_pos": [
+        0.5,
+        0.34
+      ],
+      "ambient": 0.72,
+      "theme": "cyberpunk_underpass",
+      "bank_scale": 0.1,
+      "elev_scale": 0.15
+    }
+  },
+  "physics": {
+    "earth_1g": {
+      "id": "earth_1g",
+      "name": "Standard Earth 1G",
+      "gravity_mps2": 9.81,
+      "downforce_g": 1.0,
+      "tire_grip": 0.96,
+      "restitution": 0.18,
+      "fluid_drag": 0.28,
+      "crosswind_mps": 0.0,
+      "time_scale": 1.0,
+      "drift_slip_deg": 4.0,
+      "hop_amp_m": 0.06,
+      "visual_cue": "clean_grounded"
+    },
+    "lunar_016g": {
+      "id": "lunar_016g",
+      "name": "Low-G Lunar 0.16G",
+      "gravity_mps2": 1.62,
+      "downforce_g": 0.15,
+      "tire_grip": 0.54,
+      "restitution": 0.45,
+      "fluid_drag": 0.02,
+      "crosswind_mps": 0.0,
+      "time_scale": 0.82,
+      "drift_slip_deg": 12.0,
+      "hop_amp_m": 1.45,
+      "visual_cue": "lunar_float_arc"
+    },
+    "high_downforce_25g": {
+      "id": "high_downforce_25g",
+      "name": "High-Downforce Aero 2.5G",
+      "gravity_mps2": 9.81,
+      "downforce_g": 2.5,
+      "tire_grip": 1.38,
+      "restitution": 0.08,
+      "fluid_drag": 0.36,
+      "crosswind_mps": 0.0,
+      "time_scale": 1.24,
+      "drift_slip_deg": 2.0,
+      "hop_amp_m": 0.02,
+      "visual_cue": "aero_vortex_ribbons"
+    },
+    "black_ice_hydroplane": {
+      "id": "black_ice_hydroplane",
+      "name": "Black-Ice Hydroplane",
+      "gravity_mps2": 9.81,
+      "downforce_g": 0.72,
+      "tire_grip": 0.22,
+      "restitution": 0.15,
+      "fluid_drag": 0.14,
+      "crosswind_mps": 4.0,
+      "time_scale": 1.0,
+      "drift_slip_deg": 32.0,
+      "hop_amp_m": 0.05,
+      "visual_cue": "ice_drift_skid"
+    },
+    "high_elasticity_bounce": {
+      "id": "high_elasticity_bounce",
+      "name": "High-Elasticity Bounce",
+      "gravity_mps2": 9.81,
+      "downforce_g": 0.65,
+      "tire_grip": 0.85,
+      "restitution": 0.92,
+      "fluid_drag": 0.22,
+      "crosswind_mps": 0.0,
+      "time_scale": 1.05,
+      "drift_slip_deg": 7.0,
+      "hop_amp_m": 1.15,
+      "visual_cue": "elastic_shock_rings"
+    },
+    "non_newtonian_drag": {
+      "id": "non_newtonian_drag",
+      "name": "Non-Newtonian Fluid Drag",
+      "gravity_mps2": 9.81,
+      "downforce_g": 1.15,
+      "tire_grip": 0.78,
+      "restitution": 0.24,
+      "fluid_drag": 1.85,
+      "crosswind_mps": 0.0,
+      "time_scale": 0.88,
+      "drift_slip_deg": 10.0,
+      "hop_amp_m": 0.18,
+      "visual_cue": "viscous_wake_ripples"
+    },
+    "crosswind_shear_gusts": {
+      "id": "crosswind_shear_gusts",
+      "name": "Crosswind Shear Gusts",
+      "gravity_mps2": 9.81,
+      "downforce_g": 0.95,
+      "tire_grip": 0.8,
+      "restitution": 0.2,
+      "fluid_drag": 0.44,
+      "crosswind_mps": 24.5,
+      "time_scale": 1.02,
+      "drift_slip_deg": 18.0,
+      "hop_amp_m": 0.14,
+      "visual_cue": "crosswind_streaks"
+    },
+    "bullet_time_035x": {
+      "id": "bullet_time_035x",
+      "name": "Bullet-Time 0.35x Dilation",
+      "gravity_mps2": 9.81,
+      "downforce_g": 1.45,
+      "tire_grip": 1.05,
+      "restitution": 0.28,
+      "fluid_drag": 0.25,
+      "crosswind_mps": 0.0,
+      "time_scale": 0.35,
+      "drift_slip_deg": 15.0,
+      "hop_amp_m": 0.38,
+      "visual_cue": "bullet_time_shockwaves"
+    }
+  },
+  "postfx": {
+    "wet_reflections": {
+      "id": "wet_reflections",
+      "name": "Wet Reflections",
+      "category": "Surface / Specular",
+      "default_strength": 0.68
+    },
+    "rain_streak_particles": {
+      "id": "rain_streak_particles",
+      "name": "Rain Streak Particles",
+      "category": "Weather / Particles",
+      "default_strength": 0.72
+    },
+    "bloom_halation": {
+      "id": "bloom_halation",
+      "name": "Bloom Halation",
+      "category": "Optics / Glow",
+      "default_strength": 0.62
+    },
+    "chromatic_speed_split": {
+      "id": "chromatic_speed_split",
+      "name": "Chromatic Speed Split",
+      "category": "Lens / Speed",
+      "default_strength": 0.55
+    },
+    "vhs_scanlines": {
+      "id": "vhs_scanlines",
+      "name": "VHS Scanlines",
+      "category": "Retro / Analog",
+      "default_strength": 0.58
+    },
+    "neon_edge_sobel": {
+      "id": "neon_edge_sobel",
+      "name": "Neon Edge Sobel",
+      "category": "Shader / Stylize",
+      "default_strength": 0.55
+    },
+    "thermal_vision": {
+      "id": "thermal_vision",
+      "name": "Thermal Vision",
+      "category": "Shader / FLIR",
+      "default_strength": 0.78
+    },
+    "volumetric_god_rays": {
+      "id": "volumetric_god_rays",
+      "name": "Volumetric God-Rays",
+      "category": "Atmosphere / Light",
+      "default_strength": 0.65
+    },
+    "telemetry_race_hud": {
+      "id": "telemetry_race_hud",
+      "name": "Telemetry Race HUD",
+      "category": "Broadcast HUD",
+      "default_strength": 1.0
+    },
+    "animated_track_minimap": {
+      "id": "animated_track_minimap",
+      "name": "Animated Track Minimap",
+      "category": "Broadcast HUD",
+      "default_strength": 1.0
+    }
+  },
+  "recipes": [
+    {
+      "id": "hero_01_rain_highway",
+      "title": "Rain Highway \u00b7 Standard Earth 1G",
+      "world_id": "rain_highway",
+      "physics_id": "earth_1g",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        },
+        {
+          "id": "rain_streak_particles",
+          "enabled": true,
+          "strength": 0.72
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        },
+        {
+          "id": "animated_track_minimap",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261201
+    },
+    {
+      "id": "hero_02_fernwater_creek",
+      "title": "Fernwater Bioluminescent Creek \u00b7 Non-Newtonian Fluid Drag",
+      "world_id": "fernwater_bioluminescent_creek",
+      "physics_id": "non_newtonian_drag",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        }
+      ],
+      "seed": 20261202
+    },
+    {
+      "id": "hero_03_daytona_oval",
+      "title": "Daytona Banked Oval \u00b7 High-Downforce Aero 2.5G",
+      "world_id": "daytona_banked_oval",
+      "physics_id": "high_downforce_25g",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        },
+        {
+          "id": "animated_track_minimap",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261203
+    },
+    {
+      "id": "hero_04_monza_sunset",
+      "title": "Monza Sunset GP \u00b7 Standard Earth 1G",
+      "world_id": "monza_sunset_gp",
+      "physics_id": "earth_1g",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        },
+        {
+          "id": "animated_track_minimap",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261204
+    },
+    {
+      "id": "hero_05_suzuka_storm",
+      "title": "Suzuka Midnight Storm \u00b7 Black-Ice Hydroplane",
+      "world_id": "suzuka_midnight_storm",
+      "physics_id": "black_ice_hydroplane",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        },
+        {
+          "id": "rain_streak_particles",
+          "enabled": true,
+          "strength": 0.72
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261205
+    },
+    {
+      "id": "hero_06_alpine_snow",
+      "title": "Alpine Snow Pass \u00b7 Crosswind Shear Gusts",
+      "world_id": "alpine_snow_pass",
+      "physics_id": "crosswind_shear_gusts",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "rain_streak_particles",
+          "enabled": true,
+          "strength": 0.72
+        },
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "animated_track_minimap",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261206
+    },
+    {
+      "id": "hero_07_volcanic_canyon",
+      "title": "Volcanic Basalt Canyon \u00b7 Bullet-Time 0.35x Dilation",
+      "world_id": "volcanic_basalt_canyon",
+      "physics_id": "bullet_time_035x",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        }
+      ],
+      "seed": 20261207
+    },
+    {
+      "id": "hero_08_ocean_trench",
+      "title": "Deep Ocean Trench \u00b7 Non-Newtonian Fluid Drag",
+      "world_id": "deep_ocean_trench",
+      "physics_id": "non_newtonian_drag",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        }
+      ],
+      "seed": 20261208
+    },
+    {
+      "id": "hero_09_tropical_lagoon",
+      "title": "Tropical Neon Lagoon \u00b7 High-Elasticity Bounce",
+      "world_id": "tropical_neon_lagoon",
+      "physics_id": "high_elasticity_bounce",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "vhs_scanlines",
+          "enabled": true,
+          "strength": 0.58
+        }
+      ],
+      "seed": 20261209
+    },
+    {
+      "id": "hero_10_orbital_galaxy",
+      "title": "Orbital Ring Galaxy \u00b7 Low-G Lunar 0.16G",
+      "world_id": "orbital_ring_galaxy",
+      "physics_id": "lunar_016g",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "animated_track_minimap",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261210
+    },
+    {
+      "id": "hero_11_desert_dunes",
+      "title": "Desert Solar Dunes \u00b7 Crosswind Shear Gusts",
+      "world_id": "desert_solar_dunes",
+      "physics_id": "crosswind_shear_gusts",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261211
+    },
+    {
+      "id": "hero_12_cyberpunk_underpass",
+      "title": "Foggy Cyberpunk Underpass \u00b7 Bullet-Time 0.35x Dilation",
+      "world_id": "foggy_cyberpunk_underpass",
+      "physics_id": "bullet_time_035x",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "neon_edge_sobel",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "vhs_scanlines",
+          "enabled": true,
+          "strength": 0.58
+        }
+      ],
+      "seed": 20261212
+    },
+    {
+      "id": "mash_13_lunar_daytona",
+      "title": "Daytona Banked Oval \u00b7 Low-G Lunar 0.16G",
+      "world_id": "daytona_banked_oval",
+      "physics_id": "lunar_016g",
+      "camera_mode": "HELICAM",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        },
+        {
+          "id": "animated_track_minimap",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261213
+    },
+    {
+      "id": "mash_14_thermal_cyberpunk",
+      "title": "Foggy Cyberpunk Underpass \u00b7 High-Downforce Aero 2.5G",
+      "world_id": "foggy_cyberpunk_underpass",
+      "physics_id": "high_downforce_25g",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "thermal_vision",
+          "enabled": true,
+          "strength": 0.78
+        },
+        {
+          "id": "neon_edge_sobel",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261214
+    },
+    {
+      "id": "mash_15_vhs_wangan_1994",
+      "title": "Rain Highway \u00b7 Black-Ice Hydroplane",
+      "world_id": "rain_highway",
+      "physics_id": "black_ice_hydroplane",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        },
+        {
+          "id": "rain_streak_particles",
+          "enabled": true,
+          "strength": 0.72
+        },
+        {
+          "id": "vhs_scanlines",
+          "enabled": true,
+          "strength": 0.58
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        }
+      ],
+      "seed": 20261215
+    },
+    {
+      "id": "mash_16_sobel_suzuka_anime",
+      "title": "Suzuka Midnight Storm \u00b7 High-Downforce Aero 2.5G",
+      "world_id": "suzuka_midnight_storm",
+      "physics_id": "high_downforce_25g",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "neon_edge_sobel",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "rain_streak_particles",
+          "enabled": true,
+          "strength": 0.72
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "animated_track_minimap",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261216
+    },
+    {
+      "id": "mash_17_elastic_orbital",
+      "title": "Orbital Ring Galaxy \u00b7 High-Elasticity Bounce",
+      "world_id": "orbital_ring_galaxy",
+      "physics_id": "high_elasticity_bounce",
+      "camera_mode": "ORBIT",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "neon_edge_sobel",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        }
+      ],
+      "seed": 20261217
+    },
+    {
+      "id": "mash_18_thermal_volcano",
+      "title": "Volcanic Basalt Canyon \u00b7 Crosswind Shear Gusts",
+      "world_id": "volcanic_basalt_canyon",
+      "physics_id": "crosswind_shear_gusts",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "thermal_vision",
+          "enabled": true,
+          "strength": 0.78
+        },
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261218
+    },
+    {
+      "id": "mash_19_bullettime_monza",
+      "title": "Monza Sunset GP \u00b7 Bullet-Time 0.35x Dilation",
+      "world_id": "monza_sunset_gp",
+      "physics_id": "bullet_time_035x",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261219
+    },
+    {
+      "id": "mash_20_ice_desert_dunes",
+      "title": "Desert Solar Dunes \u00b7 Black-Ice Hydroplane",
+      "world_id": "desert_solar_dunes",
+      "physics_id": "black_ice_hydroplane",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "vhs_scanlines",
+          "enabled": true,
+          "strength": 0.58
+        },
+        {
+          "id": "animated_track_minimap",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261220
+    },
+    {
+      "id": "mash_21_lunar_ocean_trench",
+      "title": "Deep Ocean Trench \u00b7 Low-G Lunar 0.16G",
+      "world_id": "deep_ocean_trench",
+      "physics_id": "lunar_016g",
+      "camera_mode": "ORBIT",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "neon_edge_sobel",
+          "enabled": true,
+          "strength": 0.55
+        }
+      ],
+      "seed": 20261221
+    },
+    {
+      "id": "mash_22_aero_fernwater",
+      "title": "Fernwater Bioluminescent Creek \u00b7 High-Downforce Aero 2.5G",
+      "world_id": "fernwater_bioluminescent_creek",
+      "physics_id": "high_downforce_25g",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        },
+        {
+          "id": "volumetric_god_rays",
+          "enabled": true,
+          "strength": 0.65
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261222
+    },
+    {
+      "id": "mash_23_bullettime_alpine",
+      "title": "Alpine Snow Pass \u00b7 Bullet-Time 0.35x Dilation",
+      "world_id": "alpine_snow_pass",
+      "physics_id": "bullet_time_035x",
+      "camera_mode": "LOW_HERO",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "rain_streak_particles",
+          "enabled": true,
+          "strength": 0.72
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "chromatic_speed_split",
+          "enabled": true,
+          "strength": 0.55
+        },
+        {
+          "id": "telemetry_race_hud",
+          "enabled": true,
+          "strength": 1.0
+        }
+      ],
+      "seed": 20261223
+    },
+    {
+      "id": "mash_24_outrun_lagoon_vhs",
+      "title": "Tropical Neon Lagoon \u00b7 Non-Newtonian Fluid Drag",
+      "world_id": "tropical_neon_lagoon",
+      "physics_id": "non_newtonian_drag",
+      "camera_mode": "CHASE",
+      "speed_multiplier": 1.0,
+      "postfx_stack": [
+        {
+          "id": "wet_reflections",
+          "enabled": true,
+          "strength": 0.68
+        },
+        {
+          "id": "bloom_halation",
+          "enabled": true,
+          "strength": 0.62
+        },
+        {
+          "id": "vhs_scanlines",
+          "enabled": true,
+          "strength": 0.58
+        },
+        {
+          "id": "neon_edge_sobel",
+          "enabled": true,
+          "strength": 0.55
+        }
+      ],
+      "seed": 20261224
+    }
+  ]
+}

@@ -1,0 +1,1411 @@
+{
+  "schema_version": "2.0",
+  "engine": "composable_audio_dag.py",
+  "target_lufs": -14.0,
+  "true_peak_db": -1.0,
+  "fx_catalog": [
+    "tape_saturation",
+    "bitcrush_12bit",
+    "wow_flutter_vhs",
+    "half_time_warp",
+    "cavern_reverb",
+    "chorus_drift",
+    "formant_chop_gate",
+    "sub_harmonic_exciter",
+    "sidechain_duck",
+    "rain_vinyl_foley",
+    "eq_tilt_dark",
+    "haas_stereo_wide"
+  ],
+  "presets": {
+    "drift_phonk": {
+      "id": "drift_phonk",
+      "title": "Drift Phonk — Midnight Expressway",
+      "genre": "drift_phonk",
+      "mood": "nocturnal_adrenaline",
+      "bpm": 138.0,
+      "swing": 0.04,
+      "key_root_midi": 42,
+      "scale_intervals": [0, 1, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.96,
+          "muted": false,
+          "synth": {"style": "distorted_808", "drive": 3.4, "sub_gain": 0.92, "mid_harmonics": 0.58, "glide_ms": 58.0, "pitch_drop_st": 18.0, "decay_s": 0.68, "pattern_style": "drift_glide"},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.1, "asymmetry": 0.14, "tone_hz": 9500.0, "mix": 0.65}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.58, "release_ms": 135.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"instrument": "tr808_cowbell", "octave_shift": 24, "detune_ratio": 1.4815, "bandpass_q": 2.9, "delay_mix": 0.28, "delay_beats": 0.75, "motif_style": "drift_cowbell"},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.85, "asymmetry": 0.10, "tone_hz": 11500.0, "mix": 0.55}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 0.85, "lpf_hz": 4600.0, "predelay_ms": 12.0, "mix": 0.18}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.32, "release_ms": 140.0, "rate_beats": 1.0}}
+          ]
+        },
+        "drums": {
+          "gain": 1.0,
+          "muted": false,
+          "synth": {"kit": "memphis_trap", "hat_density": 0.92, "triplet_roll_prob": 0.55},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.5, "asymmetry": 0.08, "tone_hz": 14500.0, "mix": 0.45}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.78,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.48, "pad_gain": 0.34, "dark_bell_gain": 0.30, "pad_lpf_hz": 1850.0, "chord_progression": [[0, 3, 7], [1, 5, 8], [0, 3, 7], [10, 1, 5]]},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.6, "lpf_hz": 4200.0, "predelay_ms": 18.0, "mix": 0.36}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.42, "release_ms": 160.0, "rate_beats": 1.0}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.0, "vinyl_level": 0.05, "seed": 1001}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.65, "asymmetry": 0.10, "tone_hz": 16500.0, "mix": 0.72}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 5.5, "width": 1.28, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "brazilian_phonk": {
+      "id": "brazilian_phonk",
+      "title": "Brazilian Phonk — Mandelão Drift",
+      "genre": "brazilian_phonk",
+      "mood": "aggressive_club",
+      "bpm": 130.0,
+      "swing": 0.02,
+      "key_root_midi": 41,
+      "scale_intervals": [0, 1, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 1.08,
+          "muted": false,
+          "synth": {"style": "brazilian_funk_808", "drive": 4.4, "sub_gain": 0.96, "mid_harmonics": 0.76, "glide_ms": 38.0, "pitch_drop_st": 24.0, "decay_s": 0.54, "pattern_style": "mandelao"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.36, "air_mix": 0.14, "sub_hz": 92.0}},
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.9, "asymmetry": 0.22, "tone_hz": 8800.0, "mix": 0.78}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.64, "release_ms": 110.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.94,
+          "muted": false,
+          "synth": {"instrument": "brazilian_cowbell_brass", "octave_shift": 24, "detune_ratio": 1.495, "bandpass_q": 2.5, "delay_mix": 0.24, "delay_beats": 0.5, "motif_style": "brazilian_riff"},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 11.0, "downsample": 2, "mix": 0.34}},
+            {"type": "formant_chop_gate", "enabled": true, "params": {"rate_div": 8.0, "depth": 0.35, "vowel": 0, "mix": 0.28}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 0.75, "lpf_hz": 4400.0, "predelay_ms": 10.0, "mix": 0.16}}
+          ]
+        },
+        "drums": {
+          "gain": 1.05,
+          "muted": false,
+          "synth": {"kit": "brazilian_phonk_kit", "hat_density": 0.85, "triplet_roll_prob": 0.38},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.1, "asymmetry": 0.14, "tone_hz": 14000.0, "mix": 0.58}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.76,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.62, "pad_gain": 0.26, "dark_bell_gain": 0.24, "pad_lpf_hz": 1950.0, "chord_progression": [[0, 1, 7], [0, 3, 7], [1, 5, 8], [0, 1, 7]]},
+          "fx_chain": [
+            {"type": "formant_chop_gate", "enabled": true, "params": {"rate_div": 6.0, "depth": 0.58, "vowel": 1, "mix": 0.52}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.35, "lpf_hz": 3900.0, "predelay_ms": 14.0, "mix": 0.32}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.05, "asymmetry": 0.14, "tone_hz": 15800.0, "mix": 0.72}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 6.5, "width": 1.34, "mono_below_hz": 125.0}}
+        ]
+      }
+    },
+
+    "memphis_1994_tape": {
+      "id": "memphis_1994_tape",
+      "title": "Memphis 1994 Tape — Cassette Underground",
+      "genre": "memphis_1994_tape",
+      "mood": "gritty_occult_vintage",
+      "bpm": 122.0,
+      "swing": 0.10,
+      "key_root_midi": 39,
+      "scale_intervals": [0, 1, 3, 6, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.95,
+          "muted": false,
+          "synth": {"style": "distorted_808", "drive": 3.1, "sub_gain": 0.90, "mid_harmonics": 0.52, "glide_ms": 72.0, "pitch_drop_st": 16.0, "decay_s": 0.85, "pattern_style": "memphis_dark"},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 12.0, "downsample": 2, "mix": 0.45}},
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -4.2, "pivot_hz": 750.0, "lpf_hz": 4200.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.84,
+          "muted": false,
+          "synth": {"instrument": "memphis_dark_bell", "octave_shift": 24, "delay_mix": 0.36, "delay_beats": 0.75, "motif_style": "memphis_eerie"},
+          "fx_chain": [
+            {"type": "half_time_warp", "enabled": true, "params": {"loop_beats": 2.0, "lpf_hz": 2800.0, "mix": 0.42}},
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.62, "wow_depth_ms": 4.2, "flutter_hz": 7.5, "flutter_depth_ms": 0.95, "mix": 0.85}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.9, "lpf_hz": 3200.0, "predelay_ms": 20.0, "mix": 0.34}}
+          ]
+        },
+        "drums": {
+          "gain": 0.96,
+          "muted": false,
+          "synth": {"kit": "memphis_trap", "hat_density": 0.82, "triplet_roll_prob": 0.48},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 11.5, "downsample": 2, "mix": 0.58}},
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.2, "asymmetry": 0.16, "tone_hz": 9200.0, "mix": 0.72}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.68, "pad_gain": 0.36, "dark_bell_gain": 0.34, "pad_lpf_hz": 1600.0, "chord_progression": [[0, 3, 6], [1, 3, 7], [0, 3, 6], [10, 1, 6]]},
+          "fx_chain": [
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.55, "wow_depth_ms": 4.8, "flutter_hz": 6.4, "flutter_depth_ms": 1.1, "mix": 0.90}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.2, "lpf_hz": 3000.0, "predelay_ms": 22.0, "mix": 0.42}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.04, "vinyl_level": 0.16, "seed": 1994}},
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -4.6, "pivot_hz": 950.0, "lpf_hz": 8600.0}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.35, "asymmetry": 0.18, "tone_hz": 8800.0, "mix": 0.82}}
+        ]
+      }
+    },
+
+    "cyber_glitch_phonk": {
+      "id": "cyber_glitch_phonk",
+      "title": "Cyber Glitch Phonk — Bit-Crushed Overdrive",
+      "genre": "cyber_glitch_phonk",
+      "mood": "electric_futuristic",
+      "bpm": 144.0,
+      "swing": 0.02,
+      "key_root_midi": 43,
+      "scale_intervals": [0, 1, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.98,
+          "muted": false,
+          "synth": {"style": "distorted_808", "drive": 4.0, "sub_gain": 0.92, "mid_harmonics": 0.68, "glide_ms": 45.0, "pitch_drop_st": 20.0, "decay_s": 0.60, "pattern_style": "drift_glide"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.30, "air_mix": 0.28, "sub_hz": 95.0}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.60, "release_ms": 115.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"instrument": "cyber_glitch_arp", "octave_shift": 24, "delay_mix": 0.32, "delay_beats": 0.375, "motif_style": "cyber_arp16"},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 9.0, "downsample": 3, "mix": 0.62}},
+            {"type": "formant_chop_gate", "enabled": true, "params": {"rate_div": 8.0, "depth": 0.55, "vowel": 3, "mix": 0.48}},
+            {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 11.0, "width": 1.55, "mono_below_hz": 160.0}}
+          ]
+        },
+        "drums": {
+          "gain": 1.0,
+          "muted": false,
+          "synth": {"kit": "cyber_break", "hat_density": 0.90, "triplet_roll_prob": 0.52},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 11.0, "downsample": 2, "mix": 0.32}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.72,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.45, "pad_gain": 0.42, "dark_bell_gain": 0.25, "pad_lpf_hz": 2800.0, "chord_progression": [[0, 3, 7, 10], [8, 12, 15], [5, 8, 12], [7, 10, 14]]},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 1.1, "depth_ms": 8.0, "base_ms": 14.0, "mix": 0.55}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.8, "lpf_hz": 6800.0, "predelay_ms": 16.0, "mix": 0.35}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": 1.8, "pivot_hz": 1100.0, "lpf_hz": 17500.0}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.8, "asymmetry": 0.12, "tone_hz": 17500.0, "mix": 0.62}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 7.5, "width": 1.42, "mono_below_hz": 125.0}}
+        ]
+      }
+    },
+
+    "ambient_rain_phonk": {
+      "id": "ambient_rain_phonk",
+      "title": "Ambient Rain Phonk — Midnight Windshield",
+      "genre": "ambient_rain_phonk",
+      "mood": "melancholic_rain_nocturne",
+      "bpm": 116.0,
+      "swing": 0.06,
+      "key_root_midi": 40,
+      "scale_intervals": [0, 2, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"style": "warm_reese_sub", "drive": 1.9, "sub_gain": 0.92, "mid_harmonics": 0.38, "glide_ms": 120.0, "pitch_drop_st": 10.0, "decay_s": 1.55, "pattern_style": "reese_hold"},
+          "fx_chain": [
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -3.2, "pivot_hz": 600.0, "lpf_hz": 2600.0}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.44, "release_ms": 175.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.78,
+          "muted": false,
+          "synth": {"instrument": "tr808_cowbell", "octave_shift": 24, "detune_ratio": 1.4815, "bandpass_q": 2.4, "delay_mix": 0.46, "delay_beats": 0.75, "motif_style": "memphis_eerie"},
+          "fx_chain": [
+            {"type": "half_time_warp", "enabled": true, "params": {"loop_beats": 2.0, "lpf_hz": 3200.0, "mix": 0.52}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.8, "lpf_hz": 4200.0, "predelay_ms": 28.0, "mix": 0.56}},
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.45, "wow_depth_ms": 2.6, "flutter_hz": 5.2, "flutter_depth_ms": 0.45, "mix": 0.65}}
+          ]
+        },
+        "drums": {
+          "gain": 0.80,
+          "muted": false,
+          "synth": {"kit": "liquid_halftime", "hat_density": 0.55, "triplet_roll_prob": 0.22},
+          "fx_chain": [
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -2.4, "pivot_hz": 1200.0, "lpf_hz": 9800.0}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.5, "lpf_hz": 3800.0, "predelay_ms": 15.0, "mix": 0.22}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.94,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.42, "pad_gain": 0.72, "dark_bell_gain": 0.38, "pad_lpf_hz": 2000.0, "chord_progression": [[0, 3, 7, 14], [8, 12, 15, 19], [5, 8, 12, 17], [7, 10, 14, 17]]},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.42, "depth_ms": 8.5, "base_ms": 14.0, "mix": 0.50}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 3.2, "lpf_hz": 4400.0, "predelay_ms": 30.0, "mix": 0.58}},
+            {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.28, "vinyl_level": 0.08, "seed": 4040}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -2.8, "pivot_hz": 950.0, "lpf_hz": 12800.0}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.38, "asymmetry": 0.08, "tone_hz": 12800.0, "mix": 0.65}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 10.5, "width": 1.48, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "orchestral_phonk": {
+      "id": "orchestral_phonk",
+      "title": "Orchestral Phonk — Cathedral Strings & 808",
+      "genre": "orchestral_phonk",
+      "mood": "cinematic_epic_dark",
+      "bpm": 134.0,
+      "swing": 0.03,
+      "key_root_midi": 38,
+      "scale_intervals": [0, 2, 3, 5, 7, 8, 11],
+      "stems": {
+        "808_sub": {
+          "gain": 0.98,
+          "muted": false,
+          "synth": {"style": "orchestral_contrabass", "drive": 2.4, "sub_gain": 0.96, "mid_harmonics": 0.55, "glide_ms": 65.0, "pitch_drop_st": 14.0, "decay_s": 0.92, "pattern_style": "drift_glide"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.38, "air_mix": 0.10, "sub_hz": 88.0}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.54, "release_ms": 140.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.94,
+          "muted": false,
+          "synth": {"instrument": "orchestral_strings_brass", "octave_shift": 24, "delay_mix": 0.28, "delay_beats": 0.75, "motif_style": "orchestral_epic"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.48, "depth_ms": 6.5, "base_ms": 12.0, "mix": 0.42}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.6, "lpf_hz": 5800.0, "predelay_ms": 26.0, "mix": 0.48}},
+            {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 9.5, "width": 1.45, "mono_below_hz": 140.0}}
+          ]
+        },
+        "drums": {
+          "gain": 0.96,
+          "muted": false,
+          "synth": {"kit": "memphis_trap", "hat_density": 0.86, "triplet_roll_prob": 0.45},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.25, "lpf_hz": 4400.0, "predelay_ms": 16.0, "mix": 0.18}},
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.65, "asymmetry": 0.10, "tone_hz": 14500.0, "mix": 0.50}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.46, "pad_gain": 0.68, "dark_bell_gain": 0.42, "pad_lpf_hz": 2800.0, "chord_progression": [[0, 3, 7, 12], [8, 12, 15, 19], [5, 8, 12, 17], [7, 11, 14, 19]]},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 3.0, "lpf_hz": 5200.0, "predelay_ms": 32.0, "mix": 0.54}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.36, "release_ms": 155.0, "rate_beats": 1.0}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.55, "asymmetry": 0.08, "tone_hz": 16000.0, "mix": 0.62}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 8.0, "width": 1.38, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "phonk_cowbell_drill": {
+      "id": "phonk_cowbell_drill",
+      "title": "Phonk Cowbell Drill — Sliding 808 Nocturne",
+      "genre": "phonk_cowbell_drill",
+      "mood": "tense_street_adrenaline",
+      "bpm": 142.0,
+      "swing": 0.05,
+      "key_root_midi": 40,
+      "scale_intervals": [0, 1, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 1.04,
+          "muted": false,
+          "synth": {"style": "distorted_808", "drive": 3.8, "sub_gain": 0.94, "mid_harmonics": 0.66, "glide_ms": 95.0, "pitch_drop_st": 20.0, "decay_s": 0.64, "pattern_style": "drill_slide"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.28, "air_mix": 0.16, "sub_hz": 95.0}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.62, "release_ms": 110.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"instrument": "tr808_cowbell", "octave_shift": 24, "detune_ratio": 1.4815, "bandpass_q": 3.1, "delay_mix": 0.30, "delay_beats": 0.375, "motif_style": "drift_cowbell"},
+          "fx_chain": [
+            {"type": "half_time_warp", "enabled": true, "params": {"loop_beats": 2.0, "lpf_hz": 4200.0, "mix": 0.35}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.2, "lpf_hz": 4600.0, "predelay_ms": 14.0, "mix": 0.24}}
+          ]
+        },
+        "drums": {
+          "gain": 1.02,
+          "muted": false,
+          "synth": {"kit": "drill_kit", "hat_density": 0.80, "triplet_roll_prob": 0.65},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.8, "asymmetry": 0.10, "tone_hz": 15000.0, "mix": 0.52}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.74,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.52, "pad_gain": 0.32, "dark_bell_gain": 0.30, "pad_lpf_hz": 1900.0, "chord_progression": [[0, 3, 7], [0, 3, 7], [8, 12, 15], [7, 10, 14]]},
+          "fx_chain": [
+            {"type": "formant_chop_gate", "enabled": true, "params": {"rate_div": 6.0, "depth": 0.48, "vowel": 2, "mix": 0.44}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.9, "lpf_hz": 4000.0, "predelay_ms": 18.0, "mix": 0.38}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.78, "asymmetry": 0.12, "tone_hz": 16000.0, "mix": 0.68}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 6.0, "width": 1.30, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "night_chillstep": {
+      "id": "night_chillstep",
+      "title": "Night Chillstep — Nocturne Glass",
+      "genre": "night_chillstep",
+      "mood": "ethereal_liquid_night",
+      "bpm": 140.0,
+      "swing": 0.02,
+      "key_root_midi": 38,
+      "scale_intervals": [0, 2, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.92,
+          "muted": false,
+          "synth": {"style": "warm_reese_sub", "drive": 1.5, "sub_gain": 0.88, "mid_harmonics": 0.34, "glide_ms": 140.0, "pitch_drop_st": 7.0, "decay_s": 1.65, "pattern_style": "reese_hold"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.35, "depth_ms": 5.0, "base_ms": 10.0, "mix": 0.26}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.42, "release_ms": 165.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.84,
+          "muted": false,
+          "synth": {"instrument": "glass_bell_arp", "octave_shift": 24, "delay_mix": 0.48, "delay_beats": 0.75, "motif_style": "chill_arp"},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.4, "lpf_hz": 6400.0, "predelay_ms": 22.0, "mix": 0.45}},
+            {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 10.0, "width": 1.50, "mono_below_hz": 140.0}}
+          ]
+        },
+        "drums": {
+          "gain": 0.82,
+          "muted": false,
+          "synth": {"kit": "liquid_halftime", "hat_density": 0.58, "triplet_roll_prob": 0.18},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.4, "lpf_hz": 4600.0, "predelay_ms": 12.0, "mix": 0.22}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.92,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.34, "pad_gain": 0.68, "dark_bell_gain": 0.36, "pad_lpf_hz": 2400.0, "chord_progression": [[0, 3, 7, 14], [8, 12, 15, 19], [10, 14, 17, 22], [7, 10, 14, 17]]},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.8, "lpf_hz": 5200.0, "predelay_ms": 28.0, "mix": 0.50}},
+            {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.10, "vinyl_level": 0.02, "seed": 2020}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.22, "asymmetry": 0.06, "tone_hz": 15200.0, "mix": 0.52}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 9.0, "width": 1.44, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "rain_lofi": {
+      "id": "rain_lofi",
+      "title": "Rain Lo-Fi — Dusty Window Rhodes",
+      "genre": "rain_lofi",
+      "mood": "cozy_nostalgic_rain",
+      "bpm": 82.0,
+      "swing": 0.14,
+      "key_root_midi": 39,
+      "scale_intervals": [0, 2, 4, 5, 7, 9, 11],
+      "stems": {
+        "808_sub": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"style": "electric_jazz_bass", "drive": 1.2, "sub_gain": 0.78, "mid_harmonics": 0.24, "glide_ms": 85.0, "pitch_drop_st": 3.0, "decay_s": 1.15, "pattern_style": "boombap_walk"},
+          "fx_chain": [
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -3.0, "pivot_hz": 600.0, "lpf_hz": 2400.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"instrument": "rhodes_tine", "octave_shift": 24, "delay_mix": 0.24, "delay_beats": 0.5, "motif_style": "lofi_jazz"},
+          "fx_chain": [
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.52, "wow_depth_ms": 3.4, "flutter_hz": 5.8, "flutter_depth_ms": 0.60, "mix": 0.75}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.4, "lpf_hz": 4000.0, "predelay_ms": 14.0, "mix": 0.28}}
+          ]
+        },
+        "drums": {
+          "gain": 0.78,
+          "muted": false,
+          "synth": {"kit": "dusty_boombap", "hat_density": 0.64, "triplet_roll_prob": 0.08},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 12.0, "downsample": 2, "mix": 0.35}},
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -2.8, "pivot_hz": 1100.0, "lpf_hz": 8600.0}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"vocal_formant_chops": false, "vocal_gain": 0.0, "pad_gain": 0.56, "dark_bell_gain": 0.20, "pad_lpf_hz": 2200.0, "chord_progression": [[0, 4, 7, 11, 14], [9, 12, 16, 19, 23], [5, 9, 12, 16, 19], [7, 11, 14, 17, 21]]},
+          "fx_chain": [
+            {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.26, "vinyl_level": 0.14, "seed": 8201}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -3.2, "pivot_hz": 900.0, "lpf_hz": 9400.0}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.38, "asymmetry": 0.10, "tone_hz": 9600.0, "mix": 0.65}}
+        ]
+      }
+    },
+
+    "synthwave_outrun": {
+      "id": "synthwave_outrun",
+      "title": "Synthwave Outrun — 1986 Turbo Sunset",
+      "genre": "synthwave_outrun",
+      "mood": "retro_neon_driving",
+      "bpm": 118.0,
+      "swing": 0.0,
+      "key_root_midi": 45,
+      "scale_intervals": [0, 2, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.94,
+          "muted": false,
+          "synth": {"style": "synthwave_arp_bass", "drive": 2.2, "sub_gain": 0.85, "mid_harmonics": 0.72, "glide_ms": 20.0, "pitch_drop_st": 4.0, "decay_s": 0.24, "pattern_style": "synthwave_16th"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.55, "depth_ms": 4.5, "base_ms": 9.0, "mix": 0.30}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.52, "release_ms": 130.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.92,
+          "muted": false,
+          "synth": {"instrument": "synthwave_supersaw", "octave_shift": 12, "delay_mix": 0.38, "delay_beats": 0.75, "motif_style": "synthwave_hero"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.85, "depth_ms": 7.5, "base_ms": 14.0, "mix": 0.54}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.0, "lpf_hz": 7200.0, "predelay_ms": 20.0, "mix": 0.36}}
+          ]
+        },
+        "drums": {
+          "gain": 0.98,
+          "muted": false,
+          "synth": {"kit": "synthwave_linn", "hat_density": 0.90, "triplet_roll_prob": 0.12},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.35, "lpf_hz": 6400.0, "predelay_ms": 14.0, "mix": 0.26}},
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.65, "asymmetry": 0.08, "tone_hz": 16000.0, "mix": 0.55}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.82,
+          "muted": false,
+          "synth": {"vocal_formant_chops": false, "vocal_gain": 0.0, "pad_gain": 0.68, "dark_bell_gain": 0.26, "pad_lpf_hz": 3200.0, "chord_progression": [[0, 3, 7, 12], [8, 12, 15, 19], [10, 14, 17, 22], [5, 8, 12, 17]]},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.45, "depth_ms": 8.0, "base_ms": 15.0, "mix": 0.52}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.48, "release_ms": 145.0, "rate_beats": 1.0}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.58, "asymmetry": 0.09, "tone_hz": 16800.0, "mix": 0.68}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 8.5, "width": 1.44, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "darkwave_tunnel": {
+      "id": "darkwave_tunnel",
+      "title": "Darkwave Tunnel — Sodium Concrete Pulse",
+      "genre": "darkwave_tunnel",
+      "mood": "brooding_industrial_goth",
+      "bpm": 124.0,
+      "swing": 0.0,
+      "key_root_midi": 37,
+      "scale_intervals": [0, 2, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.96,
+          "muted": false,
+          "synth": {"style": "synthwave_arp_bass", "drive": 2.9, "sub_gain": 0.90, "mid_harmonics": 0.74, "glide_ms": 24.0, "pitch_drop_st": 6.0, "decay_s": 0.28, "pattern_style": "synthwave_16th"},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.4, "asymmetry": 0.14, "tone_hz": 7400.0, "mix": 0.68}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.56, "release_ms": 135.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.84,
+          "muted": false,
+          "synth": {"instrument": "memphis_dark_bell", "octave_shift": 24, "delay_mix": 0.42, "delay_beats": 0.75, "motif_style": "memphis_eerie"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.72, "depth_ms": 7.0, "base_ms": 13.0, "mix": 0.48}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.9, "lpf_hz": 4400.0, "predelay_ms": 28.0, "mix": 0.46}}
+          ]
+        },
+        "drums": {
+          "gain": 0.96,
+          "muted": false,
+          "synth": {"kit": "industrial_stomp", "hat_density": 0.78, "triplet_roll_prob": 0.15},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.8, "lpf_hz": 4200.0, "predelay_ms": 20.0, "mix": 0.28}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.38, "pad_gain": 0.66, "dark_bell_gain": 0.34, "pad_lpf_hz": 1800.0, "chord_progression": [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]]},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 3.2, "lpf_hz": 3800.0, "predelay_ms": 34.0, "mix": 0.54}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -2.8, "pivot_hz": 850.0, "lpf_hz": 12400.0}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.85, "asymmetry": 0.12, "tone_hz": 13000.0, "mix": 0.66}}
+        ]
+      }
+    },
+
+    "vaporwave_mall": {
+      "id": "vaporwave_mall",
+      "title": "Vaporwave Mall — Atrium Echo 1991",
+      "genre": "vaporwave_mall",
+      "mood": "hypnagogic_pastel_slow",
+      "bpm": 78.0,
+      "swing": 0.08,
+      "key_root_midi": 43,
+      "scale_intervals": [0, 2, 4, 5, 7, 9, 11],
+      "stems": {
+        "808_sub": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"style": "electric_jazz_bass", "drive": 1.35, "sub_gain": 0.82, "mid_harmonics": 0.30, "glide_ms": 95.0, "pitch_drop_st": 4.0, "decay_s": 1.3, "pattern_style": "boombap_walk"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.45, "depth_ms": 6.0, "base_ms": 11.0, "mix": 0.35}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"instrument": "dreamwave_poly", "octave_shift": 24, "delay_mix": 0.44, "delay_beats": 0.75, "motif_style": "vapor_dream"},
+          "fx_chain": [
+            {"type": "half_time_warp", "enabled": true, "params": {"loop_beats": 4.0, "lpf_hz": 3600.0, "mix": 0.40}},
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.42, "wow_depth_ms": 5.5, "flutter_hz": 6.2, "flutter_depth_ms": 0.9, "mix": 0.88}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 3.4, "lpf_hz": 4400.0, "predelay_ms": 36.0, "mix": 0.56}}
+          ]
+        },
+        "drums": {
+          "gain": 0.74,
+          "muted": false,
+          "synth": {"kit": "vapor_slow", "hat_density": 0.48, "triplet_roll_prob": 0.05},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.4, "lpf_hz": 3800.0, "predelay_ms": 24.0, "mix": 0.42}},
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -3.5, "pivot_hz": 950.0, "lpf_hz": 7800.0}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.92,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.44, "pad_gain": 0.70, "dark_bell_gain": 0.24, "pad_lpf_hz": 2400.0, "chord_progression": [[0, 4, 7, 11], [5, 9, 12, 16], [9, 12, 16, 19], [7, 11, 14, 17]]},
+          "fx_chain": [
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.38, "wow_depth_ms": 5.2, "flutter_hz": 5.5, "flutter_depth_ms": 0.8, "mix": 0.85}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 3.6, "lpf_hz": 4100.0, "predelay_ms": 40.0, "mix": 0.62}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.02, "vinyl_level": 0.12, "seed": 1991}},
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -3.8, "pivot_hz": 1000.0, "lpf_hz": 8800.0}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 11.5, "width": 1.52, "mono_below_hz": 130.0}}
+        ]
+      }
+    },
+
+    "liquid_dnb_night": {
+      "id": "liquid_dnb_night",
+      "title": "Liquid DnB Night — 172 BPM Freeway",
+      "genre": "liquid_dnb_night",
+      "mood": "euphoric_velocity",
+      "bpm": 172.0,
+      "swing": 0.01,
+      "key_root_midi": 41,
+      "scale_intervals": [0, 2, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.96,
+          "muted": false,
+          "synth": {"style": "dnb_roller_sub", "drive": 1.8, "sub_gain": 0.94, "mid_harmonics": 0.44, "glide_ms": 90.0, "pitch_drop_st": 8.0, "decay_s": 1.2, "pattern_style": "dnb_roller"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.25, "air_mix": 0.10, "sub_hz": 88.0}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.48, "release_ms": 95.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.84,
+          "muted": false,
+          "synth": {"instrument": "glass_bell_arp", "octave_shift": 24, "delay_mix": 0.42, "delay_beats": 0.75, "motif_style": "chill_arp"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.60, "depth_ms": 6.0, "base_ms": 12.0, "mix": 0.44}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.2, "lpf_hz": 6800.0, "predelay_ms": 18.0, "mix": 0.40}}
+          ]
+        },
+        "drums": {
+          "gain": 1.04,
+          "muted": false,
+          "synth": {"kit": "liquid_dnb", "hat_density": 0.96, "triplet_roll_prob": 0.36},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.6, "asymmetry": 0.08, "tone_hz": 16500.0, "mix": 0.50}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.36, "pad_gain": 0.70, "dark_bell_gain": 0.24, "pad_lpf_hz": 2900.0, "chord_progression": [[0, 3, 7, 14], [8, 12, 15, 19], [5, 8, 12, 17], [7, 10, 14, 19]]},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.6, "lpf_hz": 5800.0, "predelay_ms": 24.0, "mix": 0.48}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.42, "release_ms": 100.0, "rate_beats": 1.0}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.45, "asymmetry": 0.06, "tone_hz": 17200.0, "mix": 0.58}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 7.5, "width": 1.40, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "acid_drift": {
+      "id": "acid_drift",
+      "title": "Acid Drift — TB-303 Squelch Touge",
+      "genre": "acid_drift",
+      "mood": "hypnotic_rave_drift",
+      "bpm": 136.0,
+      "swing": 0.03,
+      "key_root_midi": 40,
+      "scale_intervals": [0, 1, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 1.0,
+          "muted": false,
+          "synth": {"style": "acid_303_bass", "drive": 3.4, "sub_gain": 0.88, "mid_harmonics": 0.82, "glide_ms": 48.0, "pitch_drop_st": 10.0, "decay_s": 0.45, "pattern_style": "acid_seq"},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.6, "asymmetry": 0.18, "tone_hz": 11500.0, "mix": 0.72}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.56, "release_ms": 118.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"instrument": "acid_lead", "octave_shift": 24, "delay_mix": 0.36, "delay_beats": 0.375, "motif_style": "cyber_arp16"},
+          "fx_chain": [
+            {"type": "formant_chop_gate", "enabled": true, "params": {"rate_div": 8.0, "depth": 0.46, "vowel": 0, "mix": 0.42}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.4, "lpf_hz": 5400.0, "predelay_ms": 14.0, "mix": 0.28}}
+          ]
+        },
+        "drums": {
+          "gain": 1.0,
+          "muted": false,
+          "synth": {"kit": "industrial_stomp", "hat_density": 0.88, "triplet_roll_prob": 0.32},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 11.5, "downsample": 2, "mix": 0.25}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.74,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.44, "pad_gain": 0.42, "dark_bell_gain": 0.20, "pad_lpf_hz": 2200.0, "chord_progression": [[0, 3, 7], [1, 5, 8], [0, 3, 7], [10, 1, 5]]},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.0, "lpf_hz": 4600.0, "predelay_ms": 18.0, "mix": 0.40}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.9, "asymmetry": 0.14, "tone_hz": 16200.0, "mix": 0.70}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 7.0, "width": 1.36, "mono_below_hz": 125.0}}
+        ]
+      }
+    },
+
+    "cyberpunk_chase": {
+      "id": "cyberpunk_chase",
+      "title": "Cyberpunk Chase — Megacity Pursuit",
+      "genre": "cyberpunk_chase",
+      "mood": "relentless_high_tech",
+      "bpm": 128.0,
+      "swing": 0.0,
+      "key_root_midi": 36,
+      "scale_intervals": [0, 1, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 1.04,
+          "muted": false,
+          "synth": {"style": "industrial_fm_bass", "drive": 3.6, "sub_gain": 0.92, "mid_harmonics": 0.80, "glide_ms": 35.0, "pitch_drop_st": 12.0, "decay_s": 0.55, "pattern_style": "industrial_pulse"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.34, "air_mix": 0.24, "sub_hz": 90.0}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.62, "release_ms": 125.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"instrument": "synthwave_supersaw", "octave_shift": 24, "delay_mix": 0.32, "delay_beats": 0.375, "motif_style": "cyber_arp16"},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 10.5, "downsample": 2, "mix": 0.38}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.6, "lpf_hz": 6800.0, "predelay_ms": 16.0, "mix": 0.30}}
+          ]
+        },
+        "drums": {
+          "gain": 1.04,
+          "muted": false,
+          "synth": {"kit": "industrial_stomp", "hat_density": 0.84, "triplet_roll_prob": 0.30},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.2, "asymmetry": 0.15, "tone_hz": 15000.0, "mix": 0.62}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.78,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.36, "pad_gain": 0.58, "dark_bell_gain": 0.26, "pad_lpf_hz": 2600.0, "chord_progression": [[0, 1, 7], [0, 3, 7], [8, 12, 15], [7, 10, 14]]},
+          "fx_chain": [
+            {"type": "formant_chop_gate", "enabled": true, "params": {"rate_div": 8.0, "depth": 0.55, "vowel": 3, "mix": 0.45}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.2, "lpf_hz": 5500.0, "predelay_ms": 20.0, "mix": 0.42}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.95, "asymmetry": 0.12, "tone_hz": 16500.0, "mix": 0.72}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 8.0, "width": 1.42, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "deep_subzero_ambient": {
+      "id": "deep_subzero_ambient",
+      "title": "Deep Sub-Zero Ambient — Glacial Abyss",
+      "genre": "deep_subzero_ambient",
+      "mood": "vast_frozen_meditative",
+      "bpm": 74.0,
+      "swing": 0.0,
+      "key_root_midi": 36,
+      "scale_intervals": [0, 2, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"style": "deep_drone_sub", "drive": 1.15, "sub_gain": 0.94, "mid_harmonics": 0.18, "glide_ms": 220.0, "pitch_drop_st": 2.0, "decay_s": 3.4, "pattern_style": "ambient_pedal"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.34, "air_mix": 0.04, "sub_hz": 78.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.76,
+          "muted": false,
+          "synth": {"instrument": "glass_bell_arp", "octave_shift": 24, "delay_mix": 0.56, "delay_beats": 1.0, "motif_style": "ambient_shimmer"},
+          "fx_chain": [
+            {"type": "half_time_warp", "enabled": true, "params": {"loop_beats": 4.0, "lpf_hz": 3800.0, "mix": 0.45}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 4.0, "lpf_hz": 5200.0, "predelay_ms": 42.0, "mix": 0.66}}
+          ]
+        },
+        "drums": {
+          "gain": 0.52,
+          "muted": false,
+          "synth": {"kit": "ambient_minimal", "hat_density": 0.22, "triplet_roll_prob": 0.0},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 3.0, "lpf_hz": 3200.0, "predelay_ms": 30.0, "mix": 0.52}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 1.02,
+          "muted": false,
+          "synth": {"vocal_formant_chops": false, "vocal_gain": 0.0, "pad_gain": 0.85, "dark_bell_gain": 0.45, "pad_lpf_hz": 2200.0, "chord_progression": [[0, 7, 12, 15], [5, 12, 15, 19], [8, 12, 15, 22], [3, 7, 10, 14]]},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.25, "depth_ms": 10.0, "base_ms": 16.0, "mix": 0.58}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 4.2, "lpf_hz": 4800.0, "predelay_ms": 45.0, "mix": 0.68}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -2.2, "pivot_hz": 900.0, "lpf_hz": 13500.0}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 14.0, "width": 1.62, "mono_below_hz": 115.0}}
+        ]
+      }
+    },
+
+    "tokyo_highway_midnight": {
+      "id": "tokyo_highway_midnight",
+      "title": "Tokyo Highway Midnight — Wangan C1 Loop",
+      "genre": "tokyo_highway_midnight",
+      "mood": "sleek_urban_midnight",
+      "bpm": 126.0,
+      "swing": 0.03,
+      "key_root_midi": 43,
+      "scale_intervals": [0, 2, 3, 5, 7, 9, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.94,
+          "muted": false,
+          "synth": {"style": "warm_reese_sub", "drive": 2.0, "sub_gain": 0.90, "mid_harmonics": 0.45, "glide_ms": 80.0, "pitch_drop_st": 12.0, "decay_s": 0.95, "pattern_style": "drift_glide"},
+          "fx_chain": [
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.52, "release_ms": 135.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"instrument": "rhodes_tine", "octave_shift": 24, "delay_mix": 0.36, "delay_beats": 0.75, "motif_style": "synthwave_hero"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.68, "depth_ms": 6.5, "base_ms": 12.0, "mix": 0.46}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.9, "lpf_hz": 5800.0, "predelay_ms": 18.0, "mix": 0.34}}
+          ]
+        },
+        "drums": {
+          "gain": 0.96,
+          "muted": false,
+          "synth": {"kit": "memphis_trap", "hat_density": 0.88, "triplet_roll_prob": 0.40},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.5, "asymmetry": 0.08, "tone_hz": 14800.0, "mix": 0.48}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.36, "pad_gain": 0.62, "dark_bell_gain": 0.28, "pad_lpf_hz": 2500.0, "chord_progression": [[0, 3, 7, 10], [5, 9, 12, 16], [7, 10, 14, 17], [3, 7, 10, 14]]},
+          "fx_chain": [
+            {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.14, "vinyl_level": 0.05, "seed": 8080}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.3, "lpf_hz": 4900.0, "predelay_ms": 22.0, "mix": 0.44}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.52, "asymmetry": 0.09, "tone_hz": 15800.0, "mix": 0.64}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 8.0, "width": 1.38, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "vhs_dreamwave": {
+      "id": "vhs_dreamwave",
+      "title": "VHS Dreamwave — Magnetic Horizon 1988",
+      "genre": "vhs_dreamwave",
+      "mood": "warm_nostalgic_haze",
+      "bpm": 102.0,
+      "swing": 0.04,
+      "key_root_midi": 44,
+      "scale_intervals": [0, 2, 4, 5, 7, 9, 11],
+      "stems": {
+        "808_sub": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"style": "synthwave_arp_bass", "drive": 1.65, "sub_gain": 0.86, "mid_harmonics": 0.52, "glide_ms": 40.0, "pitch_drop_st": 4.0, "decay_s": 0.42, "pattern_style": "synthwave_16th"},
+          "fx_chain": [
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -2.5, "pivot_hz": 750.0, "lpf_hz": 3200.0}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.46, "release_ms": 150.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"instrument": "dreamwave_poly", "octave_shift": 24, "delay_mix": 0.44, "delay_beats": 0.75, "motif_style": "vapor_dream"},
+          "fx_chain": [
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.65, "wow_depth_ms": 4.8, "flutter_hz": 7.2, "flutter_depth_ms": 0.85, "mix": 0.88}},
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.65, "depth_ms": 7.5, "base_ms": 14.0, "mix": 0.55}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.5, "lpf_hz": 5000.0, "predelay_ms": 24.0, "mix": 0.44}}
+          ]
+        },
+        "drums": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"kit": "synthwave_linn", "hat_density": 0.76, "triplet_roll_prob": 0.08},
+          "fx_chain": [
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -2.8, "pivot_hz": 1100.0, "lpf_hz": 9200.0}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.6, "lpf_hz": 4800.0, "predelay_ms": 16.0, "mix": 0.28}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"vocal_formant_chops": false, "vocal_gain": 0.0, "pad_gain": 0.72, "dark_bell_gain": 0.28, "pad_lpf_hz": 2400.0, "chord_progression": [[0, 4, 7, 11], [9, 12, 16, 19], [5, 9, 12, 16], [7, 11, 14, 17]]},
+          "fx_chain": [
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.5, "wow_depth_ms": 4.2, "flutter_hz": 6.0, "flutter_depth_ms": 0.7, "mix": 0.80}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.9, "lpf_hz": 4600.0, "predelay_ms": 28.0, "mix": 0.52}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.04, "vinyl_level": 0.11, "seed": 1988}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.65, "asymmetry": 0.12, "tone_hz": 10800.0, "mix": 0.72}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 9.5, "width": 1.42, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "industrial_bass": {
+      "id": "industrial_bass",
+      "title": "Industrial Bass — Steel Foundry Stomp",
+      "genre": "industrial_bass",
+      "mood": "brutal_mechanical_heavy",
+      "bpm": 120.0,
+      "swing": 0.0,
+      "key_root_midi": 36,
+      "scale_intervals": [0, 1, 3, 6, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 1.08,
+          "muted": false,
+          "synth": {"style": "industrial_fm_bass", "drive": 4.8, "sub_gain": 0.94, "mid_harmonics": 0.88, "glide_ms": 30.0, "pitch_drop_st": 18.0, "decay_s": 0.65, "pattern_style": "industrial_pulse"},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 10.0, "downsample": 2, "mix": 0.36}},
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 3.4, "asymmetry": 0.24, "tone_hz": 9000.0, "mix": 0.82}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.65, "release_ms": 120.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.84,
+          "muted": false,
+          "synth": {"instrument": "acid_lead", "octave_shift": 12, "delay_mix": 0.26, "delay_beats": 0.5, "motif_style": "memphis_eerie"},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 9.5, "downsample": 3, "mix": 0.52}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.8, "lpf_hz": 4500.0, "predelay_ms": 18.0, "mix": 0.32}}
+          ]
+        },
+        "drums": {
+          "gain": 1.06,
+          "muted": false,
+          "synth": {"kit": "industrial_stomp", "hat_density": 0.72, "triplet_roll_prob": 0.22},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.8, "asymmetry": 0.18, "tone_hz": 12500.0, "mix": 0.74}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.4, "lpf_hz": 3800.0, "predelay_ms": 15.0, "mix": 0.24}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.72,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.40, "pad_gain": 0.44, "dark_bell_gain": 0.28, "pad_lpf_hz": 1700.0, "chord_progression": [[0, 1, 6], [0, 1, 7], [0, 3, 6], [1, 6, 7]]},
+          "fx_chain": [
+            {"type": "formant_chop_gate", "enabled": true, "params": {"rate_div": 4.0, "depth": 0.68, "vowel": 1, "mix": 0.56}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.5, "lpf_hz": 3600.0, "predelay_ms": 22.0, "mix": 0.44}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.28, "air_mix": 0.20, "sub_hz": 85.0}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.4, "asymmetry": 0.16, "tone_hz": 14500.0, "mix": 0.75}}
+        ]
+      }
+    },
+
+    "lofi_creek_jazz": {
+      "id": "lofi_creek_jazz",
+      "title": "Lo-Fi Creek Jazz — Fernwater Rhodes",
+      "genre": "lofi_creek_jazz",
+      "mood": "organic_warm_forest",
+      "bpm": 88.0,
+      "swing": 0.16,
+      "key_root_midi": 41,
+      "scale_intervals": [0, 2, 4, 5, 7, 9, 11],
+      "stems": {
+        "808_sub": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"style": "electric_jazz_bass", "drive": 1.15, "sub_gain": 0.80, "mid_harmonics": 0.28, "glide_ms": 75.0, "pitch_drop_st": 2.0, "decay_s": 1.2, "pattern_style": "boombap_walk"},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.25, "asymmetry": 0.06, "tone_hz": 4200.0, "mix": 0.45}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.92,
+          "muted": false,
+          "synth": {"instrument": "rhodes_tine", "octave_shift": 24, "delay_mix": 0.26, "delay_beats": 0.75, "motif_style": "lofi_jazz"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.55, "depth_ms": 4.8, "base_ms": 10.0, "mix": 0.36}},
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.48, "wow_depth_ms": 2.4, "flutter_hz": 5.5, "flutter_depth_ms": 0.45, "mix": 0.62}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.5, "lpf_hz": 4400.0, "predelay_ms": 14.0, "mix": 0.30}}
+          ]
+        },
+        "drums": {
+          "gain": 0.76,
+          "muted": false,
+          "synth": {"kit": "dusty_boombap", "hat_density": 0.68, "triplet_roll_prob": 0.14},
+          "fx_chain": [
+            {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -2.2, "pivot_hz": 1200.0, "lpf_hz": 9800.0}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"vocal_formant_chops": false, "vocal_gain": 0.0, "pad_gain": 0.58, "dark_bell_gain": 0.26, "pad_lpf_hz": 2400.0, "chord_progression": [[0, 4, 7, 11, 14], [2, 5, 9, 12, 16], [7, 11, 14, 17, 21], [0, 4, 7, 11, 14]]},
+          "fx_chain": [
+            {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.24, "vinyl_level": 0.10, "seed": 7711}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.8, "lpf_hz": 4500.0, "predelay_ms": 18.0, "mix": 0.36}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.32, "asymmetry": 0.08, "tone_hz": 11200.0, "mix": 0.60}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 7.0, "width": 1.24, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "cosmic_orbital": {
+      "id": "cosmic_orbital",
+      "title": "Cosmic Orbital — Ringed Planet Drift",
+      "genre": "cosmic_orbital",
+      "mood": "celestial_zero_g",
+      "bpm": 96.0,
+      "swing": 0.0,
+      "key_root_midi": 40,
+      "scale_intervals": [0, 2, 4, 6, 7, 9, 11],
+      "stems": {
+        "808_sub": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"style": "warm_reese_sub", "drive": 1.4, "sub_gain": 0.92, "mid_harmonics": 0.34, "glide_ms": 180.0, "pitch_drop_st": 5.0, "decay_s": 2.4, "pattern_style": "ambient_pedal"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.30, "air_mix": 0.12, "sub_hz": 85.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"instrument": "glass_bell_arp", "octave_shift": 24, "delay_mix": 0.54, "delay_beats": 0.75, "motif_style": "ambient_shimmer"},
+          "fx_chain": [
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.38, "depth_ms": 9.0, "base_ms": 15.0, "mix": 0.56}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 3.8, "lpf_hz": 7400.0, "predelay_ms": 34.0, "mix": 0.62}}
+          ]
+        },
+        "drums": {
+          "gain": 0.68,
+          "muted": false,
+          "synth": {"kit": "liquid_halftime", "hat_density": 0.44, "triplet_roll_prob": 0.12},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.4, "lpf_hz": 5200.0, "predelay_ms": 22.0, "mix": 0.38}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.96,
+          "muted": false,
+          "synth": {"vocal_formant_chops": false, "vocal_gain": 0.0, "pad_gain": 0.82, "dark_bell_gain": 0.42, "pad_lpf_hz": 3200.0, "chord_progression": [[0, 4, 7, 11, 18], [2, 6, 9, 14, 18], [7, 11, 14, 18, 21], [0, 4, 7, 11, 14]]},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 4.0, "lpf_hz": 6800.0, "predelay_ms": 40.0, "mix": 0.64}},
+            {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 14.0, "width": 1.65, "mono_below_hz": 130.0}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": 1.2, "pivot_hz": 1200.0, "lpf_hz": 17000.0}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 11.0, "width": 1.54, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "desert_dusk": {
+      "id": "desert_dusk",
+      "title": "Desert Dusk — Solar Dune Phrygian",
+      "genre": "desert_dusk",
+      "mood": "arid_cinematic_horizon",
+      "bpm": 108.0,
+      "swing": 0.06,
+      "key_root_midi": 40,
+      "scale_intervals": [0, 1, 4, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.94,
+          "muted": false,
+          "synth": {"style": "orchestral_contrabass", "drive": 1.9, "sub_gain": 0.90, "mid_harmonics": 0.44, "glide_ms": 110.0, "pitch_drop_st": 10.0, "decay_s": 1.35, "pattern_style": "memphis_dark"},
+          "fx_chain": [
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.75, "asymmetry": 0.12, "tone_hz": 6800.0, "mix": 0.58}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.44, "release_ms": 155.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"instrument": "orchestral_strings_brass", "octave_shift": 24, "delay_mix": 0.42, "delay_beats": 0.75, "motif_style": "orchestral_epic"},
+          "fx_chain": [
+            {"type": "wow_flutter_vhs", "enabled": true, "params": {"wow_hz": 0.35, "wow_depth_ms": 2.4, "flutter_hz": 4.8, "flutter_depth_ms": 0.40, "mix": 0.52}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.8, "lpf_hz": 5000.0, "predelay_ms": 30.0, "mix": 0.50}}
+          ]
+        },
+        "drums": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"kit": "dusty_boombap", "hat_density": 0.62, "triplet_roll_prob": 0.24},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.6, "lpf_hz": 4200.0, "predelay_ms": 18.0, "mix": 0.26}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.48, "pad_gain": 0.66, "dark_bell_gain": 0.30, "pad_lpf_hz": 2300.0, "chord_progression": [[0, 4, 7], [1, 5, 8], [0, 4, 7], [10, 1, 5]]},
+          "fx_chain": [
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 3.2, "lpf_hz": 4600.0, "predelay_ms": 35.0, "mix": 0.55}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "eq_tilt_dark", "enabled": true, "params": {"tilt_db": -1.8, "pivot_hz": 900.0, "lpf_hz": 14200.0}},
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.55, "asymmetry": 0.10, "tone_hz": 14500.0, "mix": 0.64}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 9.5, "width": 1.42, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "neon_rain_arcade": {
+      "id": "neon_rain_arcade",
+      "title": "Neon Rain Arcade — Chiptune Midnight",
+      "genre": "neon_rain_arcade",
+      "mood": "playful_cyber_nostalgia",
+      "bpm": 132.0,
+      "swing": 0.02,
+      "key_root_midi": 45,
+      "scale_intervals": [0, 2, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 0.92,
+          "muted": false,
+          "synth": {"style": "synthwave_arp_bass", "drive": 2.0, "sub_gain": 0.86, "mid_harmonics": 0.64, "glide_ms": 18.0, "pitch_drop_st": 8.0, "decay_s": 0.36, "pattern_style": "arcade_bounce"},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 11.0, "downsample": 2, "mix": 0.40}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.48, "release_ms": 120.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.86,
+          "muted": false,
+          "synth": {"instrument": "arcade_chiptune_lead", "octave_shift": 24, "delay_mix": 0.34, "delay_beats": 0.375, "motif_style": "cyber_arp16"},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 8.5, "downsample": 3, "mix": 0.56}},
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.9, "depth_ms": 5.5, "base_ms": 10.0, "mix": 0.42}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 1.5, "lpf_hz": 6800.0, "predelay_ms": 14.0, "mix": 0.28}}
+          ]
+        },
+        "drums": {
+          "gain": 0.94,
+          "muted": false,
+          "synth": {"kit": "cyber_break", "hat_density": 0.86, "triplet_roll_prob": 0.34},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 11.0, "downsample": 2, "mix": 0.36}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.82,
+          "muted": false,
+          "synth": {"vocal_formant_chops": false, "vocal_gain": 0.0, "pad_gain": 0.62, "dark_bell_gain": 0.32, "pad_lpf_hz": 3000.0, "chord_progression": [[0, 3, 7, 10], [8, 12, 15, 19], [10, 14, 17, 22], [7, 10, 14, 17]]},
+          "fx_chain": [
+            {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.22, "vinyl_level": 0.04, "seed": 1984}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.2, "lpf_hz": 5800.0, "predelay_ms": 20.0, "mix": 0.42}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.5, "asymmetry": 0.08, "tone_hz": 16500.0, "mix": 0.60}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 7.5, "width": 1.40, "mono_below_hz": 120.0}}
+        ]
+      }
+    },
+
+    "hybrid_genetic_fusion": {
+      "id": "hybrid_genetic_fusion",
+      "title": "Hybrid Genetic Fusion — Drift × Orchestral × Synthwave",
+      "genre": "hybrid_genetic_fusion",
+      "mood": "mutant_apex_cinema",
+      "bpm": 135.0,
+      "swing": 0.03,
+      "key_root_midi": 41,
+      "scale_intervals": [0, 1, 3, 5, 7, 8, 10],
+      "stems": {
+        "808_sub": {
+          "gain": 1.02,
+          "muted": false,
+          "synth": {"style": "brazilian_funk_808", "drive": 3.8, "sub_gain": 0.94, "mid_harmonics": 0.68, "glide_ms": 54.0, "pitch_drop_st": 20.0, "decay_s": 0.64, "pattern_style": "drift_glide"},
+          "fx_chain": [
+            {"type": "sub_harmonic_exciter", "enabled": true, "params": {"sub_mix": 0.34, "air_mix": 0.16, "sub_hz": 90.0}},
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 2.2, "asymmetry": 0.14, "tone_hz": 9800.0, "mix": 0.68}},
+            {"type": "sidechain_duck", "enabled": true, "params": {"depth": 0.58, "release_ms": 130.0, "rate_beats": 1.0}}
+          ]
+        },
+        "melody_lead": {
+          "gain": 0.90,
+          "muted": false,
+          "synth": {"instrument": "synthwave_supersaw", "octave_shift": 24, "delay_mix": 0.36, "delay_beats": 0.75, "motif_style": "brazilian_riff"},
+          "fx_chain": [
+            {"type": "half_time_warp", "enabled": true, "params": {"loop_beats": 2.0, "lpf_hz": 4400.0, "mix": 0.32}},
+            {"type": "chorus_drift", "enabled": true, "params": {"rate_hz": 0.75, "depth_ms": 7.0, "base_ms": 12.0, "mix": 0.48}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.1, "lpf_hz": 6200.0, "predelay_ms": 20.0, "mix": 0.36}}
+          ]
+        },
+        "drums": {
+          "gain": 1.0,
+          "muted": false,
+          "synth": {"kit": "memphis_trap", "hat_density": 0.90, "triplet_roll_prob": 0.52},
+          "fx_chain": [
+            {"type": "bitcrush_12bit", "enabled": true, "params": {"bits": 12.0, "downsample": 2, "mix": 0.24}},
+            {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.75, "asymmetry": 0.10, "tone_hz": 15200.0, "mix": 0.54}}
+          ]
+        },
+        "atmos_vocal": {
+          "gain": 0.88,
+          "muted": false,
+          "synth": {"vocal_formant_chops": true, "vocal_gain": 0.48, "pad_gain": 0.64, "dark_bell_gain": 0.34, "pad_lpf_hz": 2600.0, "chord_progression": [[0, 3, 7, 12], [1, 5, 8, 13], [8, 12, 15, 19], [7, 10, 14, 19]]},
+          "fx_chain": [
+            {"type": "formant_chop_gate", "enabled": true, "params": {"rate_div": 6.0, "depth": 0.44, "vowel": 0, "mix": 0.38}},
+            {"type": "cavern_reverb", "enabled": true, "params": {"decay_s": 2.8, "lpf_hz": 5400.0, "predelay_ms": 26.0, "mix": 0.48}},
+            {"type": "rain_vinyl_foley", "enabled": true, "params": {"rain_level": 0.10, "vinyl_level": 0.05, "seed": 2026}}
+          ]
+        }
+      },
+      "master": {
+        "gain": 1.0,
+        "target_lufs": -14.0,
+        "true_peak_db": -1.0,
+        "fx_chain": [
+          {"type": "tape_saturation", "enabled": true, "params": {"drive": 1.72, "asymmetry": 0.11, "tone_hz": 16500.0, "mix": 0.68}},
+          {"type": "haas_stereo_wide", "enabled": true, "params": {"delay_ms": 8.5, "width": 1.42, "mono_below_hz": 120.0}}
+        ]
+      }
+    }
+  }
+}
