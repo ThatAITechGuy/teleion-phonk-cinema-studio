@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teleion Rain Over Leaves &amp; Fernwater — 1080p Multi-Layer Hyperreal Cinema</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #060a09; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; color: #eef5f2; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud {
+      position: fixed; left: 24px; bottom: 24px; z-index: 10;
+      background: rgba(8, 14, 13, 0.56); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px;
+      padding: 12px 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    #hud.hidden { display: none; }
+    #hud h1 { font-size: 14px; font-weight: 700; }
+    #hud p { font-size: 12px; color: #b7ccc3; font-variant-numeric: tabular-nums; }
+    .btns { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+    .btns button {
+      background: rgba(255, 255, 255, 0.1); color: #eef5f2;
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 7px;
+      padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .btns button.active { background: #1c6b5a; border-color: #4ee2be; color: #fff; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <h1 id="act-title">Act 1 — Misty Emerald Dawn: Rain Over Wet Ferns &amp; Creek</h1>
+    <p id="act-meta">1080p Hyperreal WebGL2 &middot; Keys 1-4 switch acts &middot; H hides HUD</p>
+    <div class="btns">
+      <button data-act="1" class="active">1 Dawn Ferns</button>
+      <button data-act="2">2 Creek Ripples</button>
+      <button data-act="3">3 Golden Shower</button>
+      <button data-act="4">4 Twilight Bio-Rain</button>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const PERIOD = 10.0;
+    const TAU = Math.PI * 2.0;
+
+    const ACTS = {
+      1: {
+        name: 'Act 1 — Misty Emerald Dawn: Rain Over Wet Ferns & Leaves',
+        hdri: 'monbachtal',
+        exposure: 1.02,
+        fogColor: new THREE.Color(0x162621),
+        fogDensity: 0.044,
+        sunColor: new THREE.Color(0xffdfa8),
+        sunIntensity: 2.9,
+        sunPos: new THREE.Vector3(-8, 9, -15),
+        hemiSky: 0x8bc2b6,
+        hemiGround: 0x152017,
+        hemiInt: 0.85,
+        waterDeep: new THREE.Color(0x071e1b),
+        waterShallow: new THREE.Color(0x1b4e43),
+        causticTint: new THREE.Color(0x88ebd0),
+        causticBoost: 0.92,
+        rainAlpha: 0.34,
+        fireflyGlow: 0.0,
+        showHeroLeaves: true,
+        camBase: new THREE.Vector3(0.15, 1.48, 3.85),
+        camLook: new THREE.Vector3(0.0, 0.25, -4.5),
+        camAmp: [0.09, 0.025, 0.07],
+      },
+      2: {
+        name: 'Act 2 — Midday Soft-Cloud Drizzle: Fernwater River & Rain Ripples',
+        hdri: 'monbachtal',
+        exposure: 1.06,
+        fogColor: new THREE.Color(0x1e302c),
+        fogDensity: 0.032,
+        sunColor: new THREE.Color(0xfff4e0),
+        sunIntensity: 3.1,
+        sunPos: new THREE.Vector3(6, 14, -12),
+        hemiSky: 0xb6dcd6,
+        hemiGround: 0x1b261c,
+        hemiInt: 1.0,
+        waterDeep: new THREE.Color(0x092725),
+        waterShallow: new THREE.Color(0x235f52),
+        causticTint: new THREE.Color(0x9cf5dc),
+        causticBoost: 1.25,
+        rainAlpha: 0.30,
+        fireflyGlow: 0.0,
+        showHeroLeaves: false,
+        camBase: new THREE.Vector3(-0.85, 2.55, 5.95),
+        camLook: new THREE.Vector3(0.25, 0.12, -5.2),
+        camAmp: [0.16, 0.04, 0.10],
+      },
+      3: {
+        name: 'Act 3 — Golden-Amber Forest Shower: Backlit Rain & Mossy Gorge',
+        hdri: 'monbachtal',
+        exposure: 1.08,
+        fogColor: new THREE.Color(0x2e2117),
+        fogDensity: 0.038,
+        sunColor: new THREE.Color(0xff9f4d),
+        sunIntensity: 3.8,
+        sunPos: new THREE.Vector3(9, 7.0, -16),
+        hemiSky: 0xffc694,
+        hemiGround: 0x1c140f,
+        hemiInt: 0.78,
+        waterDeep: new THREE.Color(0x111d18),
+        waterShallow: new THREE.Color(0x3b4834),
+        causticTint: new THREE.Color(0xffc36b),
+        causticBoost: 1.05,
+        rainAlpha: 0.42,
+        fireflyGlow: 0.30,
+        showHeroLeaves: false,
+        camBase: new THREE.Vector3(1.15, 2.25, 5.25),
+        camLook: new THREE.Vector3(-0.20, 0.18, -4.8),
+        camAmp: [0.15, 0.04, 0.09],
+      },
+      4: {
+        name: 'Act 4 — Twilight Blue-Hour Rain: Moonlit Ripples, Bio-Caustics & Fireflies',
+        hdri: 'night',
+        exposure: 1.08,
+        fogColor: new THREE.Color(0x08111a),
+        fogDensity: 0.036,
+        sunColor: new THREE.Color(0x7fb4ff),
+        sunIntensity: 1.75,
+        sunPos: new THREE.Vector3(-7, 11, -15),
+        hemiSky: 0x355d82,
+        hemiGround: 0x071016,
+        hemiInt: 0.58,
+        waterDeep: new THREE.Color(0x04121b),
+        waterShallow: new THREE.Color(0x0a3440),
+        causticTint: new THREE.Color(0x42ffd8),
+        causticBoost: 1.85,
+        rainAlpha: 0.36,
+        fireflyGlow: 1.0,
+        showHeroLeaves: false,
+        camBase: new THREE.Vector3(-0.35, 2.15, 4.95),
+        camLook: new THREE.Vector3(0.05, 0.15, -4.6),
+        camAmp: [0.13, 0.035, 0.08],
+      },
+    };
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x162621, 0.044);
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.08, 120);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+
+    const sun = new THREE.DirectionalLight(0xffdfa8, 2.9);
+    sun.position.set(-8, 9, -15);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 48;
+    sun.shadow.camera.left = -15;
+    sun.shadow.camera.right = 15;
+    sun.shadow.camera.top = 15;
+    sun.shadow.camera.bottom = -15;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const hemi = new THREE.HemisphereLight(0x8bc2b6, 0x152017, 0.85);
+    scene.add(hemi);
+
+    const texLoader = new THREE.TextureLoader();
+    const loadTex = (path, rx = 1, ry = 1, srgb = false) => {
+      const t = texLoader.load(path);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(rx, ry);
+      t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    };
+
+    const texGroundDiff = loadTex('./textures/forest_ground_04_diff_1k.jpg', 10, 16, true);
+    const texGroundNor = loadTex('./textures/forest_ground_04_nor_gl_1k.jpg', 10, 16, false);
+    const texGroundRough = loadTex('./textures/forest_ground_04_rough_1k.jpg', 10, 16, false);
+    const texPebbleDiff = loadTex('./textures/ganges_river_pebbles_diff_1k.jpg', 7, 18, true);
+    const texPebbleNor = loadTex('./textures/ganges_river_pebbles_nor_gl_1k.jpg', 7, 18, false);
+    const texPebbleRough = loadTex('./textures/ganges_river_pebbles_rough_1k.jpg', 7, 18, false);
+    const texRockDiff = loadTex('./textures/mossy_rock_diff_1k.jpg', 2, 2, true);
+    const texRockNor = loadTex('./textures/mossy_rock_nor_gl_1k.jpg', 2, 2, false);
+    const texRockRough = loadTex('./textures/mossy_rock_rough_1k.jpg', 2, 2, false);
+    const texBarkDiff = loadTex('./textures/bark_willow_diff_1k.jpg', 2, 7, true);
+    const texBarkNor = loadTex('./textures/bark_willow_nor_gl_1k.jpg', 2, 7, false);
+
+    let seed = 20261227;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // 1. Wide Open Fernwater River Valley Terrain (clear wide 5.6m center river channel!)
+    const terrainGeo = new THREE.PlaneGeometry(38, 54, 160, 160);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const posAttr = terrainGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
+      const meander = Math.sin(z * 0.11) * 1.35;
+      const dx = x - meander;
+      const absDx = Math.abs(dx);
+      const bankStart = 2.85;
+      const channel = Math.max(0, (absDx - bankStart) / 5.5);
+      const bankH = Math.pow(channel, 1.35) * 3.8;
+      const bedDepth = -0.68 * Math.exp(-(dx * dx) / 9.5);
+      const micro = (Math.sin(x * 1.2 + z * 0.85) * 0.10 + Math.cos(x * 2.1 - z * 1.6) * 0.05) * Math.min(1, absDx * 0.3);
+      posAttr.setY(i, bedDepth + bankH + micro);
+    }
+    terrainGeo.computeVertexNormals();
+
+    const bedMat = new THREE.MeshStandardMaterial({
+      map: texPebbleDiff,
+      normalMap: texPebbleNor,
+      normalScale: new THREE.Vector2(1.4, 1.4),
+      roughnessMap: texPebbleRough,
+      roughness: 0.24,
+      metalness: 0.04,
+      color: new THREE.Color(0x7c9189),
+    });
+    const terrain = new THREE.Mesh(terrainGeo, bedMat);
+    terrain.receiveShadow = true;
+    scene.add(terrain);
+
+    // Wet dark mossy forest floor banks outside the river channel
+    const bankGeo = terrainGeo.clone();
+    const bPos = bankGeo.attributes.position;
+    for (let i = 0; i < bPos.count; i++) {
+      const y = bPos.getY(i);
+      bPos.setY(i, y < 0.06 ? y - 0.22 : y + 0.015);
+    }
+    bankGeo.computeVertexNormals();
+    const bankMat = new THREE.MeshStandardMaterial({
+      map: texGroundDiff,
+      normalMap: texGroundNor,
+      normalScale: new THREE.Vector2(1.5, 1.5),
+      roughnessMap: texGroundRough,
+      roughness: 0.36,
+      metalness: 0.02,
+      color: new THREE.Color(0x566654),
+    });
+    const banks = new THREE.Mesh(bankGeo, bankMat);
+    banks.receiveShadow = true;
+    scene.add(banks);
+
+    // 2. Flowing Fernwater River Shader with Expanding Concentric Raindrop Rings & Voronoi Underwater Caustics
+    const waterUniforms = {
+      uTime: { value: 0.0 },
+      uPeriod: { value: PERIOD },
+      uDeepColor: { value: ACTS[1].waterDeep.clone() },
+      uShallowColor: { value: ACTS[1].waterShallow.clone() },
+      uCausticTint: { value: ACTS[1].causticTint.clone() },
+      uCausticBoost: { value: ACTS[1].causticBoost },
+      uSunDir: { value: ACTS[1].sunPos.clone().normalize() },
+      uSunColor: { value: ACTS[1].sunColor.clone() },
+      uFogColor: { value: ACTS[1].fogColor.clone() },
+      uFogDensity: { value: ACTS[1].fogDensity },
+      uSkyColor: { value: new THREE.Color(0x8bc2b6) },
+    };
+
+    const waterMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: waterUniforms,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uPeriod;
+        uniform vec3 uDeepColor;
+        uniform vec3 uShallowColor;
+        uniform vec3 uCausticTint;
+        uniform float uCausticBoost;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        uniform vec3 uFogColor;
+        uniform float uFogDensity;
+        uniform vec3 uSkyColor;
+        varying vec3 vWorldPos;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+
+        float voronoiCaustic(vec2 uv, float phase) {
+          vec2 g = floor(uv);
+          vec2 f = fract(uv);
+          float md = 8.0;
+          for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+              vec2 o = vec2(float(x), float(y));
+              float h = hash21(g + o);
+              vec2 pt = o + 0.5 + 0.42 * vec2(sin(phase + h * 6.28318), cos(phase + h * 9.42477)) - f;
+              md = min(md, length(pt));
+            }
+          }
+          return pow(smoothstep(0.06, 0.72, md), 2.1);
+        }
+
+        // Exact-periodic concentric raindrop impact ripples across 3 density scales
+        vec2 rainRipples(vec2 p, float pNorm) {
+          vec2 grad = vec2(0.0);
+          for (int layer = 0; layer < 3; layer++) {
+            float scale = layer == 0 ? 1.15 : (layer == 1 ? 1.85 : 2.75);
+            vec2 sp = p * scale + float(layer) * vec2(11.3, -7.9);
+            vec2 cell = floor(sp);
+            vec2 local = fract(sp) - 0.5;
+            float h = hash21(cell + float(layer) * 29.3);
+            float h2 = hash21(cell + float(layer) * 67.1);
+            float age = fract(pNorm * 4.0 + h);
+            vec2 center = (vec2(h, h2) - 0.5) * 0.44;
+            vec2 d = local - center;
+            float r = length(d) + 0.0001;
+            float ringR = age * 0.55;
+            float env = exp(-abs(r - ringR) * 22.0) * (1.0 - age) * smoothstep(0.0, 0.05, age);
+            float wave = sin((r - ringR) * 52.0) * env;
+            grad += (d / r) * wave * 0.62;
+          }
+          return grad;
+        }
+
+        void main() {
+          float pNorm = fract(uTime / uPeriod);
+          float cyc = pNorm * 6.2831853;
+          float phA = pNorm;
+          float phB = fract(pNorm + 0.5);
+          float blend = abs(2.0 * pNorm - 1.0);
+
+          vec2 fp = vWorldPos.xz;
+          vec2 uvA = fp * 0.55 + vec2(0.0, -phA * 4.5);
+          vec2 uvB = fp * 0.55 + vec2(0.0, -phB * 4.5);
+
+          float hC = mix(vnoise(uvA * 2.2) * 0.6 + vnoise(uvA * 5.2) * 0.4, vnoise(uvB * 2.2) * 0.6 + vnoise(uvB * 5.2) * 0.4, blend);
+          float hX = mix(vnoise((uvA + vec2(0.07, 0.0)) * 2.9), vnoise((uvB + vec2(0.07, 0.0)) * 2.9), blend);
+          float hZ = mix(vnoise((uvA + vec2(0.0, 0.07)) * 2.9), vnoise((uvB + vec2(0.0, 0.07)) * 2.9), blend);
+
+          vec2 rGrad = rainRipples(fp, pNorm);
+          vec3 N = normalize(vec3((hC - hX) * 1.15 + rGrad.x, 1.0, (hC - hZ) * 1.15 + rGrad.y));
+
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float fresnel = 0.025 + 0.975 * pow(1.0 - max(dot(N, V), 0.0), 4.4);
+
+          float meander = sin(vWorldPos.z * 0.11) * 1.35;
+          float distCenter = abs(vWorldPos.x - meander);
+          float depthFactor = clamp(1.0 - distCenter / 3.4, 0.0, 1.0);
+
+          float c1 = voronoiCaustic(fp * 1.05 + vec2(0.0, -phA * 3.0), cyc * 2.0);
+          float c2 = voronoiCaustic(fp * 1.05 + vec2(0.0, -phB * 3.0), cyc * 2.0 + 3.14159);
+          float caustic = mix(c1, c2, blend) * uCausticBoost * (0.40 + 0.60 * depthFactor);
+
+          vec3 baseWater = mix(uShallowColor, uDeepColor, depthFactor * 0.85);
+          baseWater += uCausticTint * caustic * 0.62;
+
+          vec3 H = normalize(uSunDir + V);
+          float spec = pow(max(dot(N, H), 0.0), 110.0) * 1.7;
+          float ringSheen = clamp(length(rGrad) * 0.95, 0.0, 1.0);
+
+          // Organic white current & edge foam
+          float foamMask = smoothstep(0.64, 0.88, hC) * (0.14 + 0.42 * (1.0 - depthFactor));
+          vec3 refl = mix(uSkyColor * 0.42, uSunColor * 0.68, pow(max(dot(reflect(-V, N), uSunDir), 0.0), 2.5));
+
+          vec3 col = mix(baseWater, refl, clamp(fresnel * 0.82, 0.10, 0.88));
+          col += (uSunColor * 0.55 + uSkyColor * 0.45) * (spec + ringSheen * 0.58);
+          col = mix(col, vec3(0.85, 0.93, 0.94), clamp(foamMask, 0.0, 0.48));
+
+          float camDist = length(cameraPosition - vWorldPos);
+          float fogFactor = 1.0 - exp(-pow(camDist * uFogDensity, 2.0));
+          col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));
+
+          float alpha = clamp(0.70 + fresnel * 0.25 + foamMask * 0.2, 0.0, 0.96) * smoothstep(3.8, 2.7, distCenter);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+
+    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(16, 54, 2, 2), waterMat);
+    waterMesh.rotation.x = -Math.PI / 2;
+    waterMesh.position.y = 0.22;
+    scene.add(waterMesh);
+
+    // 3. Delicate Foreground Arching Wet Broadleaves (Act 1 lower-corner macro framing ONLY — never blocking the river!)
+    const leafGroup = new THREE.Group();
+    scene.add(leafGroup);
+
+    function createBroadleafMaps() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, '#143318');
+      g.addColorStop(0.5, '#204d23');
+      g.addColorStop(1, '#102914');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = 'rgba(115, 178, 82, 0.42)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(256, 512); ctx.lineTo(256, 10); ctx.stroke();
+      ctx.lineWidth = 1.8;
+      for (let i = 1; i <= 18; i++) {
+        const y = 496 - i * 26;
+        const sp = Math.sin((i / 19) * Math.PI) * 220;
+        ctx.beginPath(); ctx.moveTo(256, y); ctx.quadraticCurveTo(256 - sp * 0.5, y - 14, 256 - sp, y - 42); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(256, y); ctx.quadraticCurveTo(256 + sp * 0.5, y - 14, 256 + sp, y - 42); ctx.stroke();
+      }
+      for (let k = 0; k < 5000; k++) {
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(155,215,120,0.045)' : 'rgba(8,22,10,0.065)';
+        ctx.fillRect(rand() * 512, rand() * 512, 2 + rand() * 3, 2 + rand() * 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildGracefulHorizontalLeaf(len = 1.15, wid = 0.46) {
+      const geo = new THREE.PlaneGeometry(wid, len, 20, 36);
+      geo.rotateX(-Math.PI / 2); // Lay gracefully horizontal arching forward (-Z) over the creek!
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i);
+        const z = p.getZ(i);
+        const t = (len * 0.5 - z) / len; // 0 stem -> 1 pointed drip-tip forward
+        const profile = Math.sin(Math.pow(Math.max(0, Math.min(1, t)), 0.72) * Math.PI);
+        const nx = x * profile;
+        // Graceful arch upward then drooping downward at the wet drip tip + V-vein channel
+        const archY = Math.sin(t * Math.PI * 0.78) * 0.16 - Math.pow(t, 2.6) * 0.34 + Math.abs(nx) * 0.14;
+        p.setXYZ(i, nx, archY, -t * len);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const leafMat = new THREE.MeshPhysicalMaterial({
+      map: createBroadleafMaps(),
+      color: new THREE.Color(0x4b803f),
+      roughness: 0.18,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      sheen: 0.3,
+      sheenColor: new THREE.Color(0x9ee082),
+      side: THREE.DoubleSide,
+    });
+    const dropletMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(0xeefcff),
+      roughness: 0.02,
+      metalness: 0.0,
+      transmission: 0.95,
+      ior: 1.333,
+      thickness: 0.14,
+      clearcoat: 1.0,
+    });
+
+    const heroLeaves = [];
+    const animatedDrops = [];
+    const dropGeo = new THREE.SphereGeometry(0.018, 20, 16);
+    const leafSpecs = [
+      // Graceful arching leaves framing lower-left & lower-right corners, tipping toward the open river!
+      { pos: [-1.05, 1.02, 2.75], rot: [0.12, -0.58, -0.18], len: 1.12, wid: 0.44 },
+      { pos: [1.18, 1.08, 2.68], rot: [0.14, 0.55, 0.16], len: 1.18, wid: 0.46 },
+      { pos: [-0.88, 0.84, 2.35], rot: [0.18, -0.34, -0.10], len: 0.88, wid: 0.36 },
+      { pos: [0.96, 0.86, 2.30], rot: [0.16, 0.38, 0.12], len: 0.92, wid: 0.38 },
+    ];
+    for (let idx = 0; idx < leafSpecs.length; idx++) {
+      const sp = leafSpecs[idx];
+      const holder = new THREE.Group();
+      holder.position.set(...sp.pos);
+      holder.rotation.set(...sp.rot);
+      const mesh = new THREE.Mesh(buildGracefulHorizontalLeaf(sp.len, sp.wid), leafMat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      holder.add(mesh);
+      for (let b = 0; b < 7; b++) {
+        const t = 0.24 + rand() * 0.62;
+        const side = (rand() - 0.5) * sp.wid * 0.48 * Math.sin(t * Math.PI);
+        const bead = new THREE.Mesh(dropGeo, dropletMat);
+        const s = 0.45 + rand() * 0.65;
+        bead.scale.set(s, s * 0.62, s * 1.1);
+        const ySurf = Math.sin(t * Math.PI * 0.78) * 0.16 - Math.pow(t, 2.6) * 0.34 + Math.abs(side) * 0.14;
+        bead.position.set(side, ySurf + 0.012, -t * sp.len);
+        holder.add(bead);
+      }
+      for (let d = 0; d < 2; d++) {
+        const drop = new THREE.Mesh(dropGeo, dropletMat);
+        holder.add(drop);
+        animatedDrops.push({ mesh: drop, len: sp.len, phaseOffset: (idx * 0.23 + d * 0.51) % 1.0 });
+      }
+      leafGroup.add(holder);
+      heroLeaves.push({ holder, baseRot: sp.rot.slice(), phase: idx * 1.35 });
+    }
+
+    // 4. Mossy Volcanic Basalt Boulders framing the riverbanks (NEVER blocking center sightline!)
+    const rockMat = new THREE.MeshStandardMaterial({
+      map: texRockDiff,
+      normalMap: texRockNor,
+      normalScale: new THREE.Vector2(1.5, 1.5),
+      roughnessMap: texRockRough,
+      roughness: 0.22,
+      metalness: 0.05,
+      color: new THREE.Color(0x7c8678),
+    });
+
+    function makeBoulder(rx, ry, rz) {
+      const g = new THREE.SphereGeometry(1, 36, 28);
+      const p = g.attributes.position;
+      const sx = rand() * 10, sy = rand() * 10, sz = rand() * 10;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const n = 1.0 + 0.17 * Math.sin(x * 3.1 + sx) * Math.cos(y * 2.6 + sy) + 0.09 * Math.sin(z * 5.1 + sz);
+        p.setXYZ(i, x * rx * n, y * ry * n, z * rz * n);
+      }
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(g, rockMat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      return m;
+    }
+
+    const boulderCoords = [
+      [-3.5, 0.22, -0.6, 0.95, 0.55, 0.85],
+      [3.6, 0.20, -1.8, 1.05, 0.60, 0.92],
+      [-3.4, 0.18, -4.8, 1.15, 0.65, 0.98],
+      [3.5, 0.20, -6.2, 1.20, 0.68, 1.02],
+      [-1.15, 0.04, -5.8, 0.55, 0.34, 0.48], // Subtle mid-stream wet mossy stepping stone!
+      [1.25, 0.02, -9.5, 0.68, 0.38, 0.58],
+      [-3.8, 0.28, -11.8, 1.45, 0.85, 1.20],
+      [3.9, 0.30, -13.5, 1.50, 0.90, 1.25],
+    ];
+    for (const [x, y, z, rx, ry, rz] of boulderCoords) {
+      const b = makeBoulder(rx, ry, rz);
+      b.position.set(x, y, z);
+      b.rotation.y = rand() * TAU;
+      scene.add(b);
+    }
+
+    // 5. Realistic Feathery Pacific Northwest Conifers (NO cartoon cones — real alpha-tested pine bough frond cards!)
+    function createPineBoughTextures() {
+      const cw = 512, ch = 512;
+      const colC = document.createElement('canvas'); colC.width = cw; colC.height = ch;
+      const colX = colC.getContext('2d');
+      const alpC = document.createElement('canvas'); alpC.width = cw; alpC.height = ch;
+      const alpX = alpC.getContext('2d');
+      alpX.fillStyle = '#000'; alpX.fillRect(0, 0, cw, ch);
+      colX.fillStyle = '#182b18'; colX.fillRect(0, 0, cw, ch);
+
+      // Draw dense organic conifer branch + hundreds of delicate pine needles
+      for (let br = 0; br < 9; br++) {
+        const ang = (br - 4) * 0.24;
+        const bx1 = 256, by1 = 490;
+        const len = 340 - Math.abs(br - 4) * 42;
+        const bx2 = bx1 + Math.sin(ang) * len;
+        const by2 = by1 - Math.cos(ang) * len;
+        colX.strokeStyle = '#2d2219'; colX.lineWidth = 4;
+        alpX.strokeStyle = '#fff'; alpX.lineWidth = 4;
+        colX.beginPath(); colX.moveTo(bx1, by1); colX.lineTo(bx2, by2); colX.stroke();
+        alpX.beginPath(); alpX.moveTo(bx1, by1); alpX.lineTo(bx2, by2); alpX.stroke();
+        for (let nd = 0; nd < 65; nd++) {
+          const u = 0.08 + (nd / 65) * 0.92;
+          const px = bx1 + (bx2 - bx1) * u;
+          const py = by1 + (by2 - by1) * u;
+          const nlen = (16 + rand() * 26) * (1.1 - u * 0.45);
+          for (const side of [-1, 1]) {
+            const na = ang + side * (0.55 + rand() * 0.55);
+            const gShade = 38 + Math.floor(rand() * 34);
+            colX.strokeStyle = `rgb(${18 + Math.floor(rand()*16)}, ${gShade}, ${20 + Math.floor(rand()*14)})`;
+            colX.lineWidth = 2.0;
+            alpX.strokeStyle = '#ffffff';
+            alpX.lineWidth = 2.4;
+            colX.beginPath(); colX.moveTo(px, py); colX.lineTo(px + Math.sin(na) * nlen, py - Math.cos(na) * nlen); colX.stroke();
+            alpX.beginPath(); alpX.moveTo(px, py); alpX.lineTo(px + Math.sin(na) * nlen, py - Math.cos(na) * nlen); alpX.stroke();
+          }
+        }
+      }
+      const diff = new THREE.CanvasTexture(colC); diff.colorSpace = THREE.SRGBColorSpace;
+      const alpha = new THREE.CanvasTexture(alpC);
+      return { diff, alpha };
+    }
+
+    const pineMaps = createPineBoughTextures();
+    const trunkMat = new THREE.MeshStandardMaterial({ map: texBarkDiff, normalMap: texBarkNor, roughness: 0.72, color: new THREE.Color(0x5a4c42) });
+    const boughMat = new THREE.MeshStandardMaterial({
+      map: pineMaps.diff,
+      alphaMap: pineMaps.alpha,
+      alphaTest: 0.35,
+      roughness: 0.72,
+      metalness: 0.0,
+      envMapIntensity: 0.15,
+      side: THREE.DoubleSide,
+    });
+    const boughGeo = new THREE.PlaneGeometry(3.4, 3.4);
+
+    for (let t = 0; t < 28; t++) {
+      const side = t % 2 === 0 ? -1 : 1;
+      const z = 5.0 - t * 1.65 + (rand() - 0.5) * 1.4;
+      const x = Math.sin(z * 0.11) * 1.35 + side * (5.2 + rand() * 7.5);
+      const h = 15 + rand() * 9;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.42, h, 24), trunkMat);
+      trunk.position.set(x, h * 0.46, z);
+      trunk.castShadow = true;
+      scene.add(trunk);
+
+      // Feathery cascading crossed bough fronds (ZERO smooth cones!)
+      for (let tier = 0; tier < 6; tier++) {
+        const ty = 3.2 + tier * 1.85;
+        const sc = 1.25 - tier * 0.12;
+        for (let b = 0; b < 4; b++) {
+          const card = new THREE.Mesh(boughGeo, boughMat);
+          const ang = (b / 4) * TAU + tier * 0.65;
+          card.position.set(x + Math.cos(ang) * 0.85 * sc, ty, z + Math.sin(ang) * 0.85 * sc);
+          card.rotation.y = -ang + Math.PI * 0.5;
+          card.rotation.x = 0.55; // Drooping conifer branch angle
+          card.scale.setScalar(sc);
+          scene.add(card);
+        }
+      }
+    }
+
+    // 6. Layered Volumetric Rain Streaks
+    const RAIN_COUNT = 2600;
+    const rainPos = new Float32Array(RAIN_COUNT * 6);
+    const rainSeeds = new Float32Array(RAIN_COUNT * 4);
+    for (let i = 0; i < RAIN_COUNT; i++) {
+      rainSeeds[i * 4 + 0] = (rand() - 0.5) * 18.0;
+      rainSeeds[i * 4 + 1] = rand();
+      rainSeeds[i * 4 + 2] = -16.0 + rand() * 23.0;
+      rainSeeds[i * 4 + 3] = 0.22 + rand() * 0.34;
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+    const rainMat = new THREE.LineBasicMaterial({ color: 0xd8f0f4, transparent: true, opacity: 0.34 });
+    scene.add(new THREE.LineSegments(rainGeo, rainMat));
+
+    // 7. Twilight Bio-Fireflies
+    const FF_COUNT = 84;
+    const ffGeo = new THREE.BufferGeometry();
+    const ffPos = new Float32Array(FF_COUNT * 3);
+    const ffBase = [];
+    for (let i = 0; i < FF_COUNT; i++) {
+      ffBase.push({
+        x: (rand() - 0.5) * 9.0,
+        y: 0.32 + rand() * 2.5,
+        z: -12.0 + rand() * 16.0,
+        ph: rand() * TAU,
+        rx: 0.20 + rand() * 0.32,
+        ry: 0.08 + rand() * 0.16,
+      });
+    }
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    const ffMat = new THREE.PointsMaterial({ color: 0xffe484, size: 0.09, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false });
+    scene.add(new THREE.Points(ffGeo, ffMat));
+
+    // Load Real HDRIs & Real Scanned CC0 3D Ferns + Mossy Rocks
+    const envMaps = {};
+    const rgbe = new RGBELoader();
+    const gltfLoader = new GLTFLoader();
+    const scannedFerns = [];
+
+    const readyPromise = Promise.all([
+      new Promise((res) => rgbe.load('./hdri/monbachtal_riverbank_1k.hdr', (t) => { envMaps.monbachtal = pmrem.fromEquirectangular(t).texture; t.dispose(); res(); }, undefined, () => res())),
+      new Promise((res) => rgbe.load('./hdri/modern_buildings_night_1k.hdr', (t) => { envMaps.night = pmrem.fromEquirectangular(t).texture; t.dispose(); res(); }, undefined, () => res())),
+      new Promise((res) => gltfLoader.load('./models/fern_02/fern_02_1k.gltf', (g) => {
+        const fernPlacements = [
+          // Lush real 3D scanned ferns rooted cleanly on the left & right riverbanks (zero floating mid-stream!)
+          [-3.25, 0.25, 2.35, 1.55], [3.35, 0.28, 2.15, 1.60],
+          [-3.55, 0.32, 0.45, 1.70], [3.65, 0.30, 0.05, 1.65],
+          [-3.75, 0.36, -2.05, 1.85], [3.85, 0.35, -2.65, 1.80],
+          [-3.65, 0.34, -4.65, 1.85], [3.85, 0.38, -5.25, 1.90],
+          [-3.85, 0.42, -7.55, 1.95], [4.05, 0.42, -8.35, 1.90],
+          [-4.05, 0.46, -10.8, 2.05], [4.15, 0.46, -11.4, 2.00],
+          [-2.65, 0.36, 3.25, 1.15], [2.75, 0.38, 3.15, 1.20],
+        ];
+        for (let i = 0; i < fernPlacements.length; i++) {
+          const [fx, fy, fz, sc] = fernPlacements[i];
+          const cl = g.scene.clone(true);
+          cl.position.set(fx, fy, fz);
+          cl.scale.setScalar(sc);
+          cl.rotation.y = rand() * TAU;
+          scene.add(cl);
+          scannedFerns.push({ obj: cl, baseRotZ: cl.rotation.z, ph: i * 0.87 });
+        }
+        res();
+      }, undefined, () => res())),
+      new Promise((res) => gltfLoader.load('./models/rock_moss_set_01/rock_moss_set_01_1k.gltf', (g) => {
+        // Keep scanned multi-boulder clusters cleanly on the outer banks so the wide glowing river stays 100% open!
+        const placements = [
+          [-4.85, 0.15, 0.5, 0.62], [4.95, 0.15, -0.8, 0.66],
+          [-5.15, 0.18, -5.5, 0.72], [5.25, 0.18, -6.8, 0.70],
+          [-5.35, 0.22, -11.5, 0.80], [5.45, 0.22, -12.5, 0.78],
+        ];
+        for (const [rx, ry, rz, sc] of placements) {
+          const cl = g.scene.clone(true);
+          cl.position.set(rx, ry, rz);
+          cl.scale.setScalar(sc);
+          cl.rotation.y = rand() * TAU;
+          scene.add(cl);
+        }
+        res();
+      }, undefined, () => res())),
+    ]);
+
+    let currentAct = 1;
+    let manualClock = false;
+    let simTime = 0.0;
+    let isReady = false;
+
+    function applyAct(actNum) {
+      const a = ACTS[actNum] || ACTS[1];
+      currentAct = actNum;
+      renderer.toneMappingExposure = a.exposure;
+      scene.fog.color.copy(a.fogColor);
+      scene.fog.density = a.fogDensity;
+      scene.background = a.fogColor.clone();
+      if (envMaps[a.hdri]) {
+        scene.environment = envMaps[a.hdri];
+        scene.environmentIntensity = a.hdri === 'night' ? 0.50 : 0.85;
+      }
+      sun.color.copy(a.sunColor);
+      sun.intensity = a.sunIntensity;
+      sun.position.copy(a.sunPos);
+      hemi.color.setHex(a.hemiSky);
+      hemi.groundColor.setHex(a.hemiGround);
+      hemi.intensity = a.hemiInt;
+      waterUniforms.uDeepColor.value.copy(a.waterDeep);
+      waterUniforms.uShallowColor.value.copy(a.waterShallow);
+      waterUniforms.uCausticTint.value.copy(a.causticTint);
+      waterUniforms.uCausticBoost.value = a.causticBoost;
+      waterUniforms.uSunDir.value.copy(a.sunPos).normalize();
+      waterUniforms.uSunColor.value.copy(a.sunColor);
+      waterUniforms.uFogColor.value.copy(a.fogColor);
+      waterUniforms.uFogDensity.value = a.fogDensity;
+      waterUniforms.uSkyColor.value.setHex(a.hemiSky);
+      rainMat.opacity = a.rainAlpha;
+      rainMat.color.copy(a.sunColor).lerp(new THREE.Color(0xdaf4ff), 0.62);
+      ffMat.opacity = a.fireflyGlow * 0.92;
+      boughMat.color.setHex(actNum === 4 ? 0x162426 : (actNum === 3 ? 0x8f7c66 : 0x728a74));
+      leafGroup.visible = Boolean(a.showHeroLeaves);
+
+      document.getElementById('act-title').textContent = a.name;
+      document.querySelectorAll('.btns button').forEach((b) => b.classList.toggle('active', Number(b.dataset.act) === actNum));
+    }
+
+    function updateScene(tSec) {
+      simTime = ((tSec % PERIOD) + PERIOD) % PERIOD;
+      const pNorm = simTime / PERIOD;
+      const cyc = pNorm * TAU;
+      const a = ACTS[currentAct];
+
+      waterUniforms.uTime.value = simTime;
+      camera.position.set(
+        a.camBase.x + Math.sin(cyc) * a.camAmp[0],
+        a.camBase.y + Math.sin(cyc * 2.0) * a.camAmp[1],
+        a.camBase.z + Math.cos(cyc) * a.camAmp[2]
+      );
+      camera.lookAt(a.camLook);
+
+      if (leafGroup.visible) {
+        for (const lv of heroLeaves) {
+          const bounce = Math.pow(Math.max(0, Math.sin(cyc * 3.0 + lv.phase)), 8.0) * 0.028;
+          lv.holder.rotation.x = lv.baseRot[0] + Math.sin(cyc + lv.phase) * 0.015 + bounce;
+          lv.holder.rotation.z = lv.baseRot[2] + Math.cos(cyc + lv.phase) * 0.012;
+        }
+        for (const d of animatedDrops) {
+          const dp = (pNorm * 2.0 + d.phaseOffset) % 1.0;
+          if (dp < 0.72) {
+            const t = 0.25 + (dp / 0.72) * 0.75;
+            const s = 0.65 + 0.55 * (dp / 0.72);
+            const ySurf = Math.sin(t * Math.PI * 0.78) * 0.16 - Math.pow(t, 2.6) * 0.34;
+            d.mesh.scale.set(s, s * 0.75, s * 1.25);
+            d.mesh.position.set(0, ySurf + 0.014, -t * d.len);
+          } else {
+            const fall = (dp - 0.72) / 0.28;
+            d.mesh.scale.set(0.75, 1.7, 0.75);
+            d.mesh.position.set(0, -0.22 - fall * fall * 1.15, -d.len - fall * 0.08);
+          }
+        }
+      }
+
+      for (const sf of scannedFerns) {
+        sf.obj.rotation.z = sf.baseRotZ + Math.sin(cyc * 2.0 + sf.ph) * 0.028;
+      }
+
+      const rArr = rainGeo.attributes.position.array;
+      for (let i = 0; i < RAIN_COUNT; i++) {
+        const bx = rainSeeds[i * 4 + 0];
+        const ph = rainSeeds[i * 4 + 1];
+        const bz = rainSeeds[i * 4 + 2];
+        const rlen = rainSeeds[i * 4 + 3];
+        const frac = (pNorm * 12.0 + ph) % 1.0;
+        const y = 7.4 - frac * 8.0;
+        const x = bx - frac * 0.42;
+        rArr[i * 6 + 0] = x;
+        rArr[i * 6 + 1] = y;
+        rArr[i * 6 + 2] = bz;
+        rArr[i * 6 + 3] = x - 0.032;
+        rArr[i * 6 + 4] = y - rlen;
+        rArr[i * 6 + 5] = bz;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+
+      if (a.fireflyGlow > 0.01) {
+        const fa = ffGeo.attributes.position.array;
+        for (let i = 0; i < FF_COUNT; i++) {
+          const fb = ffBase[i];
+          fa[i * 3 + 0] = fb.x + Math.sin(cyc + fb.ph) * fb.rx;
+          fa[i * 3 + 1] = fb.y + Math.cos(cyc * 2.0 + fb.ph) * fb.ry;
+          fa[i * 3 + 2] = fb.z + Math.cos(cyc + fb.ph) * fb.rx * 0.7;
+        }
+        ffGeo.attributes.position.needsUpdate = true;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    document.querySelectorAll('.btns button').forEach((b) => b.addEventListener('click', () => applyAct(Number(b.dataset.act))));
+    window.addEventListener('keydown', (e) => {
+      if (['1', '2', '3', '4'].includes(e.key)) applyAct(Number(e.key));
+      if (e.key.toLowerCase() === 'h') document.getElementById('hud').classList.toggle('hidden');
+    });
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.__CINEMA__ = {
+      isReady: () => isReady,
+      setAct: (n) => { applyAct(n); updateScene(simTime); },
+      setHud: (visible) => document.getElementById('hud').classList.toggle('hidden', !visible),
+      renderFrame: (tSec) => { manualClock = true; updateScene(tSec); },
+      getStats: () => ({ act: currentAct, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }),
+    };
+
+    readyPromise.then(() => {
+      applyAct(1);
+      isReady = true;
+      const start = performance.now();
+      const loop = (now) => {
+        if (!manualClock) updateScene((now - start) / 1000.0);
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
