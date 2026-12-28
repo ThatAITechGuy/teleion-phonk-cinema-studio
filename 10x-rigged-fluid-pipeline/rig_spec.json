@@ -1,0 +1,71 @@
+{
+  "schema_version": "3.0.0",
+  "name": "Teleion 10X Articulated Recon Chassis & Quadruped Dual-Domain Rig Specification",
+  "coordinate_system": {
+    "up": "+Z (Blender) / +Y (glTF-Three.js auto-converted by Blender glTF exporter)",
+    "forward": "+Y (Blender) / -Z (glTF)",
+    "units": "meters"
+  },
+  "mechanical_rig": {
+    "id": "recon_rover_6axis_10x",
+    "wheelbase_m": 2.36,
+    "track_width_m": 1.88,
+    "wheel_radius_m": 0.44,
+    "ground_clearance_nominal_m": 0.46,
+    "suspension_travel_m": [-0.14, 0.16],
+    "bones": [
+      {"name": "root_world", "parent": null, "pivot": [0.0, 0.0, 0.0], "tail": [0.0, 0.4, 0.0], "dof_deg": {"x": [0, 0], "y": [0, 0], "z": [0, 0]}},
+      {"name": "chassis_hull", "parent": "root_world", "pivot": [0.0, 0.0, 0.68], "tail": [0.0, 0.9, 0.68], "dof_deg": {"x": [-14, 14], "y": [-16, 16], "z": [-180, 180]}},
+
+      {"name": "FL_upper_wishbone", "parent": "chassis_hull", "pivot": [-0.36, 1.18, 0.72], "tail": [-0.84, 1.18, 0.66], "dof_deg": {"x": [0, 0], "y": [-24, 24], "z": [0, 0]}},
+      {"name": "FL_lower_wishbone", "parent": "chassis_hull", "pivot": [-0.34, 1.18, 0.50], "tail": [-0.84, 1.18, 0.44], "dof_deg": {"x": [0, 0], "y": [-24, 24], "z": [0, 0]}},
+      {"name": "FL_steering_knuckle", "parent": "FL_lower_wishbone", "pivot": [-0.84, 1.18, 0.44], "tail": [-0.94, 1.18, 0.44], "dof_deg": {"x": [0, 0], "y": [0, 0], "z": [-32, 32]}},
+      {"name": "FL_wheel_hub", "parent": "FL_steering_knuckle", "pivot": [-0.94, 1.18, 0.44], "tail": [-1.18, 1.18, 0.44], "dof_deg": {"x": [-36000, 36000], "y": [0, 0], "z": [0, 0]}},
+      {"name": "FL_damper_body", "parent": "chassis_hull", "pivot": [-0.46, 1.18, 0.96], "tail": [-0.66, 1.18, 0.70], "dof_deg": {"x": [-12, 12], "y": [-18, 18], "z": [0, 0]}},
+      {"name": "FL_damper_rod", "parent": "FL_lower_wishbone", "pivot": [-0.68, 1.18, 0.50], "tail": [-0.56, 1.18, 0.74], "dof_deg": {"x": [-12, 12], "y": [-18, 18], "z": [0, 0]}},
+
+      {"name": "FR_upper_wishbone", "parent": "chassis_hull", "pivot": [0.36, 1.18, 0.72], "tail": [0.84, 1.18, 0.66], "dof_deg": {"x": [0, 0], "y": [-24, 24], "z": [0, 0]}},
+      {"name": "FR_lower_wishbone", "parent": "chassis_hull", "pivot": [0.34, 1.18, 0.50], "tail": [0.84, 1.18, 0.44], "dof_deg": {"x": [0, 0], "y": [-24, 24], "z": [0, 0]}},
+      {"name": "FR_steering_knuckle", "parent": "FR_lower_wishbone", "pivot": [0.84, 1.18, 0.44], "tail": [0.94, 1.18, 0.44], "dof_deg": {"x": [0, 0], "y": [0, 0], "z": [-32, 32]}},
+      {"name": "FR_wheel_hub", "parent": "FR_steering_knuckle", "pivot": [0.94, 1.18, 0.44], "tail": [1.18, 1.18, 0.44], "dof_deg": {"x": [-36000, 36000], "y": [0, 0], "z": [0, 0]}},
+      {"name": "FR_damper_body", "parent": "chassis_hull", "pivot": [0.46, 1.18, 0.96], "tail": [0.66, 1.18, 0.70], "dof_deg": {"x": [-12, 12], "y": [-18, 18], "z": [0, 0]}},
+      {"name": "FR_damper_rod", "parent": "FR_lower_wishbone", "pivot": [0.68, 1.18, 0.50], "tail": [0.56, 1.18, 0.74], "dof_deg": {"x": [-12, 12], "y": [-18, 18], "z": [0, 0]}},
+
+      {"name": "RL_upper_wishbone", "parent": "chassis_hull", "pivot": [-0.36, -1.18, 0.72], "tail": [-0.84, -1.18, 0.66], "dof_deg": {"x": [0, 0], "y": [-24, 24], "z": [0, 0]}},
+      {"name": "RL_lower_wishbone", "parent": "chassis_hull", "pivot": [-0.34, -1.18, 0.50], "tail": [-0.84, -1.18, 0.44], "dof_deg": {"x": [0, 0], "y": [-24, 24], "z": [0, 0]}},
+      {"name": "RL_wheel_hub", "parent": "RL_lower_wishbone", "pivot": [-0.94, -1.18, 0.44], "tail": [-1.18, -1.18, 0.44], "dof_deg": {"x": [-36000, 36000], "y": [0, 0], "z": [0, 0]}},
+      {"name": "RL_damper_body", "parent": "chassis_hull", "pivot": [-0.46, -1.18, 0.96], "tail": [-0.66, -1.18, 0.70], "dof_deg": {"x": [-12, 12], "y": [-18, 18], "z": [0, 0]}},
+      {"name": "RL_damper_rod", "parent": "RL_lower_wishbone", "pivot": [-0.68, -1.18, 0.50], "tail": [-0.56, -1.18, 0.74], "dof_deg": {"x": [-12, 12], "y": [-18, 18], "z": [0, 0]}},
+
+      {"name": "RR_upper_wishbone", "parent": "chassis_hull", "pivot": [0.36, -1.18, 0.72], "tail": [0.84, -1.18, 0.66], "dof_deg": {"x": [0, 0], "y": [-24, 24], "z": [0, 0]}},
+      {"name": "RR_lower_wishbone", "parent": "chassis_hull", "pivot": [0.34, -1.18, 0.50], "tail": [0.84, -1.18, 0.44], "dof_deg": {"x": [0, 0], "y": [-24, 24], "z": [0, 0]}},
+      {"name": "RR_wheel_hub", "parent": "RR_lower_wishbone", "pivot": [0.94, -1.18, 0.44], "tail": [1.18, -1.18, 0.44], "dof_deg": {"x": [-36000, 36000], "y": [0, 0], "z": [0, 0]}},
+      {"name": "RR_damper_body", "parent": "chassis_hull", "pivot": [0.46, -1.18, 0.96], "tail": [0.66, -1.18, 0.70], "dof_deg": {"x": [-12, 12], "y": [-18, 18], "z": [0, 0]}},
+      {"name": "RR_damper_rod", "parent": "RR_lower_wishbone", "pivot": [0.68, -1.18, 0.50], "tail": [0.56, -1.18, 0.74], "dof_deg": {"x": [-12, 12], "y": [-18, 18], "z": [0, 0]}},
+
+      {"name": "gimbal_yaw", "parent": "chassis_hull", "pivot": [0.0, 0.36, 1.18], "tail": [0.0, 0.36, 1.36], "dof_deg": {"x": [0, 0], "y": [0, 0], "z": [-180, 180]}},
+      {"name": "gimbal_pitch", "parent": "gimbal_yaw", "pivot": [0.0, 0.36, 1.38], "tail": [0.0, 0.72, 1.38], "dof_deg": {"x": [-28, 35], "y": [0, 0], "z": [0, 0]}},
+      {"name": "antenna_base", "parent": "chassis_hull", "pivot": [-0.48, -0.96, 1.14], "tail": [-0.48, -0.96, 1.54], "dof_deg": {"x": [-22, 22], "y": [-22, 22], "z": [0, 0]}},
+      {"name": "antenna_tip", "parent": "antenna_base", "pivot": [-0.48, -0.96, 1.54], "tail": [-0.48, -0.96, 1.96], "dof_deg": {"x": [-32, 32], "y": [-32, 32], "z": [0, 0]}}
+    ]
+  },
+  "quadruped_reference_rig": {
+    "id": "vulpes_vulpes_digitigrade_18bone",
+    "shoulder_height_m": 0.40,
+    "limb_segments_m": {
+      "scapula": 0.105,
+      "humerus": 0.135,
+      "radius": 0.145,
+      "metacarpus": 0.065,
+      "femur": 0.145,
+      "tibia": 0.165,
+      "metatarsus": 0.082
+    },
+    "joint_dof_deg": {
+      "hip_pitch": [-52, 68],
+      "knee_flexion": [18, 148],
+      "hock_extension": [78, 162],
+      "paw_pitch": [-45, 55]
+    }
+  }
+}

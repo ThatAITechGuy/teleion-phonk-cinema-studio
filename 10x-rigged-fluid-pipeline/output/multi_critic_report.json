@@ -1,0 +1,11 @@
+{
+  "composite_10node_score": 92.26,
+  "cycles_hero_anti_cartoon": 86.14,
+  "webgl_hero_anti_cartoon": 84.14,
+  "motion_rig_score": 98.77,
+  "rig_fluid_critic_score": 100.0,
+  "ap_c08_c09_rc": 0,
+  "antipattern_rc": 0,
+  "rust_ratchet_rc": 0,
+  "dag_action": "PROMOTE_LOCKED"
+}

@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "score": 100.0,
+  "passed_checks": 12,
+  "total_checks": 12,
+  "checks": {
+    "bone_count_ge_24": true,
+    "pivot_drift_zero_mm": true,
+    "dof_violations_zero": true,
+    "contact_penetration_sub_mm": true,
+    "wheel_skate_sub_mm": true,
+    "wishbone_articulation_live": true,
+    "gimbal_stabilized_sub_1deg": true,
+    "quadruped_lovo_ik_sub_5mm": true,
+    "ratchet_rollback_verified": true,
+    "rain_weber_splash_active": true,
+    "droplet_hysteresis_both_states": true,
+    "shallow_water_wake_coupled": true
+  },
+  "flags": [],
+  "prescriptions": []
+}

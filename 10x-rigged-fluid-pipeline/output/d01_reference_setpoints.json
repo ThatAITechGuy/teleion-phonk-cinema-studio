@@ -1,0 +1,48 @@
+{
+  "label": "d01_reference_recon_rover_creek",
+  "image_path": "d01_reference_recon_rover_creek.jpg",
+  "timestamp_utc": "2026-12-28T15:54:14+00:00",
+  "verdict": "PASS",
+  "composite_score": 94.09,
+  "node_scores": {
+    "N1_GEOMETRY_SILHOUETTE": 100.0,
+    "N2_MULTISCALE_TEXTURE_SPEC": 100.0,
+    "N3_BLOCKY_FLAT_DETECTOR": 100.0,
+    "N4_OKLAB_CHROMA_OPTICS": 90.19,
+    "N5_CONTACT_OCCLUSION": 78.09
+  },
+  "metrics": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "yavg_bt709": 66.66,
+    "luma_p05": 11.86,
+    "luma_p50": 60.27,
+    "luma_p99": 191.38,
+    "specular_p99_over_p50": 3.176,
+    "oklab_chroma_p50": 0.0208,
+    "oklab_chroma_p90": 0.0497,
+    "oklab_chroma_p99": 0.0781,
+    "shannon_entropy_bits": 7.233,
+    "spectral_beta": 2.243,
+    "contact_contrast": 0.3953,
+    "lower_p10": 14.51,
+    "lower_edge_density": 0.7475,
+    "orientation_entropy_bits": 3.398,
+    "cardinal_axis_ratio": 0.2215,
+    "sobel_edge_density": 0.7179,
+    "sobel_mean_grad": 0.10372,
+    "micro_rms": 0.05004,
+    "meso_rms": 0.05368,
+    "macro_rms": 0.04728,
+    "flat_blocky_ratio": 0.0034,
+    "plastic_patch_ratio": 0.0001,
+    "mean_local_luma_std": 22.359,
+    "mean_tile_color_diversity": 105.93
+  },
+  "critical_flags": [],
+  "warning_flags": [],
+  "mutation_edges": [],
+  "metadata": {}
+}

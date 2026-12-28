@@ -1,0 +1,203 @@
+{
+  "schema_version": "3.0.0",
+  "stages_completed": [
+    "Stage 1: Terrain & Kinematic Sequence Generation (LOVO Unseen Split)",
+    "Stage 2: Pivot-Invariant Analytical + DLS Jacobian IK with Box-DOF Projection",
+    "Stage 3: Spring-Damper Ground-Contact & Rolling No-Slip Solver",
+    "Stage 4: Coupled Secondary Mechanics (Damper Stroke, Gyro Gimbal, Whip Antenna)",
+    "Stage 5: 8-Pass Closed-Loop Ratchet Auto-Optimizer with Automatic Rollback"
+  ],
+  "best_score": 98.77,
+  "pass1_score": 89.33,
+  "score_gain": 9.44,
+  "rollbacks_triggered": 1,
+  "best_params": {
+    "spring_k": 34000.0,
+    "damper_c": 4700.0,
+    "ik_lambda": 0.014,
+    "gyro_gain": 0.985,
+    "antenna_stiffness": 42.0,
+    "antenna_damping": 7.0
+  },
+  "final_mechanical_metrics": {
+    "max_pivot_drift_mm": 0.0,
+    "dof_violations": 0,
+    "mean_contact_penetration_mm": 0.0,
+    "mean_wheel_skate_mm": 0.0,
+    "wishbone_range_deg": 10.129,
+    "chassis_pitch_rms_deg": 0.43,
+    "gimbal_horizon_err_deg": 0.006,
+    "angular_jerk_deg_s3": 734.51
+  },
+  "final_quadruped_lovo_ik": {
+    "lovo_mean_paw_ik_err_mm": 0.2458,
+    "max_bone_pivot_drift_mm": 0.0,
+    "per_gait_err_mm": {
+      "walk": 0.069,
+      "trot": 0.0614,
+      "gallop": 0.6071
+    }
+  },
+  "ratchet_history": [
+    {
+      "pass": 1,
+      "score": 89.33,
+      "accepted": true,
+      "rolled_back": false,
+      "unseen_pitch_rms_deg": 0.493,
+      "unseen_gimbal_err_deg": 0.296,
+      "unseen_jerk_deg_s3": 1985.78,
+      "quadruped_lovo_ik_err_mm": 6.4484,
+      "max_pivot_drift_mm": 0.0,
+      "dof_violations": 0,
+      "params": {
+        "spring_k": 14000.0,
+        "damper_c": 900.0,
+        "ik_lambda": 0.22,
+        "gyro_gain": 0.4,
+        "antenna_stiffness": 14.0,
+        "antenna_damping": 1.4
+      }
+    },
+    {
+      "pass": 2,
+      "score": 96.0,
+      "accepted": true,
+      "rolled_back": false,
+      "unseen_pitch_rms_deg": 0.476,
+      "unseen_gimbal_err_deg": 0.152,
+      "unseen_jerk_deg_s3": 1509.15,
+      "quadruped_lovo_ik_err_mm": 1.7212,
+      "max_pivot_drift_mm": 0.0,
+      "dof_violations": 0,
+      "params": {
+        "spring_k": 21000.0,
+        "damper_c": 1900.0,
+        "ik_lambda": 0.14,
+        "gyro_gain": 0.68,
+        "antenna_stiffness": 24.0,
+        "antenna_damping": 3.0
+      }
+    },
+    {
+      "pass": 3,
+      "score": 98.16,
+      "accepted": true,
+      "rolled_back": false,
+      "unseen_pitch_rms_deg": 0.465,
+      "unseen_gimbal_err_deg": 0.074,
+      "unseen_jerk_deg_s3": 1226.52,
+      "quadruped_lovo_ik_err_mm": 0.3714,
+      "max_pivot_drift_mm": 0.0,
+      "dof_violations": 0,
+      "params": {
+        "spring_k": 26500.0,
+        "damper_c": 2950.0,
+        "ik_lambda": 0.07,
+        "gyro_gain": 0.84,
+        "antenna_stiffness": 32.0,
+        "antenna_damping": 4.6
+      }
+    },
+    {
+      "pass": 4,
+      "score": 98.51,
+      "accepted": true,
+      "rolled_back": false,
+      "unseen_pitch_rms_deg": 0.459,
+      "unseen_gimbal_err_deg": 0.037,
+      "unseen_jerk_deg_s3": 1132.21,
+      "quadruped_lovo_ik_err_mm": 0.2913,
+      "max_pivot_drift_mm": 0.0,
+      "dof_violations": 0,
+      "params": {
+        "spring_k": 29000.0,
+        "damper_c": 3550.0,
+        "ik_lambda": 0.04,
+        "gyro_gain": 0.92,
+        "antenna_stiffness": 36.0,
+        "antenna_damping": 5.4
+      }
+    },
+    {
+      "pass": 5,
+      "score": 77.47,
+      "accepted": false,
+      "rolled_back": true,
+      "unseen_pitch_rms_deg": 0.497,
+      "unseen_gimbal_err_deg": 0.273,
+      "unseen_jerk_deg_s3": 15097.83,
+      "quadruped_lovo_ik_err_mm": 14.0153,
+      "max_pivot_drift_mm": 0.0,
+      "dof_violations": 0,
+      "params": {
+        "spring_k": 68000.0,
+        "damper_c": 650.0,
+        "ik_lambda": 0.35,
+        "gyro_gain": 0.45,
+        "antenna_stiffness": 90.0,
+        "antenna_damping": 0.7
+      }
+    },
+    {
+      "pass": 6,
+      "score": 98.65,
+      "accepted": true,
+      "rolled_back": false,
+      "unseen_pitch_rms_deg": 0.456,
+      "unseen_gimbal_err_deg": 0.023,
+      "unseen_jerk_deg_s3": 1079.43,
+      "quadruped_lovo_ik_err_mm": 0.2606,
+      "max_pivot_drift_mm": 0.0,
+      "dof_violations": 0,
+      "params": {
+        "spring_k": 31500.0,
+        "damper_c": 4100.0,
+        "ik_lambda": 0.025,
+        "gyro_gain": 0.95,
+        "antenna_stiffness": 38.0,
+        "antenna_damping": 6.1
+      }
+    },
+    {
+      "pass": 7,
+      "score": 98.72,
+      "accepted": true,
+      "rolled_back": false,
+      "unseen_pitch_rms_deg": 0.453,
+      "unseen_gimbal_err_deg": 0.014,
+      "unseen_jerk_deg_s3": 1059.3,
+      "quadruped_lovo_ik_err_mm": 0.2493,
+      "max_pivot_drift_mm": 0.0,
+      "dof_violations": 0,
+      "params": {
+        "spring_k": 33000.0,
+        "damper_c": 4450.0,
+        "ik_lambda": 0.018,
+        "gyro_gain": 0.97,
+        "antenna_stiffness": 40.0,
+        "antenna_damping": 6.6
+      }
+    },
+    {
+      "pass": 8,
+      "score": 98.77,
+      "accepted": true,
+      "rolled_back": false,
+      "unseen_pitch_rms_deg": 0.452,
+      "unseen_gimbal_err_deg": 0.007,
+      "unseen_jerk_deg_s3": 1050.04,
+      "quadruped_lovo_ik_err_mm": 0.2458,
+      "max_pivot_drift_mm": 0.0,
+      "dof_violations": 0,
+      "params": {
+        "spring_k": 34000.0,
+        "damper_c": 4700.0,
+        "ik_lambda": 0.014,
+        "gyro_gain": 0.985,
+        "antenna_stiffness": 42.0,
+        "antenna_damping": 7.0
+      }
+    }
+  ]
+}

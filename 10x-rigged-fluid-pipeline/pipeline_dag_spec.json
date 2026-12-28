@@ -1,0 +1,229 @@
+{
+  "schema_version": "3.0.0",
+  "name": "Teleion 10-Node Formalized Production, Rigging, Fluid & Guarding DAG",
+  "node_count": 10,
+  "execution_order": [
+    "D01_REFERENCE_GROUNDING",
+    "D02_10X_GEOMETRY_ASSEMBLY",
+    "D03_RIGGING_PIVOTS_JOINTS",
+    "D04_MULTISTEP_MOTION_LEARN",
+    "D05_RAIN_FLUID_INTERACTION",
+    "D06_10CH_MULTISCALE_LOOKDEV",
+    "D07_DUAL_ENGINE_SYNTHESIS",
+    "D08_MULTI_CRITIC_GUARD_DAG",
+    "D09_RUST_HUMANLANG_RATCHET",
+    "D10_SHOWCASE_AND_DELIVERY"
+  ],
+  "nodes": [
+    {
+      "node_id": "D01_REFERENCE_GROUNDING",
+      "layer": "L1_REFERENCE",
+      "title": "Photoreal, Real-Video & FLUX/Nano-Banana Reference Setpoints",
+      "depends_on": [],
+      "feedback_targets": [],
+      "guardrails": [
+        "AP-R05",
+        "AP-R06",
+        "AP-R14"
+      ],
+      "outputs": [
+        "output/d01_reference_setpoints.json"
+      ]
+    },
+    {
+      "node_id": "D02_10X_GEOMETRY_ASSEMBLY",
+      "layer": "L2_GEOMETRY",
+      "title": "Blender 5.3 Smooth Beveled Multi-Subassembly 10X Geometry",
+      "depends_on": [
+        "D01_REFERENCE_GROUNDING"
+      ],
+      "feedback_targets": [],
+      "guardrails": [
+        "AP-R01",
+        "AP-R02",
+        "AP-R08",
+        "AP-R13",
+        "AP-C08",
+        "AP-C09"
+      ],
+      "outputs": [
+        "output/blender_cycles_report.json"
+      ]
+    },
+    {
+      "node_id": "D03_RIGGING_PIVOTS_JOINTS",
+      "layer": "L3_RIGGING",
+      "title": "28-Bone Mechanical + 18-Bone Quadruped Pivot/DOF Armature Contract",
+      "depends_on": [
+        "D02_10X_GEOMETRY_ASSEMBLY"
+      ],
+      "feedback_targets": [],
+      "guardrails": [
+        "PIVOT_ZERO_DRIFT",
+        "DOF_LIMIT_ENVELOPE"
+      ],
+      "outputs": [
+        "rig_spec.json"
+      ]
+    },
+    {
+      "node_id": "D04_MULTISTEP_MOTION_LEARN",
+      "layer": "L4_MOTION_AI",
+      "title": "5-Stage DLS/Wishbone IK, Contact Solver, Secondary Drivers & LOVO Ratchet",
+      "depends_on": [
+        "D01_REFERENCE_GROUNDING",
+        "D03_RIGGING_PIVOTS_JOINTS"
+      ],
+      "feedback_targets": [],
+      "guardrails": [
+        "CAUSAL_LOVO_SPLIT",
+        "ZERO_FOOT_WHEEL_SKATE",
+        "RATCHET_ROLLBACK"
+      ],
+      "outputs": [
+        "output/motion_rig_learning_report.json",
+        "output/learned_rig_motion.json"
+      ]
+    },
+    {
+      "node_id": "D05_RAIN_FLUID_INTERACTION",
+      "layer": "L5_FLUID_FX",
+      "title": "Atlas-Ulbrich Rain, Droplet Hysteresis, Weber Crowns & Shallow-Water Wake PDE",
+      "depends_on": [
+        "D04_MULTISTEP_MOTION_LEARN"
+      ],
+      "feedback_targets": [],
+      "guardrails": [
+        "WEBER_SPLASH_PHYSICS",
+        "COUPLED_RIGIDBODY_WAKE"
+      ],
+      "outputs": [
+        "output/rain_fluid_state.json",
+        "output/fluid_wake_height_foam.png",
+        "output/fluid_wake_normal.png"
+      ]
+    },
+    {
+      "node_id": "D06_10CH_MULTISCALE_LOOKDEV",
+      "layer": "L6_LOOKDEV",
+      "title": "3-Frequency 10-Channel PBR (Macro Grime + Meso 2K + Micro 16x + Curvature/Meniscus)",
+      "depends_on": [
+        "D01_REFERENCE_GROUNDING",
+        "D05_RAIN_FLUID_INTERACTION"
+      ],
+      "feedback_targets": [],
+      "guardrails": [
+        "AP-R03",
+        "AP-R09",
+        "AP-R10",
+        "AP-R15"
+      ],
+      "outputs": [
+        "output/lookdev_10ch_manifest.json"
+      ]
+    },
+    {
+      "node_id": "D07_DUAL_ENGINE_SYNTHESIS",
+      "layer": "L7_RENDER_DUAL",
+      "title": "Blender 5.3 Cycles Metal GPU (Hero + 3 Macros + Rigged GLB) & Three.js r185 Studio",
+      "depends_on": [
+        "D02_10X_GEOMETRY_ASSEMBLY",
+        "D04_MULTISTEP_MOTION_LEARN",
+        "D05_RAIN_FLUID_INTERACTION",
+        "D06_10CH_MULTISCALE_LOOKDEV"
+      ],
+      "feedback_targets": [],
+      "guardrails": [
+        "AP-R07",
+        "AP-R14"
+      ],
+      "outputs": [
+        "output/rigged_recon_rover_10x.glb",
+        "output/renders/01_cycles_metal_hero_34.png",
+        "output/renders/02_macro_joint_pivot_actuator.png",
+        "output/renders/03_macro_rain_fluid_meniscus.png",
+        "output/renders/04_macro_grazing_surface_micro.png",
+        "studio/RiggedFluidStudio.html"
+      ]
+    },
+    {
+      "node_id": "D08_MULTI_CRITIC_GUARD_DAG",
+      "layer": "L8_CRITIC_DAG",
+      "title": "6-Node Anti-Cartoon DAG + AP-C08/C09 Critic + Rig/Fluid Critic + Antipattern Gate",
+      "depends_on": [
+        "D07_DUAL_ENGINE_SYNTHESIS"
+      ],
+      "feedback_targets": [
+        "D04_MULTISTEP_MOTION_LEARN",
+        "D05_RAIN_FLUID_INTERACTION",
+        "D06_10CH_MULTISCALE_LOOKDEV"
+      ],
+      "guardrails": [
+        "AP-R16",
+        "AP-C08",
+        "AP-C09",
+        "NO_ROBOTIC_TTS"
+      ],
+      "outputs": [
+        "output/multi_critic_report.json"
+      ]
+    },
+    {
+      "node_id": "D09_RUST_HUMANLANG_RATCHET",
+      "layer": "L9_RUST_RATCHET",
+      "title": "Compiled Rust `forza-ratchet` + `.humanlang` v3.0 Persistent Ledger",
+      "depends_on": [
+        "D08_MULTI_CRITIC_GUARD_DAG"
+      ],
+      "feedback_targets": [
+        "D07_DUAL_ENGINE_SYNTHESIS"
+      ],
+      "guardrails": [
+        "AP-R12"
+      ],
+      "outputs": [
+        "ledger/forza_ratchet_ledger.jsonl"
+      ]
+    },
+    {
+      "node_id": "D10_SHOWCASE_AND_DELIVERY",
+      "layer": "L10_DELIVERY",
+      "title": "Zero-TTS Cinema MP4, Sanitizer Strict-Paths Gate, GitHub Pages & Intel Bit",
+      "depends_on": [
+        "D09_RUST_HUMANLANG_RATCHET"
+      ],
+      "feedback_targets": [],
+      "guardrails": [
+        "ZERO_PII_SECRETS",
+        "MAX_1_95_MIB_WEB",
+        "HTTP_200_PAGES"
+      ],
+      "outputs": [
+        "output/Teleion-10X-Rigged-Fluid-Showcase.mp4",
+        "ledger/dag_execution_ledger.jsonl"
+      ]
+    }
+  ],
+  "feedback_edges": [
+    {
+      "from": "D08_MULTI_CRITIC_GUARD_DAG",
+      "to": "D04_MULTISTEP_MOTION_LEARN",
+      "kind": "directed_mutation_feedback"
+    },
+    {
+      "from": "D08_MULTI_CRITIC_GUARD_DAG",
+      "to": "D05_RAIN_FLUID_INTERACTION",
+      "kind": "directed_mutation_feedback"
+    },
+    {
+      "from": "D08_MULTI_CRITIC_GUARD_DAG",
+      "to": "D06_10CH_MULTISCALE_LOOKDEV",
+      "kind": "directed_mutation_feedback"
+    },
+    {
+      "from": "D09_RUST_HUMANLANG_RATCHET",
+      "to": "D07_DUAL_ENGINE_SYNTHESIS",
+      "kind": "directed_mutation_feedback"
+    }
+  ]
+}

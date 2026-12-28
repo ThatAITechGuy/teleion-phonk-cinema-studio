@@ -1,0 +1,35 @@
+# Teleion 10X Rigged, Animated & Rain-Fluid Coupled Cinema Contract v3.0
+# Enforced natively by compiled Rust binary `forza-ratchet` (AP-R01 through AP-R16)
+
+CONTRACT "Teleion 10X Blender Cycles Metal + Three.js Rigged Suspension & Rain-Fluid Cinema"
+
+# 1. 10X Geometry, Vertex Complexity & Binary GLB Rig Density Floors
+REQUIRE min_scene_vertices >= 220000
+REQUIRE glb_vertices >= 18000
+REQUIRE min_pbr_channels >= 10
+REQUIRE min_texture_resolution >= 2048
+REQUIRE min_shannon_entropy_bits >= 6.2
+REQUIRE min_edge_density >= 0.14
+REQUIRE min_macro_renders >= 3
+
+# 2. Full 10-Channel Physically-Coupled PBR Stack & Optics
+REQUIRE roughness_map == true
+REQUIRE normal_map == true
+REQUIRE metalness_map == true
+REQUIRE ao_or_cavity_map == true
+REQUIRE bump_or_height_map == true
+REQUIRE clearcoat_map == true
+REQUIRE emissive_map == true
+REQUIRE env_pmrem == true
+REQUIRE micro_detail_normal == true
+REQUIRE sheen_or_anisotropy == true
+REQUIRE gpu_leadr_dfdx_dfdy == true
+REQUIRE aces_filmic == true
+
+# 3. Hard Anti-Toy / Anti-Dumb-Box / Anti-Flat Bans
+BAN dumb_box_pattern
+BAN flat_shading
+BAN albedo_only_materials
+
+# 4. Persistent Ratchet Ledger Directive
+RATCHET max_passes 12 rollback_on_regression true ledger "ledger/forza_ratchet_ledger.jsonl"

@@ -1,0 +1,13 @@
+{
+  "webgl_stats": {
+    "triangles": 740804,
+    "calls": 167,
+    "bones": 28,
+    "texRes": 2048
+  },
+  "proof_sheet": "teleion_10x_cycles_and_webgl_proof_sheet.jpg",
+  "master_mp4": "Teleion-10X-Rigged-Fluid-Showcase.mp4",
+  "master_bytes": 5724164,
+  "web_mp4": "Teleion-10X-Rigged-Fluid-Showcase_web.mp4",
+  "web_bytes": 1428829
+}

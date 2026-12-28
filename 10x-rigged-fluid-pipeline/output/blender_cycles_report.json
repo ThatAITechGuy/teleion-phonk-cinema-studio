@@ -1,0 +1,22 @@
+{
+  "blender_version": "5.3.1",
+  "cycles_device": "METAL (Apple M2 (GPU - 8 cores))",
+  "bones_count": 28,
+  "keyframed_frames": 72,
+  "sub_assemblies": 61,
+  "fasteners_and_tread_elements": 712,
+  "total_scene_tris": 530230,
+  "hero_rigged_tris": 82240,
+  "glb_export": {
+    "glb": "rigged_recon_rover_10x.glb",
+    "bytes": 4462980
+  },
+  "renders": [
+    "01_cycles_metal_hero_34.png",
+    "02_macro_joint_pivot_actuator.png",
+    "03_macro_rain_fluid_meniscus.png",
+    "04_macro_grazing_surface_micro.png"
+  ],
+  "anim_clip": null,
+  "elapsed_sec": 254.4
+}
