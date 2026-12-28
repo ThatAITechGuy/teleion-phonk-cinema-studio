@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:03,000
+Vision3 500T Anamorphic
+534,656 tris · Real CC0 PBR + HDRI
+
+2
+00:00:03,000 --> 00:00:06,000
+Cinestill 800T Red Halation
+Score 93.02 PASS_ULTRAREAL · 0 Errors
+
+3
+00:00:06,000 --> 00:00:09,000
+Bleach-Bypass ENR Tactical
+Silver-Retention Contrast + Wet Puddles
+
+4
+00:00:09,000 --> 00:00:12,000
+Arcane Painterly PBR Hybrid
+Oil Brushstrokes + Crisp Specular Rims
+
+5
+00:00:12,000 --> 00:00:15,000
+FLIR Ironbow Brake Glow
+Try Live in Browser · Link in Bio

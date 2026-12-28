@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "profiles": {
+    "youtube_shorts": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "max_duration_sec": 60,
+      "target_lufs": -14.0,
+      "true_peak_dbtp": -1.5,
+      "safe_zone_px": {"top": 250, "bottom": 440, "left": 64, "right": 185}
+    },
+    "instagram_reels": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "max_duration_sec": 90,
+      "target_lufs": -14.0,
+      "true_peak_dbtp": -1.5,
+      "safe_zone_px": {"top": 240, "bottom": 465, "left": 64, "right": 175}
+    },
+    "tiktok": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "max_duration_sec": 180,
+      "target_lufs": -14.0,
+      "true_peak_dbtp": -1.5,
+      "safe_zone_px": {"top": 235, "bottom": 485, "left": 64, "right": 195}
+    },
+    "x_landscape": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24,
+      "max_duration_sec": 140,
+      "target_lufs": -14.0,
+      "true_peak_dbtp": -1.5,
+      "safe_zone_px": {"top": 64, "bottom": 96, "left": 96, "right": 96}
+    },
+    "square_feed": {
+      "width": 1080,
+      "height": 1080,
+      "fps": 24,
+      "max_duration_sec": 60,
+      "target_lufs": -14.0,
+      "true_peak_dbtp": -1.5,
+      "safe_zone_px": {"top": 72, "bottom": 72, "left": 72, "right": 72}
+    }
+  }
+}

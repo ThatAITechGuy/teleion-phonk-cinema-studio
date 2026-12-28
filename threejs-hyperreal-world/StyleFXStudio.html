@@ -3647,8 +3647,16 @@
       });
       if (state.scenes) {
         const scObj = state.scenes[targetIdx];
+        const aspect = window.innerWidth / window.innerHeight;
+        if (!scObj.defaultFov) scObj.defaultFov = scObj.camera.fov;
+        scObj.camera.fov = aspect < 1.0 ? Math.min(62, scObj.defaultFov * Math.min(1.58, 1.05 / Math.max(0.56, aspect))) : scObj.defaultFov;
         scObj.camera.position.copy(scObj.defaultCamPos);
-        scObj.camera.aspect = window.innerWidth / window.innerHeight;
+        if (aspect < 1.0) {
+          // Pull camera subtly back along view axis in portrait so full hero vehicle & reflections stay uncropped
+          const dir = scObj.defaultCamPos.clone().sub(scObj.defaultTarget);
+          scObj.camera.position.copy(scObj.defaultTarget).addScaledVector(dir, 1.24);
+        }
+        scObj.camera.aspect = aspect;
         scObj.camera.updateProjectionMatrix();
         if (state.controls) {
           state.controls.object = scObj.camera;
@@ -3736,6 +3744,20 @@
       };
     }
 
+    function setCameraView(fov, posArr, targetArr) {
+      if (!state.scenes) return false;
+      const scObj = state.scenes[state.activeSceneIdx];
+      if (Number.isFinite(fov)) scObj.camera.fov = fov;
+      if (Array.isArray(posArr) && posArr.length === 3) scObj.camera.position.set(posArr[0], posArr[1], posArr[2]);
+      if (Array.isArray(targetArr) && targetArr.length === 3 && state.controls) {
+        state.controls.target.set(targetArr[0], targetArr[1], targetArr[2]);
+      }
+      scObj.camera.aspect = window.innerWidth / window.innerHeight;
+      scObj.camera.updateProjectionMatrix();
+      if (state.controls) state.controls.update();
+      return true;
+    }
+
     window.__STYLEFX__ = {
       isReady: () => state.ready,
       getError: () => state.error,
@@ -3744,6 +3766,7 @@
       setSlider,
       setSplit,
       setHud,
+      setCameraView,
       setAutoLoop: (v) => { state.autoLoop = Boolean(v); },
       renderAt,
       getPresets: () => PRESETS.map((p) => ({ num: p.num, id: p.id, name: p.name, group: p.group })),

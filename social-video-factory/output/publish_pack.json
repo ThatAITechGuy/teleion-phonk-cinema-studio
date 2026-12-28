@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "generated_date": "2026-12-28",
+  "elapsed_sec": 82.3,
+  "platforms_supported": [
+    "youtube_shorts",
+    "instagram_reels",
+    "tiktok",
+    "x_landscape",
+    "square_feed"
+  ],
+  "visual_strip": "social_reels_3pack_strip.jpg",
+  "reels": [
+    {
+      "id": "reel_01_gt3_stylefx",
+      "title_variants": [
+        "24 Live Film Stocks Running at 60 FPS in WebGL2 (Zero Server GPU)",
+        "Vision3 500T vs Cinestill 800T vs Arcane PBR vs Thermal FLIR in Browser",
+        "Real-Time Wet-Asphalt GT3 Look-Dev in Three.js r185 (Open Source)"
+      ],
+      "hashtags": [
+        "#threejs",
+        "#webgl",
+        "#shaders",
+        "#cinematography",
+        "#gamedev",
+        "#phonk",
+        "#3dart",
+        "#opensource"
+      ],
+      "thumbnail": "reel01_gt3_thumb.jpg",
+      "captions": {
+        "srt": "Reel01_GT3_StyleFX_Anamorphic_Phonk_9x16.srt",
+        "vtt": "Reel01_GT3_StyleFX_Anamorphic_Phonk_9x16.vtt"
+      },
+      "master_mp4": "Reel01_GT3_StyleFX_Anamorphic_Phonk_9x16.mp4",
+      "master_bytes": 58552834,
+      "preview_mp4": "Reel01_GT3_StyleFX_Anamorphic_Phonk_9x16_web.mp4",
+      "preview_bytes": 1326999
+    },
+    {
+      "id": "reel_02_fox_motion_ai",
+      "title_variants": [
+        "How We Upgraded a 98k-Tri Browser Fox from 86.7 to 96.4 ULTRAREAL",
+        "Cutting Quadruped AI Motion Error by 83.1% Without Overfitting",
+        "Marschner Fur, Corneal Optics & Physics Motion Learning in Three.js"
+      ],
+      "hashtags": [
+        "#ai",
+        "#threejs",
+        "#computergraphics",
+        "#machinelearning",
+        "#webgl",
+        "#fox",
+        "#gamedev",
+        "#opensource"
+      ],
+      "thumbnail": "reel02_fox_thumb.jpg",
+      "captions": {
+        "srt": "Reel02_Fox_Motion_Learning_BeforeAfter_9x16.srt",
+        "vtt": "Reel02_Fox_Motion_Learning_BeforeAfter_9x16.vtt"
+      },
+      "master_mp4": "Reel02_Fox_Motion_Learning_BeforeAfter_9x16.mp4",
+      "master_bytes": 5642300,
+      "preview_mp4": "Reel02_Fox_Motion_Learning_BeforeAfter_9x16_web.mp4",
+      "preview_bytes": 1285280,
+      "preview_resolution": "720x1280"
+    },
+    {
+      "id": "reel_03_rain_asmr",
+      "title_variants": [
+        "Rain Falling Over Wet Leaves & Crystal Creek \u2014 Rendered Live in WebGL2",
+        "Relaxing Raindrop Ripples & Twilight Bio-Caustics (100% Procedural Audio)",
+        "Pacific Northwest Rain Over Ferns in Real-Time Three.js (10-Min 1080p Full)"
+      ],
+      "hashtags": [
+        "#rain",
+        "#asmr",
+        "#relaxing",
+        "#nature",
+        "#threejs",
+        "#webgl",
+        "#pacificnorthwest",
+        "#ambience"
+      ],
+      "thumbnail": "reel03_rain_thumb.jpg",
+      "captions": {
+        "srt": "Reel03_Rain_Over_Leaves_ASMR_9x16.srt",
+        "vtt": "Reel03_Rain_Over_Leaves_ASMR_9x16.vtt"
+      },
+      "master_mp4": "Reel03_Rain_Over_Leaves_ASMR_9x16.mp4",
+      "master_bytes": 31206261,
+      "preview_mp4": "Reel03_Rain_Over_Leaves_ASMR_9x16_web.mp4",
+      "preview_bytes": 1723664,
+      "preview_resolution": "720x1280"
+    }
+  ]
+}
